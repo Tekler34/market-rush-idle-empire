@@ -1,0 +1,88 @@
+class_name ShopFixture
+extends StaticBody2D
+
+enum Kind { DELIVERY, SHELF, TILL }
+var kind: Kind
+var product: String
+var caption := Label.new()
+var plate := Panel.new()
+var art := Sprite2D.new()
+var units: Array[Sprite2D] = []
+var highlighted := false
+var empty := false
+const FOOTPRINT := Rect2(-80, -68, 160, 72)
+const APPROACH := Vector2(0, 39)
+
+func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void:
+	kind = type
+	product = id
+	position = at
+	collision_layer = 1
+	collision_mask = 0
+	var blocker := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = FOOTPRINT.size
+	blocker.shape = shape
+	blocker.position = FOOTPRINT.get_center()
+	add_child(blocker)
+	var texture_path := "res://assets/world/register.svg"
+	if kind == Kind.DELIVERY:
+		texture_path = "res://assets/world/crates_%s.svg" % id
+	elif kind == Kind.SHELF:
+		texture_path = "res://assets/world/shelf.svg"
+	art.texture = load(texture_path) as Texture2D
+	art.position = Vector2(0, -52)
+	add_child(art)
+	if kind == Kind.SHELF:
+		for i in range(8):
+			var item := Sprite2D.new()
+			item.texture = load(ledger.catalog.products[id].icon) as Texture2D
+			item.scale = Vector2.ONE * 0.8
+			item.position = Vector2(-51 + (i % 4) * 34, -74 + floori(i / 4.0) * 40)
+			add_child(item)
+			units.append(item)
+	plate.position = Vector2(-81, -116 if kind == Kind.TILL else -2)
+	plate.size = Vector2(162, 29)
+	plate.add_theme_stylebox_override("panel", ShopTheme.box("#fff5db", 12))
+	add_child(plate)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 19)
+	caption.add_theme_color_override("font_color", Color("#32594d"))
+	plate.add_child(caption)
+	ledger.changed.connect(refresh.bind(ledger))
+	refresh(ledger)
+
+func refresh(ledger: StoreLedger) -> void:
+	if kind == Kind.SHELF:
+		caption.text = "%s  %d/%d" % [tr("shelf_" + product), ledger.stock[product], ledger.capacity[product]]
+		empty = ledger.stock[product] == 0
+		for i in range(units.size()):
+			units[i].visible = i < ledger.stock[product]
+	elif kind == Kind.DELIVERY:
+		caption.text = tr("delivery_" + product)
+	else:
+		caption.text = tr("till")
+	queue_redraw()
+
+func _draw() -> void:
+	if highlighted:
+		var point := work_point()
+		draw_arc(point, 18, 0, TAU, 32, Color("#a86b34"), 5, true)
+		draw_circle(point, 13, Color("#ffd884"), true, -1, true)
+		draw_colored_polygon(PackedVector2Array([point+Vector2(-7,2), point+Vector2(0,-5), point+Vector2(7,2), point+Vector2(0,6)]), Color("#9a602d"))
+	elif empty:
+		draw_circle(Vector2(77, -101), 10, Color("#f3c169"), true, -1, true)
+		draw_line(Vector2(77,-106), Vector2(77,-101), Color("#78512f"), 2.5)
+		draw_circle(Vector2(77,-97), 1.4, Color("#78512f"))
+
+func work_point() -> Vector2:
+	return Vector2(-62, 39) if kind == Kind.TILL else APPROACH
+
+func in_reach(feet: Vector2, radius: float) -> bool:
+	var local_feet := feet - position
+	var point := APPROACH
+	if kind == Kind.TILL:
+		point = Geometry2D.get_closest_point_to_segment(local_feet, work_point(), APPROACH)
+	return local_feet.distance_squared_to(point) <= radius * radius

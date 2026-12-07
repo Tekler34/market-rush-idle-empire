@@ -1,0 +1,44 @@
+keys,en,tr
+store,Neighborhood Grocery,Mahalle Bakkalı
+name,Market Rush,Market Rush
+till,Checkout,Kasa
+delivery,Delivery,Teslimat
+shelves,Shelves,Raflar
+open,OPEN,AÇIK
+first,First sale,İlk satış
+goal,Shift goal,Vardiya hedefi
+pickup,Collect bread from the delivery crates,Teslimat kasalarından ekmek al
+restock,Take the bread to the bakery shelf,Ekmekleri fırın rafına yerleştir
+serve,Meet your shopper at checkout,Müşterini kasada karşıla
+ten,Serve 10 shoppers,10 müşteriye hizmet ver
+more,Keep the shelves stocked,Rafları dolu tut
+trolley,Basket,Sepet
+waiting,In line,Sırada
+sold,Sales,Satış
+move,Drag to move,Sürükleyerek yürü
+move_pc,WASD / arrows or drag to move,WASD / ok tuşlarıyla yürü veya sürükle
+hint,Stand by a station to work,Çalışmak için tezgâha yaklaş
+level,LEVEL,SEVİYE
+stock,Stock,Stok
+low,EMPTY,BOŞ
+queue,Queue,Sıra
+return,Returned,İade
+receipt,Sale,Satış
+delivery_bread,Bread crates,Ekmek kasaları
+delivery_milk,Milk crates,Süt kasaları
+shelf_bread,Bakery,Fırın
+shelf_milk,Dairy,Süt ürünleri
+time,SHIFT,VARDİYA
+shift_done,Shift goal complete!,Vardiya hedefi tamam!
+balance,Wallet,Cüzdan
+p_bread,Bread,Ekmek
+p_milk,Milk,Süt
+p_eggs,Eggs,Yumurta
+p_fruit,Fruit,Meyve
+p_vegetables,Vegetables,Sebze
+p_chocolate,Chocolate,Çikolata
+p_water,Water,Su
+p_juice,Juice,Meyve suyu
+p_coffee,Coffee,Kahve
+p_frozen,Frozen food,Dondurulmuş gıda
+p_electronics,Electronics,Elektronik

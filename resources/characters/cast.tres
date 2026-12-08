@@ -1,7 +1,16 @@
-[gd_resource type="Resource" script_class="CharacterWardrobe" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CharacterWardrobe" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/character_wardrobe.gd" id="1"]
+
+[ext_resource type="Script" path="res://scripts/gameplay/character_look.gd" id="look"]
+[ext_resource type="Resource" path="res://resources/characters/player.tres" id="player"]
+[ext_resource type="Resource" path="res://resources/characters/cashier.tres" id="cashier"]
+[ext_resource type="Resource" path="res://resources/characters/stocker.tres" id="stocker"]
+[ext_resource type="Resource" path="res://resources/characters/warehouse.tres" id="warehouse"]
+[ext_resource type="Resource" path="res://resources/characters/manager.tres" id="manager"]
+[ext_resource type="Resource" path="res://resources/characters/robot.tres" id="robot"]
 
 [resource]
 script = ExtResource("1")
 stride_order = PackedStringArray("people/keeper", "people/cashier", "people/stocker", "people/warehouse", "people/manager", "people/regular", "people/impatient", "people/bargain", "people/vip", "people/millionaire", "people/influencer", "people/bulk", "people/mischief", "people/confused", "people/golden", "people/robot", "outfits/classic", "outfits/baker", "outfits/garden", "outfits/courier", "outfits/berry", "outfits/midnight", "outfits/golden", "outfits/director")
+packs = Dictionary[String, ExtResource("look")]({"people/keeper": ExtResource("player"), "outfits/classic": ExtResource("player"), "people/cashier": ExtResource("cashier"), "people/stocker": ExtResource("stocker"), "people/warehouse": ExtResource("warehouse"), "people/manager": ExtResource("manager"), "people/robot": ExtResource("robot")})

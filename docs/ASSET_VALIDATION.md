@@ -1,3 +1,19 @@
+# Character pack v3.0 · v0.4.7-beta
+
+The supplied ZIP contained 147 files. The manifest is named `asset_manifest.json`. Reading the ZIP CRCs, both Markdown files and the full manifest succeeded. All 108 listed 256 × 256 RGBA frames and 36 horizontal sheets decoded. Each frame contained fully opaque and fully transparent pixels. Each premultiplied RGBA frame matched its corresponding sheet region pixel for pixel. Every listed image was present. ZIP SHA-256 is `ffc62967f794abae4a57aee0daf7e0109b94ac6eb2f2239fde442634c5bd929d`.
+
+| Source | Visual finding | Runtime use |
+| --- | --- | --- |
+| Front idle | Four similarly posed images per role. Small outline and facial differences are visible at high magnification. | Two front frames per character. |
+| Walk left and back | Two samples per heading. Small pose differences limit the leg cycle. | Both samples, aligned in the original cells. |
+| Walk right | Frame 00 shows the back at an angle. Frame 01 shows the right profile. Alternating them causes the actor to swivel. | Separate rear-right and right headings. Each has one sourced pose. |
+| Front carry | Cartons embedded in the player and worker artwork, clipboard on the manager, inconsistent box or missing helmet fill on the robot. | Real inventory uses the existing per-unit product sprites. The manager can use the clipboard for work. |
+| Front work | The player holds a tablet. Cashier and stocker contain fixtures. Warehouse samples contain a trolley and cropped parts. Some manager samples include equipment. Robot samples vary from a handheld tool to a counter. | Two player tablet frames, two manager clipboard frames and the first handheld robot pose. Other jobs use the clean actor with a short work gesture at the real fixture. |
+
+There is no native forward walking cycle, complete diagonal set or separate fixture-free scanning and restocking sequence. The matching front idle, nearest illustrated heading and job movement supply the missing transitions. The renderer ties movement direction to the projected floor, aligns the original 256-pixel cells at (0.50, 0.94) with a reference height of 224, and aligns parcel depth with the visible direction. Runtime uses six atlases and 53 selected cells. A small alpha-edge filter removes speckles from source cutouts. The pack derives from a low-resolution sheet, so zooming in reveals soft edges.
+
+To repeat validation and atlas generation, run `python tools/import_character_pack.py <path-to-v3.zip>` with Pillow installed. The generator checks every source frame before writing the runtime resources. No gameplay dependency on Python or the archive is required. [Importer](../tools/import_character_pack.py) · [Character tests](../tests/characters.gd)
+
 # Expanded department assets · v0.4.6-beta
 
 The premium tree contains 124 decoded images totaling 3,529,113 encoded bytes. The 119 existing manifest records remain covered by the previous preview suite. The five additional runtime images were independently decoded and their native dimensions inspected. The four sprite additions have alpha values spanning 0 to 255. [Gallery of integrated assets](PREMIUM_ASSET_INTEGRATION.md)

@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="MarketCharacterLook" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/character_look.gd" id="look"]
+
+[ext_resource type="Texture2D" path="res://assets/premium/characters/stocker.png" id="art"]
+
+[sub_resource type="AtlasTexture" id="F0"]
+atlas = ExtResource("art")
+region = Rect2(0, 0, 256, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F1"]
+atlas = ExtResource("art")
+region = Rect2(256, 0, 256, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F2"]
+atlas = ExtResource("art")
+region = Rect2(512, 0, 256, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F3"]
+atlas = ExtResource("art")
+region = Rect2(768, 0, 256, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F4"]
+atlas = ExtResource("art")
+region = Rect2(0, 256, 256, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F5"]
+atlas = ExtResource("art")
+region = Rect2(256, 256, 256, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F6"]
+atlas = ExtResource("art")
+region = Rect2(512, 256, 256, 256)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="F7"]
+atlas = ExtResource("art")
+region = Rect2(768, 256, 256, 256)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="bank"]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("F0")}, {"duration": 1.0, "texture": SubResource("F1")}], "loop": true, "name": &"idle_front", "speed": 3.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("F2")}, {"duration": 1.0, "texture": SubResource("F3")}], "loop": true, "name": &"walk_left", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("F4")}, {"duration": 1.0, "texture": SubResource("F5")}], "loop": true, "name": &"walk_back", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("F6")}], "loop": true, "name": &"walk_back_right", "speed": 6.0},
+{"frames": [{"duration": 1.0, "texture": SubResource("F7")}], "loop": true, "name": &"walk_right", "speed": 6.0}]
+
+[resource]
+script = ExtResource("look")
+frames = SubResource("bank")

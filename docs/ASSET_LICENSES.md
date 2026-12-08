@@ -1,3 +1,7 @@
+# Character integration · v0.4.7-beta
+
+The project owner supplied Market Rush Asset Pack v3.0 for character integration. Its manifest describes the artwork as extracted and normalized from an AI-generated sheet. Runtime atlases use selected source frames with alpha cleanup. The six roster entries retain the pack's original character designs. The archive includes no separate publisher license or third-party attribution. [Source checks and per-clip decisions](ASSET_VALIDATION.md)
+
 # Five-department additions
 
 The produce deck, freezer well and entrance lamp derive from the previously supplied environment pack. The soft light mask is generated artwork. The opening postcard image is a capture of the running game using those same sources. [File inventory and provenance](ASSET_VALIDATION.md)

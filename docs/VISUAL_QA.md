@@ -1,3 +1,32 @@
+# Character approval · v0.4.7-beta
+
+![Six characters in the same store positions](visual/characters-047/cast-comparison.jpg)
+
+The upper row uses the previous roster art. The lower row uses v3. The comparison driver pauses the world and switches the renderer on each actor at the same foot position. These are crops from the running shop viewport. The robot appears during its existing automation event.
+
+[Watch the eight sequences, 720 × 1280 MP4](visual/characters-047/in-game.mp4). The 13.33-second recording contains 160 real framebuffer samples. Each 20-frame sequence is presented at 12 fps. The capture uses an isolated, funded shift. The driver uses movement input, collects groceries, waits for real employee assignments and then unlocks the five-wing overview. See the full-resolution frames below.
+
+| Video start | Action | Still frame |
+| ---: | --- | --- |
+| 0.00 s | Keeper walking in the opening shop | [Walking](visual/characters-047/walking.png) |
+| 1.67 s | Keeper carrying bread from receiving | [Carrying](visual/characters-047/carrying.png) |
+| 3.33 s | Cashier serving the front shopper | [Cashier](visual/characters-047/cashier.png) |
+| 5.00 s | Stocker at the shelf with real inventory | [Restocking](visual/characters-047/stocker.png) |
+| 6.67 s | Warehouse worker at receiving | [Delivery](visual/characters-047/warehouse.png) |
+| 8.33 s | Manager inspecting the store | [Inspection](visual/characters-047/manager.png) |
+| 10.00 s | Robot worker boost | [Robot](visual/characters-047/robot.png) |
+| 11.67 s | Fully expanded store | [Market Empire](visual/characters-047/empire.png) |
+
+The first review exposed two overlaps. A register label covered the cashier's eyes and a stocker's upper bottle crossed the face. Attaching labels to fixture depth and moving the pack's product grip outward resolved both in the revised captures. The employee and customer outfits retain distinct silhouettes. The source walking pairs have limited leg variation and some baked contact shadows remain visible on pale tiles. [Original keeper in context](visual/characters-047/old-keeper.png) · [New keeper in context](visual/characters-047/new-keeper.png) · [Source decisions](ASSET_VALIDATION.md)
+
+## Android and frame times
+
+Debug APK tested on the host-GPU Android API 37 x86_64 emulator with 2 GB configured RAM at 720 × 1280. The app installed over the existing v0.4.6 data and continued the five-wing, four-employee, schema-4 store in airplane mode. The overnight report showed 426 sales and 11,534 net coins. After collecting it, the HUD reported 952 sales. A subsequent sale brought the total to 953. Backgrounding, force-stop and relaunch retained all five wings and 953 sales. Exercised the touch joystick and store overview. [Versioned menu](visual/characters-047/android/menu.png) · [Resumed reward](visual/characters-047/android/resume.png) · [Running shop](visual/characters-047/android/shift.png) · [Android map](visual/characters-047/android/overview.png)
+
+A sample of 62 emulator SurfaceFlinger presentation intervals had a median of 16.85 ms and P95 of 21.73 ms. Process PSS was 193,013 kB. On Windows with the RTX 4060 Ti, Godot 4.5.1 Compatibility rendered the five-wing Black Friday test with 13 shoppers and four staff over 240 measured frames at 16.67 ms median and 17.42 ms P95. Physical Android hardware and iOS remain untested for this build.
+
+Run `tools/character_capture.gd` in the graphical Godot editor binary with `--fixed-fps 60` and a writable `MARKET_CAPTURE_DIR` to reproduce the source recordings. The JPG sequence in each action directory is already ordered for encoding at 12 fps.
+
 # Five-department visual QA · v0.4.6-beta
 
 The 1080 × 1920 Windows captures show the live Godot game with Turkish text. The QA driver funds expansions, stages inventory and positions the keeper for reproducible viewpoints. The game world renders in its 680 × 740 viewport inside the portrait UI. The Android captures below are 720 × 1280 English-language device readbacks. [Five-stage comparison and all full-size frames](PREMIUM_ASSET_INTEGRATION.md)

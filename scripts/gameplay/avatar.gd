@@ -49,7 +49,9 @@ func apply_pack(look: MarketCharacterLook) -> void:
 	pack = look if look and look.frames and look.clip("idle","front") != &"" else null
 	portrait.visible = pack == null
 	if animated: animated.visible = pack != null
-	if not pack: return
+	if not pack:
+		if animated: animated.stop()
+		return
 	if not animated:
 		animated = AnimatedSprite2D.new()
 		add_child(animated)
@@ -69,12 +71,17 @@ func _align_pack() -> void:
 
 func _play_pack(action: String, direction: String) -> void:
 	if external_state == action and external_direction == direction and last_calm == calm: return
+	var keep_stride := action == external_state and action in ["walk","run","carry"] and animated.is_playing()
+	var old_frame := animated.frame
+	var old_progress := animated.frame_progress
 	external_state = action
 	external_direction = direction
 	last_calm = calm
 	var clip_name := pack.clip(action,direction)
 	if clip_name == &"": return
 	animated.play(clip_name)
+	if keep_stride and not calm:
+		animated.set_frame_and_progress(old_frame % pack.frames.get_frame_count(clip_name),old_progress)
 	if calm:
 		animated.pause()
 		animated.frame = 0
@@ -115,10 +122,24 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 	if gesture_time > 0: pose = gesture_name
 	if absf(movement.x) > 3: facing = signf(movement.x)
 	if pack:
+		var travel := PremiumRoom.VIEW.basis_xform(movement)
 		var direction := external_direction
 		if speed > 3:
-			direction = ("right" if movement.x > 0 else "left") if absf(movement.x)>absf(movement.y) else ("back" if movement.y<0 else "front")
+			if absf(travel.x) > 3: facing = signf(travel.x)
+			if travel.x > 0 and travel.y < -travel.x*0.55 and travel.y > -travel.x*1.8 and pack.frames.has_animation("walk_back_right"):
+				direction = "back_right"
+			elif absf(travel.x) > absf(travel.y):
+				direction = "right" if travel.x > 0 else "left"
+			else:
+				direction = "back" if travel.y < 0 else "front"
+		if speed <= 3 and not working and gesture_time <= 0:
+			# A stationary carrier keeps a neutral front grip under the real inventory.
+			direction = "front" if carrying else direction
 		_play_pack(pose,direction)
+		if speed > 3 and not calm:
+			animated.speed_scale = clampf(speed/175.0,0.65,1.75)
+		else:
+			animated.speed_scale = 1.0
 	if is_keeper and not pack and costume.ends_with("/classic.tres"):
 		var frame := "front"
 		if speed > 3:
@@ -132,6 +153,14 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 	portrait.flip_h = facing < 0
 	var moving := speed > 3
 	steps = fmod(steps+delta*(speed*0.051 if moving else (9.0 if working else 1.9)),TAU)
+	if pack:
+		# Missing action silhouettes use the same actor at its original foot anchor.
+		var pulse := 0.0 if calm else sin(steps)
+		var in_task := pose in ["scan","fill","work","pickup"]
+		animated.rotation = (0.042*pulse + 0.045) * facing if in_task and not calm else 0.0
+		animated.position.y = -absf(pulse)*1.8 if moving and not calm else 0.0
+		_update_parcels(-animated.position.y,animated.rotation,external_direction.begins_with("back"),animated)
+		return
 	var gait := moving and not calm and gesture_time <= 0
 	var base_scale := 0.40
 	if gait:
@@ -165,14 +194,16 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 	portrait.position.y = -lift
 	portrait.rotation = lean*facing
 	portrait.scale = Vector2(base_scale+lift*0.0009,base_scale-lift*0.0006)
+	_update_parcels(lift,lean,movement.y < -absf(movement.x),portrait)
+
+func _update_parcels(lift: float, lean: float, behind: bool, body: Node2D) -> void:
 	for i in range(parcel_sprites.size()):
 		var parcel := parcel_sprites[i]
 		if parcel.visible:
-			parcel.position.x = facing*(15+floori(i/5.0)*10)
+			var grip := 37 if pack else 15
+			parcel.position.x = facing*(grip+floori(i/5.0)*10)
 			parcel.position.y = -32-8*(i%5)-lift
 			parcel.rotation = -lean
-			var body: Node2D = animated if pack else portrait
-			var behind := movement.y < -absf(movement.x)
 			if behind != (parcel.get_index() < body.get_index()):
 				move_child(parcel,0 if behind else -1)
 

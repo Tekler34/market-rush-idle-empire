@@ -32,12 +32,12 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	add_child(visual)
 	lane = floori(at.x/680.0)
 	_build_art(ledger)
-	plate.position = Vector2(-62,5)
+	plate.position = Vector2(-62,-18)
 	plate.size = Vector2(162, 29)
 	plate.add_theme_stylebox_override("panel", ShopTheme.box("#fff5db", 12))
 	visual.add_child(plate)
-	plate.z_as_relative = false
-	plate.z_index = 1870
+	## The plate is mounted on its fixture. Staff in front can naturally occlude it.
+	plate.z_as_relative = true
 	plate.scale = Vector2.ONE * 0.77
 	if kind == Kind.SHELF: plate.position.x -= 16
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -1,3 +1,20 @@
+# v0.4.7-beta · Character approval build
+
+Integrated the supplied player, four employee roles and event robot through the existing roster and SpriteFrames. Classic uses the new keeper. Earned outfits and customers continue through their previous renderer. Work, cargo, reservations, expansion and savings use the existing game model. Direction is measured after projection into the store view. The original source has no complete forward or diagonal walking cycles. [Clip coverage and provenance](ASSET_VALIDATION.md) · [Six-character comparison, video and device results](VISUAL_QA.md)
+
+All 10 suites passed. The original 2,286 counted assertions passed, the new character suite added 175, and the playable shift finished with zero failures. The legacy stride test explicitly selects its original renderer so it continues testing the existing fallback. The new suite loads every packed character through its gameplay ID, checks atlas cells, pivots, projected headings, turning, cargo depth, work and reduced-motion playback. Five layouts, employee activity at the final checkout, model transactions, save restore and the rendered postcard suite also passed.
+
+| Counted suites | Assertions |
+| --- | ---: |
+| Core / management / retention / visits | 937 / 181 / 239 / 35 |
+| Polish / first-store preview / five departments | 131 / 441 / 292 |
+| Rendered postcards / characters | 30 / 175 |
+| Total | 2,461 |
+
+Android package `org.marketrush.idleempire`, version 0.4.7 (7), arm64-v8a and x86_64. The local debug artifact `build/market-rush-v0.4.7-beta.apk` is 81,661,364 bytes. SHA-256 `d073c256fadeef8af4cc4ade5e7072f71ac419a54e355478d69ff7bbb604c9fe`. The desktop delivery copy matched its hash. Testing covered one x86_64 emulator. Visual approval for any further customer-art work is pending.
+
+Changes include six character atlases under `assets/premium/characters`, six look resources and the existing cast registry under `resources/characters`, avatar playback, robot event rendering, fixture label depth, the storefront version label and export metadata. Source and QA tooling are in `tools/import_character_pack.py`, `tools/character_capture.gd` and `tests/characters.gd`. No archive or APK is stored in Git.
+
 # v0.4.6-beta · Five-store premium conversion
 
 All five store stages use the approved high-angle art. Eleven live product displays, shared checkout routing, a bounded follow camera, a pinch gesture and a numbered overview are playable. External directional character packs can now bind to the existing roster. The current cast ships with this beta. The economy, unlock order and save schema (4) carry forward. [Stage gallery and character authoring](PREMIUM_ASSET_INTEGRATION.md) · [Android results and profiling](VISUAL_QA.md)

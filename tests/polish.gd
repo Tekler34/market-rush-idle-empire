@@ -82,6 +82,8 @@ func run() -> void:
 	check(main.office.rows.get_child_count()==16,"all themes outfits and decor choices")
 	main._close_office()
 	var avatar: ShopAvatar = main.world.keeper.avatar
+	# Exercise the original stride renderer still used by customers and optional outfits.
+	avatar.apply_pack(null)
 	avatar.animate(0.016,Vector2(100,0))
 	check(avatar.pose=="walk","walking transition")
 	check(avatar.portrait.region_enabled,"gait atlas selected")

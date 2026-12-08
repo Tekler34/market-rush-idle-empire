@@ -7,10 +7,12 @@ var chicken := preload("res://assets/art/fixtures/chicken.tres")
 var cart := preload("res://assets/art/fixtures/cart.tres")
 var parcel := preload("res://assets/premium/products/crates/fruit.png")
 var frozen := false
+var assistant_avatar: ShopAvatar
 
 func update_moment(s: StoreLedger,feet: Vector2,fraction: float) -> void:
 	var e := s.book.event
 	var id := String(e.get("id",""))
+	if assistant_avatar: assistant_avatar.visible = id == "robot"
 	visible = id in ["chicken","cart","outage","delivery","robot"]
 	if not visible: return
 	var elapsed := float(ShiftEvents.DATA[id][1])-float(e.left)+fraction
@@ -21,6 +23,14 @@ func update_moment(s: StoreLedger,feet: Vector2,fraction: float) -> void:
 	elif id == "outage": target += Vector2(-130,-197)
 	elif id == "delivery": target += Vector2(-140,180)
 	elif id == "robot": target.y = 140
+	if id == "robot":
+		if not assistant_avatar:
+			assistant_avatar = ShopAvatar.new()
+			add_child(assistant_avatar)
+			assistant_avatar.setup(1,"robot")
+			assistant_avatar.scale = Vector2.ONE*0.68
+		assistant_avatar.calm = frozen
+		assistant_avatar.animate(0.0,Vector2.ZERO,true)
 	current = id
 	position = target
 	if id in ["chicken","outage","delivery"] and feet.distance_squared_to(position)<48*48:
@@ -44,5 +54,4 @@ func _draw() -> void:
 		"chicken": draw_texture_rect(chicken,Rect2(-33,-35,66,66),false)
 		"cart": draw_texture_rect(cart,Rect2(-26,-27,52,52),false,Color("#ffbf44"))
 		"delivery": draw_texture_rect(parcel,Rect2(-31,-26,62,50),false)
-		"robot": draw_texture_rect(preload("res://assets/art/people/robot.tres"),Rect2(-36,-45,72,80),false)
 		"outage": draw_texture_rect(preload("res://assets/art/decor/switch.tres"),Rect2(-29,-29,58,58),false)

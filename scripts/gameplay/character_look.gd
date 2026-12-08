@@ -10,6 +10,14 @@ func clip(action: String, direction: String) -> StringName:
 	var family := action
 	if action in ["scan","fill","pickup","browse","catch"]: family = "work"
 	elif action == "run": family = "walk"
-	for name: String in [action+"_"+direction,action,family+"_"+direction,family,"idle_"+direction,"idle"]:
+	# The pack only supplies front work. A live product stack uses the nearest
+	# unencumbered travel pose whenever an authored carry clip is unavailable.
+	var names: Array[String] = [action+"_"+direction,action,family+"_"+direction,family]
+	if family == "work":
+		names.append("work_front")
+	if action == "carry":
+		names.append("walk_"+direction)
+	names.append_array(["idle_"+direction,"idle","idle_front"])
+	for name: String in names:
 		if frames.has_animation(name) and frames.get_frame_count(name)>0: return name
 	return &""

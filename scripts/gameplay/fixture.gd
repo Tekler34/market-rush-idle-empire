@@ -27,7 +27,7 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	add_child(blocker)
 	var texture_path := "res://assets/world/register.svg"
 	if kind == Kind.DELIVERY:
-		texture_path = "res://assets/world/crates_%s.svg" % id
+		texture_path = "res://assets/world/crates_%s.svg" % (id if id in StoreLedger.STARTERS else "mixed")
 	elif kind == Kind.SHELF:
 		texture_path = "res://assets/world/shelf.svg"
 	art.texture = load(texture_path) as Texture2D
@@ -56,12 +56,14 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 
 func refresh(ledger: StoreLedger) -> void:
 	if kind == Kind.SHELF:
-		caption.text = "%s  %d/%d" % [tr("shelf_" + product), ledger.stock[product], ledger.capacity[product]]
+		caption.text = "%s  %d/%d" % [tr(("shelf_" if product in StoreLedger.STARTERS else "p_") + product), ledger.stock[product], ledger.capacity[product]]
 		empty = ledger.stock[product] == 0
 		for i in range(units.size()):
 			units[i].visible = i < ledger.stock[product]
 	elif kind == Kind.DELIVERY:
-		caption.text = tr("delivery_" + product)
+		caption.text = tr("delivery_" + product) if product in StoreLedger.STARTERS else tr("crate_for") % tr("p_" + product)
+		if ledger.depot[product] > 0:
+			caption.text += "  ×%d" % ledger.depot[product]
 	else:
 		caption.text = tr("till")
 	queue_redraw()

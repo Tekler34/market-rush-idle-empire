@@ -42,3 +42,65 @@ p_juice,Juice,Meyve suyu
 p_coffee,Coffee,Kahve
 p_frozen,Frozen food,Dondurulmuş gıda
 p_electronics,Electronics,Elektronik
+office,Store office,Mağaza ofisi
+back_shop,Back to shop,Mağazaya dön
+office_summary,Level %d   ·   %d XP   ·   %d coins,Seviye %d   ·   %d TP   ·   %d altın
+tab_staff,Team,Ekip
+tab_upgrade,Upgrades,Geliştirme
+tab_wing,Expansion,Büyütme
+tab_product,Products,Ürünler
+tab_settings,Settings,Ayarlar
+short_move,WASD / arrows,WASD / ok tuşları
+crate_for,%s crates,%s kasası
+item_cashier,Cashier,Kasiyer
+item_stocker,Shelf stocker,Raf görevlisi
+item_warehouse,Warehouse worker,Depo görevlisi
+item_manager,Store manager,Mağaza müdürü
+desc_cashier,Scans and takes payments at busy tills.,Sıradaki müşterilerin ödemelerini alır.
+desc_stocker,Carries deliveries to the emptiest shelf.,Ürünleri en boş rafa taşır.
+desc_warehouse,Orders paid stock for each depot.,Her depo için ürün siparişi verir.
+desc_manager,Inspects the floor to boost staff work speed.,Reyonları denetleyip ekibi hızlandırır.
+rank_change,Lv. %d → %d,Sv. %d → %d
+item_east,Open the next wing,Yeni bölümü aç
+wing_detail,%s · %s · +1 till · +2 shoppers,%s · %s · +1 kasa · +2 müşteri
+product_detail,%s · Buy %d / sell %d,%s · Alış %d / satış %d
+owned,Complete,Tamamlandı
+need_level,Level %d,Seviye %d
+need_wing,Open wing,Bölüm gerekli
+coin_cost,%d coins,%d altın
+purchase_ok,Ready · %s,Hazır · %s
+language,Language,Dil
+language_name,English,Türkçe
+desc_language,Change shop signs and menus.,Tabela ve menü dilini değiştir.
+reduce_motion,Reduced motion,Azaltılmış hareket
+desc_reduce_motion,Simplify interface and expansion effects.,Menü ve büyüme efektlerini sadeleştir.
+on,On,Açık
+off,Off,Kapalı
+save_failed,Save failed · retrying,Kayıt başarısız · tekrar denenecek
+stage_0,Neighborhood Grocery,Mahalle Bakkalı
+stage_1,Mini Market,Mini Market
+stage_2,Supermarket,Süpermarket
+stage_3,Hypermarket,Hipermarket
+stage_4,Market Empire,Market İmparatorluğu
+item_stride,Walking shoes,Yürüyüş ayakkabısı
+benefit_stride,Walk %d → %d px/s,Yürüme %d → %d px/sn
+item_carry,Carry basket,Taşıma sepeti
+benefit_carry,Carry %d → %d units,Taşıma %d → %d ürün
+item_shelf,Shelf racks,Raf düzeni
+benefit_shelf,Each shelf holds %d → %d,Raf kapasitesi %d → %d
+item_scan,Register scanner,Kasa tarayıcısı
+benefit_scan,Scan speed %d%% → %d%%,Tarama hızı %d%% → %d%%
+item_staff_stride,Staff shoes,Ekip ayakkabısı
+benefit_staff_stride,Staff travel %d%% → %d%%,Ekip yürüyüşü %d%% → %d%%
+item_efficiency,Work training,İş eğitimi
+benefit_efficiency,Work speed %d%% → %d%%,Çalışma hızı %d%% → %d%%
+item_traffic,Street signs,Sokak tabelaları
+benefit_traffic,Arrival rate %d%% → %d%%,Geliş sıklığı %d%% → %d%%
+item_depot,Warehouse racks,Depo rafları
+benefit_depot,Prepaid units per depot %d → %d,Depo başına hazır stok %d → %d
+office_level,Store level %d,Mağaza seviyesi %d
+next_level,Serve shoppers to reach level %d,%d. seviye için müşterilere hizmet ver
+wing_open,Open department · trading now,Açık bölüm · satış yapılıyor
+visit,Visit floor,Bölüme git
+budget_hint,Keep %d coins for deliveries.,Teslimatlar için %d altın ayrılır.
+hire_cost,Hire · %d,İşe al · %d

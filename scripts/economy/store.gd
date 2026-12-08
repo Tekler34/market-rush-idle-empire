@@ -3,8 +3,10 @@ extends RefCounted
 
 signal changed
 signal receipt(amount: int)
+signal investment(kind: String, id: String)
 
 class Ticket:
+	var lane := 0
 	var hold: String = ""
 	var basket: Array[String] = []
 	var budget: int
@@ -25,27 +27,133 @@ var holds: Dictionary[String, int] = {"bread": 0, "milk": 0}
 var tickets: Dictionary[int, Ticket] = {}
 var line: Array[int] = []
 var _serial := 0
+var xp := 0
+var wings := 1
+var staff: Dictionary[String, int] = {}
+var upgrades: Dictionary[String, int] = {}
+var depot: Dictionary[String, int] = {"bread": 0, "milk": 0}
+var staff_bag: Array[String] = []
+var language := "tr" if TranslationServer.get_locale().begins_with("tr") else "en"
+var reduced_motion := false
+var last_active_utc := 0
+var boost_time := 0.0
 
-func pickup(id: String) -> bool:
-	if not stock.has(id) or carried.size() >= CARRY_LIMIT:
+func level() -> int:
+	return ShopRules.level_for(xp)
+
+func rank_of(kind: String, id: String) -> int:
+	match kind:
+		"staff": return staff.get(id, 0)
+		"upgrade": return upgrades.get(id, 0)
+		"wing": return wings
+		"product": return int(stock.has(id))
+	return -1
+
+func price(kind: String, id: String) -> int:
+	var rank := rank_of(kind, id)
+	match kind:
+		"staff":
+			if ShopRules.ROLES.has(id) and rank < ShopRules.MAX_SKILL:
+				return int(ShopRules.ROLES[id]) * (rank + 1)
+		"upgrade":
+			if ShopRules.UPGRADES.has(id) and rank < ShopRules.MAX_UPGRADE:
+				return int(ShopRules.UPGRADES[id]) * (rank + 1)
+		"wing":
+			if id == "east" and wings < ShopRules.WINGS.size():
+				return ShopRules.WING_COST[wings]
+		"product":
+			if catalog.products.has(id) and rank == 0:
+				return int(catalog.products[id].purchase) * 7
+	return -1
+
+func required_level(kind: String, id: String) -> int:
+	match kind:
+		"staff": return ShopRules.ROLE_LEVEL.get(id, 99)
+		"upgrade": return 2
+		"wing": return ShopRules.WING_LEVEL[mini(wings, ShopRules.WING_LEVEL.size() - 1)]
+		"product": return ShopRules.WING_LEVEL[maxi(0, ShopRules.wing_for(id))]
+	return 99
+
+func can_buy(kind: String, id: String, expected: int) -> bool:
+	var cost := price(kind, id)
+	return (expected == rank_of(kind, id) and cost > 0 and money - cost >= ShopRules.FLOAT_CASH
+		and level() >= required_level(kind, id) and (kind != "product" or ShopRules.wing_for(id) < wings))
+
+func buy(kind: String, id: String, expected: int) -> bool:
+	if not can_buy(kind, id, expected):
+		return false
+	money -= price(kind, id)
+	match kind:
+		"staff": staff[id] = expected + 1
+		"upgrade":
+			upgrades[id] = expected + 1
+			if id == "shelf":
+				for product: String in stock:
+					capacity[product] = shelf_limit()
+		"wing":
+			activate_product(ShopRules.WINGS[wings][0])
+			wings += 1
+		"product": activate_product(id)
+	investment.emit(kind, id)
+	changed.emit()
+	return true
+
+func activate_product(id: String) -> void:
+	stock[id] = 0
+	capacity[id] = shelf_limit()
+	holds[id] = 0
+	returns[id] = 0
+	depot[id] = 0
+
+func shelf_limit() -> int:
+	return 8 + 4 * upgrades.get("shelf", 0)
+
+func carry_limit() -> int:
+	return CARRY_LIMIT + 2 * upgrades.get("carry", 0)
+
+func depot_limit() -> int:
+	return 4 + 4 * upgrades.get("depot", 0)
+
+func bulk_delivery(id: String, count: int) -> int:
+	if not depot.has(id):
+		return 0
+	var cost := int(catalog.products[id].purchase)
+	var quantity := mini(count, mini(depot_limit() - depot[id], floori(float(money - ShopRules.FLOAT_CASH) / cost)))
+	if quantity <= 0:
+		return 0
+	depot[id] += quantity
+	money -= quantity * cost
+	changed.emit()
+	return quantity
+
+func take_unit(id: String, bag: Array[String], limit: int) -> bool:
+	if not stock.has(id) or bag.size() >= limit:
+		return false
+	if carried.count(id) + staff_bag.count(id) >= capacity[id] - stock[id]:
 		return false
 	var data := catalog.products[id]
-	if carried.count(id) >= mini(int(data.stack_size), capacity[id] - stock[id]):
-		return false
 	if returns[id] > 0:
 		returns[id] -= 1
+	elif depot[id] > 0:
+		depot[id] -= 1
 	elif money >= int(data.purchase):
 		money -= int(data.purchase)
 	else:
 		return false
-	carried.append(id)
+	bag.append(id)
 	changed.emit()
 	return true
 
+func pickup(id: String) -> bool:
+	return take_unit(id, carried, carry_limit())
+
 func restock(id: String) -> bool:
-	if not carried.has(id) or stock[id] >= capacity[id]:
+	return put_unit(id, carried)
+
+func put_unit(id: String, bag: Array[String]) -> bool:
+	if not bag.has(id) or not stock.has(id) or stock[id] >= capacity[id]:
 		return false
-	carried.erase(id)
+	bag.erase(id)
 	stock[id] += 1
 	changed.emit()
 	return true
@@ -84,23 +192,38 @@ func collect(ticket_id: int) -> bool:
 	changed.emit()
 	return true
 
-func enqueue(ticket_id: int) -> bool:
+func enqueue(ticket_id: int, lane: int = 0) -> bool:
 	var ticket := tickets.get(ticket_id) as Ticket
 	if not ticket or ticket.basket.is_empty() or not ticket.hold.is_empty() or line.has(ticket_id):
 		return false
+	if lane < 0 or lane >= wings:
+		return false
+	ticket.lane = lane
 	line.append(ticket_id)
 	changed.emit()
 	return true
 
+func slot(ticket_id: int) -> int:
+	if not tickets.has(ticket_id):
+		return -1
+	var n := 0
+	for other in line:
+		if other == ticket_id:
+			return n
+		if tickets[other].lane == tickets[ticket_id].lane:
+			n += 1
+	return -1
+
 func checkout(ticket_id: int) -> int:
-	if line.is_empty() or line[0] != ticket_id or not tickets.has(ticket_id):
+	if slot(ticket_id) != 0:
 		return 0
 	var ticket := tickets[ticket_id]
 	var amount := ticket.total
 	money += amount
 	sales += 1
 	units_sold += ticket.basket.size()
-	line.pop_front()
+	xp += 1
+	line.erase(ticket_id)
 	tickets.erase(ticket_id)
 	changed.emit()
 	receipt.emit(amount)

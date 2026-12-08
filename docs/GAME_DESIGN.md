@@ -10,9 +10,9 @@ After the first receipt, shoppers choose affordable goods by demand and sometime
 
 Drag anywhere on the shop floor or use WASD or the arrow keys. Stand at the front of a fixture to work. Carried products are drawn on the apron, shelves show units, and customers carry their baskets to checkout. The wallet records purchase costs immediately and revenue at payment. The interface includes English and Turkish, a movement hint, queue length and a stock status display.
 
-## Planned campaign
+## Management campaign
 
-Neighborhood Grocery teaches the loop. Mini Market adds staff and produce, Supermarket expands the floor and unlocks premium groceries, Hypermarket adds high-volume departments, and Market Empire introduces electronics and late-game automation. The later milestones in ROADMAP.md cover these systems. Release balancing will use integer upgrade curves and measured time to unlock.
+Neighborhood Grocery teaches manual operation, then opens equipment and hiring through receipt XP. Mini Market introduces fruit and eggs, Supermarket adds vegetables, water and chocolate, Hypermarket adds juice and coffee, and Market Empire offers frozen food and electronics. Each wing opens with its first department. Further licenses add matching receiving and shelf stations. Employees operate across the connected floors. Receipt volume, equipment ranks, cash, depot orders and shelf stock carry between sessions.
 
 ## Asset direction
 

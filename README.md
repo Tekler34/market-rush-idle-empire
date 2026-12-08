@@ -1,20 +1,31 @@
 # Market Rush: Idle Empire
 
-Open project.godot in Godot 4.5.1 stable and press F6 on the shop scene or F5 to start the game. This milestone opens directly into a fresh Neighborhood Grocery shift. All content runs locally.
+An offline portrait supermarket game built with Godot 4.5.1 and typed GDScript. Open project.godot and press F5. The first launch starts a Neighborhood Grocery with 250 coins. Subsequent launches restore the most recent local shift.
 
-Drag on the shop floor, or use WASD or arrow keys. Walk near the bread crates, carry loaves to the matching shelf and stand at the checkout to ring up your first shopper. The highlighted floor marker and order card track the next step. Use the language button to switch between English and Turkish.
+Drag on the floor or use WASD or arrow keys. Pick up bread at receiving, deliver it to the bakery shelf and stand at the checkout. After ten sales the order card tracks the next store level. Open **Store office** at the bottom of the screen to hire or train staff, buy equipment, visit another department, license products and change language or motion settings. Staff continue working while the office is open.
 
-[Desktop gameplay](docs/first-shift.png) · [Android first sale in Turkish](docs/android-first-sale.png)
+The cashier and shelf stocker can run the shop together. The warehouse worker prepays small deliveries and the manager's rounds temporarily speed up work. Each new wing includes a department, its own register and room for two more shoppers. All eleven products become available across five stages. Investment purchases keep 16 coins available for supplies.
 
-The local Android debug build is in `build/market-rush.apk`. It includes arm64-v8a and x86_64. To rebuild, install the 4.5.1 Android export template, configure the Android SDK, JDK and your local debug keystore in Godot, create `build/`, then run `godot --headless --export-debug Android build/market-rush.apk` from this directory. The iOS preset is a starting point for the macOS release gate.
+[Hiring in Turkish](docs/m2-team-tr.png) · [Equipment in English](docs/m2-upgrades-en.png) · [Expanded shop on Android](docs/m2-east-wing.png)
 
-## Run from the project directory
+## Run the checks
+
+Run these commands inside the project directory. The playable tests use an isolated session or temporary save slots. On Windows use the Godot console executable.
 
 ```sh
 godot --headless --import
 godot --headless --script res://tests/run.gd
 godot --headless --fixed-fps 60 --script res://tests/shift.gd
-godot
+godot --headless --fixed-fps 60 --script res://tests/management.gd
+godot --headless --fixed-fps 60 --script res://tools/simulate.gd -- --seed=17 --pace=1.0 --seconds=1500
 ```
 
-Use the console executable on Windows to see test output. The development target is 60 FPS. See docs/PROGRESS.md for executed checks, docs/QA.md for manual testing, and docs/ROADMAP.md for later milestones.
+## Android debug build
+
+The local Milestone 2 APK is `build/market-rush-v0.2.0-alpha.apk`, version 0.2.0 (2), for arm64-v8a and x86_64. Install the matching Godot export templates, configure the SDK, JDK and local debug keystore in Godot, then create the build directory and run the following command.
+
+```sh
+godot --headless --export-debug Android build/market-rush-v0.2.0-alpha.apk
+```
+
+Builds and signing material stay outside Git. See [progress](docs/PROGRESS.md) for observed results, [architecture](docs/ARCHITECTURE.md) for the save format, [QA](docs/QA.md) for device procedures and [roadmap](docs/ROADMAP.md) for the next milestone.

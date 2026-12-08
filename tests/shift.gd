@@ -48,6 +48,7 @@ func touch(index: int, pressed: bool, at: Vector2) -> void:
 
 func run() -> void:
 	shop = load("res://scenes/main/shop.tscn").instantiate() as Control
+	shop.set("save_prefix", "")
 	root.add_child(shop)
 	world = shop.get_node("ShopView/Store") as ShopWorld
 	await step(2)

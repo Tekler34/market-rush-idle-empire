@@ -18,10 +18,24 @@ var language := Button.new()
 var tip: Label
 var tip_detail: Label
 var store_name: Label
+var office := MarketOffice.new()
+var office_button := Button.new()
+@export var save_prefix := "user://market"
+var saves: ShopSave
+var dirty := true
+var save_timer := 0.0
 var stats_labels: Array[Label] = []
 var stats_values: Array[Label] = []
 
+func _enter_tree() -> void:
+	var session := get_node("ShopView/Store") as ShopWorld
+	if not save_prefix.is_empty():
+		saves = ShopSave.new(save_prefix)
+		saves.restore(session.ledger)
+	TranslationServer.set_locale(session.ledger.language)
+
 func _ready() -> void:
+	get_viewport().disable_3d = true
 	display_font.font_names = PackedStringArray(["Nunito", "Segoe UI", "Avenir Next", "Roboto"])
 	display_font.font_weight = 800
 	body_font.font_names = display_font.font_names
@@ -36,6 +50,7 @@ func _ready() -> void:
 	world.ledger.changed.connect(_refresh)
 	stick.moved.connect(_steer)
 	language.pressed.connect(_toggle_language)
+	shop_services()
 	_layout()
 	_refresh()
 
@@ -116,7 +131,72 @@ func _build() -> void:
 	var help := _panel(sheet, 26, 1151, 665, 79, "#e5e8d8", 21)
 	_icon(help, "stick", 12, 12, 53)
 	tip = _text(help, 76, 5, 570, 35, 23, "#385e50", true)
-	tip_detail = _text(help, 76, 39, 570, 31, 20, "#536e60")
+	tip_detail = _text(help, 76, 39, 395, 31, 19, "#536e60")
+	_place(help, office_button, 426, -4, 238, 88)
+	office_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	office_button.add_theme_stylebox_override("normal", ShopTheme.box("#346558", 19))
+	office_button.add_theme_stylebox_override("hover", ShopTheme.box("#49806a", 19))
+	office_button.add_theme_stylebox_override("pressed", ShopTheme.box("#315849", 19))
+	office_button.add_theme_font_size_override("font_size", 24)
+	office_button.add_theme_font_override("font", display_font)
+	sheet.add_child(office)
+	office.position = Vector2(20, 25)
+	office.setup(world.ledger)
+	office_button.pressed.connect(_open_office)
+	office.dismissed.connect(_close_office)
+	office.visit.connect(_visit_wing)
+	office.settings_changed.connect(_settings_changed)
+
+func _open_office() -> void:
+	stick.release()
+	for child in sheet.get_children():
+		if child != office:
+			child.hide()
+	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	office.open("staff")
+
+func _close_office() -> void:
+	$ShopView.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	for child in sheet.get_children():
+		child.visible = child != office
+
+func _visit_wing(index: int) -> void:
+	if index >= 0 and index < world.ledger.wings:
+		world.keeper.position = Vector2(680 * index + 335, 546)
+		world.keeper.velocity = Vector2.ZERO
+		_close_office()
+		world.welcome(index)
+
+func shop_services() -> void:
+	world.ledger.changed.connect(_mark_dirty)
+	world.ledger.investment.connect(_on_investment)
+
+func _mark_dirty() -> void:
+	dirty = true
+
+func _on_investment(_kind: String, _id: String) -> void:
+	_mark_dirty()
+	save_now()
+
+func save_now() -> void:
+	if saves and not saves.read_only:
+		if saves.save(world.ledger):
+			dirty = false
+		else:
+			dirty = true
+			push_warning("Could not save current shift")
+			office.feedback.text = tr("save_failed")
+
+func _process(delta: float) -> void:
+	save_timer += delta
+	if save_timer >= 5.0:
+		save_timer = 0.0
+		if dirty:
+			save_now()
+
+func _exit_tree() -> void:
+	if is_instance_valid(world) and dirty:
+		save_now()
 
 func _layout() -> void:
 	var area := Rect2(Vector2.ZERO, size)
@@ -136,15 +216,20 @@ func _steer(direction: Vector2) -> void:
 
 func _toggle_language() -> void:
 	var next := "en" if TranslationServer.get_locale().begins_with("tr") else "tr"
-	TranslationServer.set_locale(next)
+	world.ledger.language = next
+	_settings_changed()
+
+func _settings_changed() -> void:
+	TranslationServer.set_locale(world.ledger.language)
 	for fixture in world.fixtures:
 		fixture.refresh(world.ledger)
 	_refresh()
+	save_now()
 
 func _refresh() -> void:
 	var ledger := world.ledger
 	balance.text = str(ledger.money)
-	store_name.text = tr("store")
+	store_name.text = tr("stage_%d" % (ledger.wings - 1))
 	language.text = "EN" if TranslationServer.get_locale().begins_with("tr") else "TR"
 	mission_title.text = tr("first") if ledger.sales == 0 else tr("goal")
 	mission.text = tr(world.guide)
@@ -156,16 +241,31 @@ func _refresh() -> void:
 		progress.text = "%d / 10" % mini(10, ledger.sales)
 		bar.value = 10 * mini(10, ledger.sales)
 		if ledger.sales >= 10:
-			mission_title.text = tr("shift_done")
-	carrying.text = "%d / %d" % [ledger.carried.size(), StoreLedger.CARRY_LIMIT]
+			mission_title.text = tr("office_level") % ledger.level()
+			var idx := ledger.level()
+			if idx < ShopRules.LEVEL_XP.size():
+				var goal: int = ShopRules.LEVEL_XP[idx]
+				var base: int = ShopRules.LEVEL_XP[idx - 1]
+				mission.text = tr("next_level") % (idx + 1)
+				progress.text = "%d / %d" % [ledger.xp, goal]
+				bar.value = 100.0 * (ledger.xp - base) / (goal - base)
+	carrying.text = "%d / %d" % [ledger.carried.size(), ledger.carry_limit()]
 	queued.text = str(ledger.line.size())
 	sold.text = str(ledger.sales)
 	for i in range(3):
 		stats_labels[i].text = tr(["trolley", "waiting", "sold"][i])
-	tip.text = tr("move") if OS.has_feature("mobile") else tr("move_pc")
+	office_button.text = tr("office")
+	office.refresh()
+	tip.text = tr("move") if OS.has_feature("mobile") else tr("short_move")
 	tip_detail.text = tr("hint")
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
+		get_tree().paused = false
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		if is_instance_valid(stick) and stick.is_inside_tree():
 			stick.release()
+			if is_node_ready():
+				save_now()
+				if what == NOTIFICATION_APPLICATION_PAUSED:
+					get_tree().paused = true

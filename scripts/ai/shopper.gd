@@ -23,6 +23,8 @@ var travel_limit := 0.0
 var scan_remaining := 0.0
 var thought := ""
 var waiting_point := Vector2.ZERO
+var home := 0
+var door := Vector2.ZERO
 const DOOR := Vector2(187, 663)
 const HEAD := Vector2(510, 603)
 
@@ -30,7 +32,7 @@ func setup(index: int, store: StoreLedger, map: ShopAisles, fronts: Dictionary[S
 	ledger = store
 	aisles = map
 	shelf_points = fronts
-	waiting_point = Vector2(305 + (index % 2) * 79, 520 - floori(index / 2.0) * 94 + (index % 2) * 25)
+	waiting_point = Vector2(305 + (index % 2) * 79, 520 - floori((index % 5) / 2.0) * 94 + (index % 2) * 25)
 	add_child(avatar)
 	avatar.setup(1 + index % 5)
 	deactivate()
@@ -39,18 +41,33 @@ func enter(first: bool) -> void:
 	active = true
 	visible = true
 	queue_redraw()
-	position = DOOR
 	speed = 168 if first else rng.randf_range(130, 171)
 	patience = 120 if first else rng.randf_range(46, 70)
 	wanted = 1 if first else rng.randi_range(1, 2)
-	var bread_weight := int(ledger.catalog.products.bread.demand)
-	var total_weight := bread_weight + int(ledger.catalog.products.milk.demand)
-	favorite = "bread" if first or rng.randi_range(1, total_weight) <= bread_weight else "milk"
-	ticket_id = ledger.open_ticket(12 if first else rng.randi_range(9, 26))
+	home = 0 if first else rng.randi_range(0, ledger.wings - 1)
+	door = DOOR + Vector2(680 * home, 0)
+	position = door
+	favorite = "bread" if first else _preference()
+	var price := int(ledger.catalog.products[favorite].sale)
+	ticket_id = ledger.open_ticket(12 if first else rng.randi_range(price, price + 20))
 	queue_slot = -1
 	avatar.display_goods(ledger.tickets[ticket_id].basket)
-	_walk(State.ENTERING, waiting_point)
+	_walk(State.ENTERING, waiting_point + Vector2(680 * home, 0))
 	set_physics_process(true)
+
+func _preference() -> String:
+	var choice: String = ShopRules.WINGS[home][0]
+	var weight := 0
+	for id: String in ShopRules.WINGS[home]:
+		if ledger.stock.has(id):
+			var demand := int(ledger.catalog.products[id].demand)
+			weight += demand
+			if rng.randi_range(1, weight) <= demand:
+				choice = id
+	return choice
+
+func checkout_head() -> Vector2:
+	return HEAD + Vector2(680 * home, 0)
 
 func deactivate() -> void:
 	visible = false
@@ -83,7 +100,7 @@ func think(delta: float) -> void:
 		if patience <= 0:
 			ledger.abandon(ticket_id)
 			thought = "…"
-			_walk(State.UNHAPPY, DOOR)
+			_walk(State.UNHAPPY, door)
 			queue_redraw()
 			return
 	dwell -= delta
@@ -93,8 +110,12 @@ func think(delta: float) -> void:
 				return
 			var requested := favorite
 			if not ledger.reserve(ticket_id, requested):
-				requested = "milk" if favorite == "bread" else "bread"
-				if not ledger.reserve(ticket_id, requested):
+				requested = ""
+				for id: String in ShopRules.WINGS[home]:
+					if id != favorite and ledger.reserve(ticket_id, id):
+						requested = id
+						break
+				if requested.is_empty():
 					if not ledger.tickets[ticket_id].basket.is_empty():
 						_to_queue()
 					else:
@@ -111,23 +132,23 @@ func think(delta: float) -> void:
 				if ledger.tickets[ticket_id].basket.size() >= wanted:
 					_to_queue()
 				else:
-					favorite = "milk" if favorite == "bread" else "bread"
+					favorite = _preference()
 					_idle(State.SEARCHING, 0.2)
 		State.QUEUEING, State.TO_CHECKOUT:
-			if ledger.line.find(ticket_id) != queue_slot:
+			if ledger.slot(ticket_id) != queue_slot:
 				_follow_queue()
 
 func _to_queue() -> void:
-	if ledger.enqueue(ticket_id):
+	if ledger.enqueue(ticket_id, home):
 		_follow_queue()
 
 func _follow_queue() -> void:
-	queue_slot = ledger.line.find(ticket_id)
+	queue_slot = ledger.slot(ticket_id)
 	if queue_slot >= 0:
-		_walk(State.TO_CHECKOUT, HEAD + Vector2(-51 * queue_slot, 0))
+		_walk(State.TO_CHECKOUT, checkout_head() + Vector2(-51 * (queue_slot % 8), 34 * mini(1, floori(queue_slot / 8.0))))
 
 func start_payment() -> bool:
-	if state != State.QUEUEING or ledger.line.is_empty() or ledger.line[0] != ticket_id:
+	if state != State.QUEUEING or ledger.slot(ticket_id) != 0:
 		return false
 	_idle(State.PAYING, 0.65)
 	scan_remaining = 0.65
@@ -142,9 +163,9 @@ func service(delta: float) -> void:
 		if ledger.checkout(ticket_id) > 0:
 			var cleared: Array[String] = []
 			avatar.display_goods(cleared)
-			thought = "+"
+			thought = "♥"
 			queue_redraw()
-			_walk(State.LEAVING, DOOR)
+			_walk(State.LEAVING, door)
 
 func _physics_process(delta: float) -> void:
 	var movement := Vector2.ZERO
@@ -162,6 +183,11 @@ func _physics_process(delta: float) -> void:
 				_arrive()
 	avatar.animate(delta, movement, state == State.BROWSING or state == State.PAYING)
 
+func repath() -> void:
+	position = aisles.clear_position(position)
+	if waypoint < route.size():
+		_walk(state, route[-1])
+
 func _arrive() -> void:
 	match state:
 		State.ENTERING: _idle(State.SELECTING, 0.1)
@@ -173,4 +199,4 @@ func _arrive() -> void:
 func _draw() -> void:
 	if not thought.is_empty():
 		draw_circle(Vector2(24, -61), 12, Color("#fff1c9"), true, -1, true)
-		draw_string(ThemeDB.fallback_font, Vector2(18, -56), thought, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#397762"))
+		draw_string(ThemeDB.fallback_font, Vector2(18, -56), thought, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#b36952"))

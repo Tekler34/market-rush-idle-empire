@@ -1,3 +1,9 @@
+# Additional supplied assets · v0.4.5-beta
+
+The user supplied Market Rush Asset Pack v1.0 and the RGBA file named *Renkli Market Ürünleri Sprite Sheet.png* for project integration. The preview uses the supplied art, extracted product cutouts and documented derivatives. The bakery combines the empty rack and the original illustrated crest. The dairy cabinet reuses its own metal and lip textures. Window fronts, coping and the four rectified ground faces sample the supplied architecture.
+
+The per-file record identifies the source component or crop, final dimensions and SHA-256. The source material did not include separate authorship or commercial licensing terms. Its provenance is recorded as user-supplied. The project’s older art and audio entries follow below. [Source manifest](premium_sources.json) · [Validation](ASSET_VALIDATION.md)
+
 # Asset provenance
 
 All new illustrations were commissioned for this project with the integrated OpenAI image generation tool. The ten supplied reference images informed the art direction. Reference pixels, characters, packaging, logos and lettering are absent from the runtime asset set. The game makes no image-generation requests during play.

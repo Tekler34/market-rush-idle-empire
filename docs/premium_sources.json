@@ -1,0 +1,1076 @@
+{
+  "v2_sha256": "a32ed5bb5a1b24680ec711d5a54ebf70031b2099ebda0dd0ef8b57cee94dcf9c",
+  "files": [
+    {
+      "path": "assets/premium/walls/door_glass_double.png",
+      "size": [
+        165,
+        182
+      ],
+      "source": "v1/door_glass_double",
+      "sha256": "6b1695a7fcea1c5ede0fa7edcaff99125e0b6907f13f1d2ccc6bacd26485c6b4"
+    },
+    {
+      "path": "assets/premium/walls/wall_corner.png",
+      "size": [
+        165,
+        165
+      ],
+      "source": "v1/wall_corner",
+      "sha256": "75e9374ecffc1371d3cf54cfbc7d2c5b0c58c7339a1a552e234474e2c00b85cc"
+    },
+    {
+      "path": "assets/premium/walls/wall_cross.png",
+      "size": [
+        135,
+        174
+      ],
+      "source": "v1/wall_cross",
+      "sha256": "aab9e5687f0d4150a023d5033be1dc04bf3e312ace363c4303906041e602afdc"
+    },
+    {
+      "path": "assets/premium/walls/wall_straight.png",
+      "size": [
+        135,
+        198
+      ],
+      "source": "v1/wall_straight",
+      "sha256": "5f732ffe3adcdfcba8047b3bd386371fe85c8975c5ab7785ade7a67b81350667"
+    },
+    {
+      "path": "assets/premium/walls/wall_vent.png",
+      "size": [
+        140,
+        194
+      ],
+      "source": "v1/wall_vent",
+      "sha256": "8f00b1ccf0e90c2b72c546227810911636c4bde59790b359af2fd4627c7e5632"
+    },
+    {
+      "path": "assets/premium/walls/wall_window.png",
+      "size": [
+        152,
+        203
+      ],
+      "source": "v1/wall_window",
+      "sha256": "ebb6fd9c88398ba5b387a1f0aaf2dc9f5a230c0a817b7677dd55077a16af11dc"
+    },
+    {
+      "path": "assets/premium/checkout/checkout_lane_two.png",
+      "size": [
+        178,
+        205
+      ],
+      "source": "v1/checkout_lane_two",
+      "sha256": "fde3ea94540dbc7e68798dba4cb25cf201998ef32f271c881c9da92f972c18f6"
+    },
+    {
+      "path": "assets/premium/checkout/checkout_standard.png",
+      "size": [
+        174,
+        203
+      ],
+      "source": "v1/checkout_standard",
+      "sha256": "80c6011aa0a2e12aece81a70e5e992b9a2df07cea6d8dbe78473f76890f8d677"
+    },
+    {
+      "path": "assets/premium/checkout/kiosk_self_checkout.png",
+      "size": [
+        132,
+        191
+      ],
+      "source": "v1/kiosk_self_checkout",
+      "sha256": "c2d304b317ed4907f8369caa90ec5b3c500e4515ac1a588c5daee901017b018d"
+    },
+    {
+      "path": "assets/premium/decorations/air_conditioner.png",
+      "size": [
+        125,
+        121
+      ],
+      "source": "v1/air_conditioner",
+      "sha256": "fd3a155f5a24b4559dd83bb1828d97c6f54b02a4913071c658df645243920d3e"
+    },
+    {
+      "path": "assets/premium/decorations/barrier_rope.png",
+      "size": [
+        152,
+        115
+      ],
+      "source": "v1/barrier_rope",
+      "sha256": "5915d9949e3d484b5ddf4b51a0b11a23b5432bb9043140949f72342b93a5d58a"
+    },
+    {
+      "path": "assets/premium/decorations/bollard_safety.png",
+      "size": [
+        53,
+        110
+      ],
+      "source": "v1/bollard_safety",
+      "sha256": "13eb1505ac81889d9e0428aa4042a47469239e957dfc3004540ed1edca9a1081"
+    },
+    {
+      "path": "assets/premium/decorations/door_loading.png",
+      "size": [
+        193,
+        166
+      ],
+      "source": "v1/door_loading",
+      "sha256": "7735fe4e8b120f168bdb1748734f2237a62e716c5838e45716178f8582170655"
+    },
+    {
+      "path": "assets/premium/decorations/flag_market.png",
+      "size": [
+        94,
+        194
+      ],
+      "source": "v1/flag_market",
+      "sha256": "deff89d6eab7a4bae1f85fbfefcf52caf20042786ca0d57b9c92f213795546ea"
+    },
+    {
+      "path": "assets/premium/decorations/lamp_street.png",
+      "size": [
+        60,
+        199
+      ],
+      "source": "v1/lamp_street",
+      "sha256": "ca34f30f9f1bc0720fb24e40ea46a4bb11f1d8e26cb2d2983dbff8a20ec12c1b"
+    },
+    {
+      "path": "assets/premium/decorations/post_queue_gold.png",
+      "size": [
+        42,
+        96
+      ],
+      "source": "v1/post_queue_gold",
+      "sha256": "7c8f7cfee3fc5438d994954e4b1374e8908868860a02b6eba945b8673ee7f63b"
+    },
+    {
+      "path": "assets/premium/decorations/rope_red_span.png",
+      "size": [
+        55,
+        30
+      ],
+      "source": "v1/rope_red_span",
+      "sha256": "5029cc51db2b62566bf0e106dddb6c9800608015651dba0601edc23a05b43fe0"
+    },
+    {
+      "path": "assets/premium/decorations/sign_discount.png",
+      "size": [
+        125,
+        141
+      ],
+      "source": "v1/sign_discount",
+      "sha256": "c0e3b71e2e4568e6764dac8be0084c60c05aff48271891348f89f6cc522392f9"
+    },
+    {
+      "path": "assets/premium/decorations/sign_produce.png",
+      "size": [
+        132,
+        191
+      ],
+      "source": "v1/sign_produce",
+      "sha256": "b79beef8cb87cf922835b9f503d834d6f2145a3657be337b1c72481459bc2e81"
+    },
+    {
+      "path": "assets/premium/decorations/storefront_market_rush.png",
+      "size": [
+        320,
+        237
+      ],
+      "source": "v1/storefront_market_rush",
+      "sha256": "0aacdbe54f7e5b1226c09521c2def2f01d505ee9fb5d204ebc57661e7591bb3f"
+    },
+    {
+      "path": "assets/premium/decorations/window_awning.png",
+      "size": [
+        187,
+        179
+      ],
+      "source": "v1/window_awning",
+      "sha256": "da5c5a297d34d3fb626a7d2d2109f7246f8c8eee98b0316f14960a9020d8f503"
+    },
+    {
+      "path": "assets/premium/floors/tile_cream.png",
+      "size": [
+        177,
+        127
+      ],
+      "source": "v1/tile_cream",
+      "sha256": "fe8d0c7143f148f6763f0822b9e5de44096b1dada34f44d1a558058c65ad00be"
+    },
+    {
+      "path": "assets/premium/floors/tile_hazard.png",
+      "size": [
+        177,
+        127
+      ],
+      "source": "v1/tile_hazard",
+      "sha256": "b8c71eeb136127f78ba78a918108a7e6ebd32eded32cccccc5a3461399ca1e03"
+    },
+    {
+      "path": "assets/premium/floors/tile_stone.png",
+      "size": [
+        177,
+        127
+      ],
+      "source": "v1/tile_stone",
+      "sha256": "0e4c64589983ff85fccd792db77acc3f1ca2693906d6f95a8db23b0cd1bbbc6c"
+    },
+    {
+      "path": "assets/premium/floors/tile_wood.png",
+      "size": [
+        177,
+        127
+      ],
+      "source": "v1/tile_wood",
+      "sha256": "f2a39ca729762b9dcde94bb8c8c23c62850f30ab204771d3cfeb4caf1c13b84d"
+    },
+    {
+      "path": "assets/premium/shelves/counter_coffee.png",
+      "size": [
+        168,
+        208
+      ],
+      "source": "v1/counter_coffee",
+      "sha256": "91869ba6cbda97dde00fa3db635eb925437b0dcdc2bbef613c5bb72de24e9a22"
+    },
+    {
+      "path": "assets/premium/shelves/counter_deli.png",
+      "size": [
+        230,
+        206
+      ],
+      "source": "v1/counter_deli",
+      "sha256": "ca80614ae69f3c53642ed34d207983e086dcba6c9f8ae71e27f98ff7c2f88de5"
+    },
+    {
+      "path": "assets/premium/shelves/counter_fish.png",
+      "size": [
+        226,
+        198
+      ],
+      "source": "v1/counter_fish",
+      "sha256": "8a80cc0badd644793ffcc679bf70fc035c84e41edac2e680367d1b3073644f42"
+    },
+    {
+      "path": "assets/premium/shelves/counter_pastry.png",
+      "size": [
+        187,
+        201
+      ],
+      "source": "v1/counter_pastry",
+      "sha256": "892143bf22f6fa1f6197886f2716be1c36f494d003a65084d051423f78dfa49b"
+    },
+    {
+      "path": "assets/premium/shelves/counter_produce.png",
+      "size": [
+        227,
+        188
+      ],
+      "source": "v1/counter_produce",
+      "sha256": "e79b586b9367c2f649e9288784e97f49f09b069eeea80d52881294ff2f39c678"
+    },
+    {
+      "path": "assets/premium/decorations/bench_wood.png",
+      "size": [
+        172,
+        136
+      ],
+      "source": "v1/bench_wood",
+      "sha256": "72e6580ab3cb9cfc38dcf81f02626deb5f405aad22cb855cad353f22d7d13d65"
+    },
+    {
+      "path": "assets/premium/decorations/bin_recycling_tall.png",
+      "size": [
+        97,
+        126
+      ],
+      "source": "v1/bin_recycling_tall",
+      "sha256": "0b6fd259c65d8651c21cece2586f2d117d4b682a433ac9a9ffdc2cce37c2396d"
+    },
+    {
+      "path": "assets/premium/decorations/bin_sort_blue.png",
+      "size": [
+        77,
+        102
+      ],
+      "source": "v1/bin_sort_blue",
+      "sha256": "9a7d476c9c5447d19abdd20655e08da2d13ca6d11bf1acdf9923b1c558986fdf"
+    },
+    {
+      "path": "assets/premium/decorations/bin_sort_green.png",
+      "size": [
+        77,
+        102
+      ],
+      "source": "v1/bin_sort_green",
+      "sha256": "394bc0a7079f668d5a83c037e92d4ca7ba111fccd4421d2087dab8d2c270e55f"
+    },
+    {
+      "path": "assets/premium/decorations/bin_sort_yellow.png",
+      "size": [
+        79,
+        103
+      ],
+      "source": "v1/bin_sort_yellow",
+      "sha256": "4c0520c0d97dbeb1fff64bd4e54228d3855ad3d77783188a7dea4c4c749be4ed"
+    },
+    {
+      "path": "assets/premium/delivery/carton_marked.png",
+      "size": [
+        96,
+        89
+      ],
+      "source": "v1/carton_marked",
+      "sha256": "ef65fc34ba3e2932c220e8f837c86801033196c9d7210b82974c850e0e7f4a0f"
+    },
+    {
+      "path": "assets/premium/delivery/carton_plain.png",
+      "size": [
+        61,
+        62
+      ],
+      "source": "v1/carton_plain",
+      "sha256": "4eb3cae88fe0b3c445442c3b9142f1c326d46e1929b60d0b7ae21299d81ce62e"
+    },
+    {
+      "path": "assets/premium/delivery/cartons_stacked.png",
+      "size": [
+        109,
+        139
+      ],
+      "source": "v1/cartons_stacked",
+      "sha256": "f56da57f5cabccf7c89918a3655fa74abd2483081c275fa90abd7e313000e24c"
+    },
+    {
+      "path": "assets/premium/delivery/pallet_empty.png",
+      "size": [
+        137,
+        89
+      ],
+      "source": "v1/pallet_empty",
+      "sha256": "7c37ba3b44180938b5cf89d3e9bdba670892297f6e6ec638f90ba165d140316b"
+    },
+    {
+      "path": "assets/premium/delivery/pallet_loaded.png",
+      "size": [
+        137,
+        139
+      ],
+      "source": "v1/pallet_loaded",
+      "sha256": "aad1e7e3d153c3a80ce43b37add89f911fa8bbb30d37efbb67d8524acc02d74d"
+    },
+    {
+      "path": "assets/premium/decorations/plant_broadleaf.png",
+      "size": [
+        120,
+        148
+      ],
+      "source": "v1/plant_broadleaf",
+      "sha256": "81e318bd13b78cafa27a26aa06e5379abecd5891b6e6bf8d5a69f104ec9a2c98"
+    },
+    {
+      "path": "assets/premium/decorations/plant_hanging.png",
+      "size": [
+        89,
+        162
+      ],
+      "source": "v1/plant_hanging",
+      "sha256": "31abcbb27f7bc80478d2b72194f2f5a8cb02a50a0e91608c4df2bf35a6501437"
+    },
+    {
+      "path": "assets/premium/decorations/plant_small_palm.png",
+      "size": [
+        101,
+        147
+      ],
+      "source": "v1/plant_small_palm",
+      "sha256": "b63ba794e7701de6a72863e19a26bdd6eb386341798f84ff18e5eb2567c30c3d"
+    },
+    {
+      "path": "assets/premium/decorations/planter_flowers.png",
+      "size": [
+        123,
+        110
+      ],
+      "source": "v1/planter_flowers",
+      "sha256": "502d61e1053468c0a3edf3fff05c0522cdaf9059067c9dfdc72466699b474afd"
+    },
+    {
+      "path": "assets/premium/decorations/shrub_tall.png",
+      "size": [
+        95,
+        152
+      ],
+      "source": "v1/shrub_tall",
+      "sha256": "255575cf139c6c6a0ef3e7c1dc988dec839b7d5efc633f2757b05e44b3527e15"
+    },
+    {
+      "path": "assets/premium/decorations/tree_round.png",
+      "size": [
+        125,
+        168
+      ],
+      "source": "v1/tree_round",
+      "sha256": "69bf5fdf6d8ca406a8f997965fa8449fdacc02a7bfcf8d5f3cebe34356ecf1a0"
+    },
+    {
+      "path": "assets/premium/refrigerators/freezer_chest_blue.png",
+      "size": [
+        166,
+        168
+      ],
+      "source": "v1/freezer_chest_blue",
+      "sha256": "eb7ff4645c7f6eb071cf9b20858819ca34bcfcc8ad193a9dd00aec790daf26e4"
+    },
+    {
+      "path": "assets/premium/refrigerators/freezer_chest_red.png",
+      "size": [
+        172,
+        180
+      ],
+      "source": "v1/freezer_chest_red",
+      "sha256": "17d713c0cda021a06a6d62655a8ef531948db0acd735cf0a1509b3f5a53b91f0"
+    },
+    {
+      "path": "assets/premium/refrigerators/fridge_dairy.png",
+      "size": [
+        131,
+        216
+      ],
+      "source": "v1/fridge_dairy",
+      "sha256": "5ee7c8c12b179743d5d325145ca3b9fd189d4f3794070628b99647fdc58e5385"
+    },
+    {
+      "path": "assets/premium/refrigerators/fridge_drinks_green.png",
+      "size": [
+        133,
+        217
+      ],
+      "source": "v1/fridge_drinks_green",
+      "sha256": "e03d0c920e840a688a8dea32db022b9b06ea940ab2bdcc52fdf5942fa0ee472d"
+    },
+    {
+      "path": "assets/premium/refrigerators/fridge_drinks_red.png",
+      "size": [
+        138,
+        217
+      ],
+      "source": "v1/fridge_drinks_red",
+      "sha256": "2a7fdf836cfb3f43434683a35ce8a400168831a2f26ff2a3369a59358b02dc0e"
+    },
+    {
+      "path": "assets/premium/shelves/shelf_bakery.png",
+      "size": [
+        155,
+        219
+      ],
+      "source": "v1/shelf_bakery",
+      "sha256": "b8dfc4c7793853502696048a69a86cf0dba0c30f2241e59da4b3fdcbfb735df7"
+    },
+    {
+      "path": "assets/premium/shelves/shelf_empty.png",
+      "size": [
+        164,
+        204
+      ],
+      "source": "v1/shelf_empty",
+      "sha256": "a1b124a4af5efb35d7ac625de9c1e4231f99b7355ff1d2615b260b94a88053e9"
+    },
+    {
+      "path": "assets/premium/shelves/shelf_groceries_blue.png",
+      "size": [
+        146,
+        211
+      ],
+      "source": "v1/shelf_groceries_blue",
+      "sha256": "b16ae760172c9c032566c5c007adbdad978a08b0743c9fce965b9ef23f5a3073"
+    },
+    {
+      "path": "assets/premium/shelves/shelf_groceries_red.png",
+      "size": [
+        156,
+        211
+      ],
+      "source": "v1/shelf_groceries_red",
+      "sha256": "21d071acbfe902ecb29f1f21e930f9892fc8e6261c03f20adc6d3669fa09b8b2"
+    },
+    {
+      "path": "assets/premium/shelves/shelf_produce.png",
+      "size": [
+        177,
+        196
+      ],
+      "source": "v1/shelf_produce",
+      "sha256": "84ed6db2ba301411c5c3c53e6d80bd1063f2fac3807f5b9dfe34b178851c1f4f"
+    },
+    {
+      "path": "assets/premium/decorations/basket_hand.png",
+      "size": [
+        104,
+        99
+      ],
+      "source": "v1/basket_hand",
+      "sha256": "02bf4b3b54f1c61f5d65d7f2216dad6db856d320285c4dd9c6888c72d5203705"
+    },
+    {
+      "path": "assets/premium/decorations/cart_shopping.png",
+      "size": [
+        127,
+        147
+      ],
+      "source": "v1/cart_shopping",
+      "sha256": "cc0b282314fbf337695ac96281093d55f03b431fe161d87eecb2d965183a2f15"
+    },
+    {
+      "path": "assets/premium/products/shelf/bread.png",
+      "size": [
+        93,
+        82
+      ],
+      "source": "v2/21,65,85,73",
+      "sha256": "d8c22f83ee279fef6bb606af5d49069d9728c3e389db4af58c195d04c2e3e0d8"
+    },
+    {
+      "path": "assets/premium/products/carry/bread.png",
+      "size": [
+        73,
+        130
+      ],
+      "source": "v2/175,24,64,122",
+      "sha256": "4723a2f43edb1f4de8766653b8d293aa4bf33f2dd0600ca8f0bad0cfaa7d83b3"
+    },
+    {
+      "path": "assets/premium/products/icons/bread.png",
+      "size": [
+        69,
+        81
+      ],
+      "source": "v2/366,62,59,72",
+      "sha256": "81d1143ab60e1aca00ff7576792d3f22e2bb55ad8ea0ca2662d1fb07214dc06f"
+    },
+    {
+      "path": "assets/premium/products/crates/bread.png",
+      "size": [
+        90,
+        109
+      ],
+      "source": "v2/430,41,81,100",
+      "sha256": "c4ba415d603105c24a3fb37b525acbcc34fffc902c2624af456c1967203ff7dc"
+    },
+    {
+      "path": "assets/premium/products/trays/bread.png",
+      "size": [
+        121,
+        96
+      ],
+      "source": "v2/248,49,112,87",
+      "sha256": "66b4edce01dfeb73c46014f9347b8d732e6d2f71564c803543f4659322541a4a"
+    },
+    {
+      "path": "assets/premium/products/shelf/milk.png",
+      "size": [
+        54,
+        112
+      ],
+      "source": "v2/601,42,44,104",
+      "sha256": "62c1bbcf1923eefa6d5e119254f4d1f6b8ed1857c6f45a40f0f3eaec5a28f597"
+    },
+    {
+      "path": "assets/premium/products/carry/milk.png",
+      "size": [
+        65,
+        113
+      ],
+      "source": "v2/537,40,56,104",
+      "sha256": "23ac6a7ceb999f72ab2cc01002fb38cd0b248541b8c77a66f9e95aab96fd89a8"
+    },
+    {
+      "path": "assets/premium/products/icons/milk.png",
+      "size": [
+        84,
+        92
+      ],
+      "source": "v2/807,58,75,83",
+      "sha256": "c649c955d35939ad692bb738bc03b77552cda724b1766932810223f04b05e0cf"
+    },
+    {
+      "path": "assets/premium/products/crates/milk.png",
+      "size": [
+        102,
+        113
+      ],
+      "source": "v2/893,40,94,105",
+      "sha256": "7d15095524f173cfb94c425758c21a6fec4498679e5870ddcc7a5eaf04c913b7"
+    },
+    {
+      "path": "assets/premium/products/trays/milk.png",
+      "size": [
+        139,
+        112
+      ],
+      "source": "v2/669,40,129,103",
+      "sha256": "6ef699f12dbb2c122bd2e274a8a36775c2986acc0adb1f616e8d36c865dd2b26"
+    },
+    {
+      "path": "assets/premium/products/shelf/eggs.png",
+      "size": [
+        104,
+        95
+      ],
+      "source": "v2/1007,43,96,87",
+      "sha256": "cc60d788f4ad3644214c2ef51071feba5b93717fb5fb6be6f20184fe8f54fef7"
+    },
+    {
+      "path": "assets/premium/products/carry/eggs.png",
+      "size": [
+        118,
+        92
+      ],
+      "source": "v2/1103,56,109,83",
+      "sha256": "315d1a346f00547d5ed02c8941876cd28899510bfcff35f32d95d83c0769b945"
+    },
+    {
+      "path": "assets/premium/products/icons/eggs.png",
+      "size": [
+        83,
+        88
+      ],
+      "source": "v2/1346,60,73,78",
+      "sha256": "f323ab161439125b01ee769c5dd2c35e58332f3accb55b2e33950d31c4ff6d8d"
+    },
+    {
+      "path": "assets/premium/products/crates/eggs.png",
+      "size": [
+        90,
+        103
+      ],
+      "source": "v2/1427,42,81,95",
+      "sha256": "6ec83dd7a0ce1ea4b4f8b300dd0118880d96ec278e98dea74a6ddb194c4aa71d"
+    },
+    {
+      "path": "assets/premium/products/trays/eggs.png",
+      "size": [
+        133,
+        117
+      ],
+      "source": "v2/1215,37,124,108",
+      "sha256": "53e062b07d02147ccceed9cb2f631b9c26165a882e361055530dbff206b5a096"
+    },
+    {
+      "path": "assets/premium/products/shelf/fruit.png",
+      "size": [
+        92,
+        103
+      ],
+      "source": "v2/22,179,83,95",
+      "sha256": "89d7123f25b8f1e8222f991a994f73221460d99636a28fb4fc7e71aa8b1bc738"
+    },
+    {
+      "path": "assets/premium/products/carry/fruit.png",
+      "size": [
+        99,
+        103
+      ],
+      "source": "v2/205,182,91,94",
+      "sha256": "3c8b29376e61e80f834e669cb5bbcbfcc3133e3f30e26773e73c29e738a2ec43"
+    },
+    {
+      "path": "assets/premium/products/icons/fruit.png",
+      "size": [
+        84,
+        91
+      ],
+      "source": "v2/426,193,74,82",
+      "sha256": "3d5b4255f164ad9f7bc1410f3550fb69b6ab1de0653d4caffe4c79445a6a7e78"
+    },
+    {
+      "path": "assets/premium/products/crates/fruit.png",
+      "size": [
+        104,
+        110
+      ],
+      "source": "v2/510,175,96,102",
+      "sha256": "90fe9d981ad9c7cb5d6f61d20ca2e265de13907a98b9722a6df0307b46556548"
+    },
+    {
+      "path": "assets/premium/products/trays/fruit.png",
+      "size": [
+        132,
+        105
+      ],
+      "source": "v2/296,180,122,96",
+      "sha256": "45e5a333515ffb54de0e373114efc28611e2677debc325f5700c5bb94a680eb0"
+    },
+    {
+      "path": "assets/premium/products/shelf/vegetables.png",
+      "size": [
+        96,
+        92
+      ],
+      "source": "v2/638,191,89,83",
+      "sha256": "3cdfbc4b941272e6f8dc160bfdcbfbd706768fa72447beb5895c2bcb85950050"
+    },
+    {
+      "path": "assets/premium/products/carry/vegetables.png",
+      "size": [
+        104,
+        103
+      ],
+      "source": "v2/731,181,95,94",
+      "sha256": "7bc69db4916f8df9b4448e8e2bb2a899a1c64b3aef723761486e7905ae2bf587"
+    },
+    {
+      "path": "assets/premium/products/icons/vegetables.png",
+      "size": [
+        100,
+        92
+      ],
+      "source": "v2/1198,192,90,83",
+      "sha256": "df6b0a9625704395e4723423a168f855539b4accdd252744c23b64b75a0ca01a"
+    },
+    {
+      "path": "assets/premium/products/crates/vegetables.png",
+      "size": [
+        104,
+        110
+      ],
+      "source": "v2/1312,178,96,104",
+      "sha256": "f1d8e4139d190bd74df27f6ab1119cb782352a34170ea8b28469817e6749d21d"
+    },
+    {
+      "path": "assets/premium/products/trays/vegetables.png",
+      "size": [
+        246,
+        100
+      ],
+      "source": "v2/941,186,236,91",
+      "sha256": "ec736eff0fae4c974545db592d51c100245a5ee62934f88eae7b0abdd93d515a"
+    },
+    {
+      "path": "assets/premium/products/shelf/chocolate.png",
+      "size": [
+        94,
+        101
+      ],
+      "source": "v2/105,321,85,93",
+      "sha256": "610eb70cd9ee5530ce02c26b642dd03a77313a3f5cffd2236e3b6c0394e2acf3"
+    },
+    {
+      "path": "assets/premium/products/carry/chocolate.png",
+      "size": [
+        91,
+        101
+      ],
+      "source": "v2/182,322,81,93",
+      "sha256": "50e69b3840260dc93eb97ef3089954ee1f443145a1e35f4ee07313d499f21c16"
+    },
+    {
+      "path": "assets/premium/products/icons/chocolate.png",
+      "size": [
+        75,
+        85
+      ],
+      "source": "v2/401,336,65,76",
+      "sha256": "19e520005c377b9c70133a21ce242392e037f47be1f50291bb9c9443c51ffd9e"
+    },
+    {
+      "path": "assets/premium/products/crates/chocolate.png",
+      "size": [
+        96,
+        113
+      ],
+      "source": "v2/472,313,87,105",
+      "sha256": "8db944f4f4f5783f0552ebcf437b23a1f5ac7c230f1b6306b332277375e17b77"
+    },
+    {
+      "path": "assets/premium/products/trays/chocolate.png",
+      "size": [
+        136,
+        101
+      ],
+      "source": "v2/265,322,127,93",
+      "sha256": "6697919adb9bb601609c09115eb8d0802f868d28aaff39e9ff6cd3e7135ff8d7"
+    },
+    {
+      "path": "assets/premium/products/shelf/water.png",
+      "size": [
+        53,
+        112
+      ],
+      "source": "v2/590,316,44,103",
+      "sha256": "e2b15f7d8bea1e3b5d58297bc1fa4c7ab1429c3118dcde4d18c622592b87b5a1"
+    },
+    {
+      "path": "assets/premium/products/carry/water.png",
+      "size": [
+        74,
+        133
+      ],
+      "source": "v2/649,295,64,124",
+      "sha256": "f42e0bd56ea4de49defb1144cd85b0a0ad899875ef15a732e92970090a1c33b7"
+    },
+    {
+      "path": "assets/premium/products/icons/water.png",
+      "size": [
+        76,
+        86
+      ],
+      "source": "v2/832,335,67,76",
+      "sha256": "e9584dbf52a1b97b295866bc24d0318b5bcef614ad13ff1a53f88f653acbc798"
+    },
+    {
+      "path": "assets/premium/products/crates/water.png",
+      "size": [
+        88,
+        111
+      ],
+      "source": "v2/909,314,78,103",
+      "sha256": "f33203f5cb8e53d1ccb161822b5d97be7cd3038cce26c9a38daf0abde1e564d2"
+    },
+    {
+      "path": "assets/premium/products/trays/water.png",
+      "size": [
+        116,
+        103
+      ],
+      "source": "v2/721,320,106,95",
+      "sha256": "345f0530921654f9913afefb431647ebd44f0e109698630871630beb5a87b792"
+    },
+    {
+      "path": "assets/premium/products/shelf/juice.png",
+      "size": [
+        70,
+        112
+      ],
+      "source": "v2/1006,316,60,103",
+      "sha256": "f9b2a3574fd8a64578ceb9fb82aa6033177cdae5948c2bc3bda8337524b028c1"
+    },
+    {
+      "path": "assets/premium/products/carry/juice.png",
+      "size": [
+        70,
+        111
+      ],
+      "source": "v2/1073,316,60,103",
+      "sha256": "01e23ee5288fa729c771656c2591a85496019e93b8c2fd40916fa0fab44432fe"
+    },
+    {
+      "path": "assets/premium/products/icons/juice.png",
+      "size": [
+        81,
+        87
+      ],
+      "source": "v2/1348,335,71,78",
+      "sha256": "5045fdd53c41c6e592306525be509a5b7fff857bedf08eea5f01e67dc7b59235"
+    },
+    {
+      "path": "assets/premium/products/crates/juice.png",
+      "size": [
+        97,
+        118
+      ],
+      "source": "v2/1428,309,88,109",
+      "sha256": "3e01a978f8bff6351c39a8d5b16ed764ea589ee81738f7f5ed2cee200085400b"
+    },
+    {
+      "path": "assets/premium/products/trays/juice.png",
+      "size": [
+        140,
+        102
+      ],
+      "source": "v2/1211,320,131,94",
+      "sha256": "92f023ef34be73691bf93555a2a485c00d890e8483b1b6178cf4424f5cce4014"
+    },
+    {
+      "path": "assets/premium/products/shelf/coffee.png",
+      "size": [
+        83,
+        126
+      ],
+      "source": "v2/19,453,75,117",
+      "sha256": "95c013a2730f71cbd4c3bd1fd2ad272fe42811fd7d159705d660c99973c68cf3"
+    },
+    {
+      "path": "assets/premium/products/carry/coffee.png",
+      "size": [
+        70,
+        115
+      ],
+      "source": "v2/104,462,61,106",
+      "sha256": "78038a5ceb7a8722bb68e1591327342a7881381984ab88d31bf967362c80084c"
+    },
+    {
+      "path": "assets/premium/products/icons/coffee.png",
+      "size": [
+        71,
+        83
+      ],
+      "source": "v2/362,484,61,74",
+      "sha256": "ba1709eb06fc8ea423bccf34153b427f0e82c9948679ed48b81e20528ff92f00"
+    },
+    {
+      "path": "assets/premium/products/crates/coffee.png",
+      "size": [
+        87,
+        109
+      ],
+      "source": "v2/428,463,77,101",
+      "sha256": "a34ef6b5bff98123755f6314b5f62131de31987da2c16313fbb17197137ef05f"
+    },
+    {
+      "path": "assets/premium/products/trays/coffee.png",
+      "size": [
+        130,
+        102
+      ],
+      "source": "v2/236,472,121,93",
+      "sha256": "fe76aff453f0f9fd050afff7bced475ed39b4aa7b566f83f82e9f62d874b7561"
+    },
+    {
+      "path": "assets/premium/products/shelf/frozen.png",
+      "size": [
+        87,
+        93
+      ],
+      "source": "v2/674,475,77,85",
+      "sha256": "68b0eb0c914b4462011bd3f3c6059a168f1179af74a085d9dcd14f5cd56615ed"
+    },
+    {
+      "path": "assets/premium/products/carry/frozen.png",
+      "size": [
+        74,
+        65
+      ],
+      "source": "v2/200,918,64,55",
+      "sha256": "a7ed45fa4734652e5575f5faedef9405c8ace54f88112a1c04331958626cf41e"
+    },
+    {
+      "path": "assets/premium/products/icons/frozen.png",
+      "size": [
+        73,
+        80
+      ],
+      "source": "v2/850,483,63,71",
+      "sha256": "f7ab43ce00a09161460726b61be70c51efbf8d79ee4dcaeb805cb541217de1f5"
+    },
+    {
+      "path": "assets/premium/products/crates/frozen.png",
+      "size": [
+        88,
+        110
+      ],
+      "source": "v2/919,462,79,102",
+      "sha256": "443a886ca689cfb2e9c829b5ac1e83431298f8c4300c99c903fccb2a5cc90207"
+    },
+    {
+      "path": "assets/premium/products/trays/frozen.png",
+      "size": [
+        106,
+        102
+      ],
+      "source": "v2/748,469,96,93",
+      "sha256": "e761367e070004631547936b1fd038dc46ce7c1dc8c741ffd272158f2b1613eb"
+    },
+    {
+      "path": "assets/premium/products/shelf/electronics.png",
+      "size": [
+        91,
+        92
+      ],
+      "source": "v2/1012,476,81,84",
+      "sha256": "abd909a62eec3ec4903ecd0d3b5daa0c95f516877f04f9c53ac16389a6d8e318"
+    },
+    {
+      "path": "assets/premium/products/carry/electronics.png",
+      "size": [
+        71,
+        89
+      ],
+      "source": "v2/1098,480,62,81",
+      "sha256": "b694960bdddc11168755e48d7c2504a7c7c054a9ee65e7f86b84d2c8b1450aca"
+    },
+    {
+      "path": "assets/premium/products/icons/electronics.png",
+      "size": [
+        76,
+        82
+      ],
+      "source": "v2/1368,483,66,72",
+      "sha256": "7513f9d1652fb05be01b17a34eee0772332eb16084e146387bae45e09228a611"
+    },
+    {
+      "path": "assets/premium/products/crates/electronics.png",
+      "size": [
+        90,
+        110
+      ],
+      "source": "v2/1441,462,81,102",
+      "sha256": "adfa592ce34dbabfc84de9bf5271c11c037edce30e7a52e3bb40c477cf096dfb"
+    },
+    {
+      "path": "assets/premium/products/trays/electronics.png",
+      "size": [
+        135,
+        110
+      ],
+      "source": "v2/1233,470,126,100",
+      "sha256": "0402f2513f7411f48045f525614f9d5f0dc2c60720f1b1221ae6c9c624bb2a6a"
+    },
+    {
+      "path": "assets/premium/floors/surface_cream.png",
+      "size": [
+        128,
+        128
+      ],
+      "source": "v1/tile_cream (rectified face)",
+      "sha256": "99ab49b66f6da76454a1cc8994b489447b5e9eda6983164034c4b62f87ba4d01"
+    },
+    {
+      "path": "assets/premium/floors/surface_wood.png",
+      "size": [
+        128,
+        128
+      ],
+      "source": "v1/tile_wood (rectified face)",
+      "sha256": "aef9edf10d4ae991f8c0cdee8bb82d63cdf506ea21b1a4a753dd67f739eb96ca"
+    },
+    {
+      "path": "assets/premium/floors/surface_stone.png",
+      "size": [
+        128,
+        128
+      ],
+      "source": "v1/tile_stone (rectified face)",
+      "sha256": "d99c68a88aba367a68c1ff4f00d7ced56af9d88c77f2524030efa8110ab91c26"
+    },
+    {
+      "path": "assets/premium/floors/surface_hazard.png",
+      "size": [
+        128,
+        128
+      ],
+      "source": "v1/tile_hazard (rectified face)",
+      "sha256": "41ccf01461d7ee7cf2bfc6c59e958ebc29812eff9bc85d2e8ba854b2b0abf1e5"
+    },
+    {
+      "path": "assets/premium/shelves/bakery_empty.png",
+      "size": [
+        164,
+        243
+      ],
+      "source": "v1/shelf_empty + shelf_bakery crest",
+      "sha256": "207d2565ffc0473a815911ce21692b2d9fbef6d78d0664f5093240778deb632d"
+    },
+    {
+      "path": "assets/premium/refrigerators/dairy_empty.png",
+      "size": [
+        131,
+        216
+      ],
+      "source": "v1/fridge_dairy (clean inset, mirrored)",
+      "sha256": "0ab47287ad4c7da5b0f7c312e46684d3550e70bca495e85b7dfd26b078ca5bba"
+    }
+  ]
+}

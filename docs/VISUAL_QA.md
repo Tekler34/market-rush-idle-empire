@@ -1,3 +1,19 @@
+# Visual approval · v0.4.5-beta
+
+The first capture revealed a blank street edge, staggered wall joints and a fridge label behind the register. The second layout broadened the paved surround, repositioned the camera and separated the labels. The final pass joined the window and wall faces along a continuous sill, anchored the floor to repeatable texture coordinates and aligned the receipt animation with the screen. Comparing the empty, partial and full captures shows individual loaves and bottles appearing on the same fixtures. The next-wing capture deliberately shows the boundary with the existing painted wing. [All eight scenes in both sizes](PREMIUM_ASSET_INTEGRATION.md) · [v0.4.0 and v0.4.5 opening](visual/preview-045/01-opening-comparison.jpg)
+
+The 720 × 1280 and 1080 × 1920 gallery images are Godot desktop frames. They use the ordinary gameplay viewport embedded in the mobile layout. The world SubViewport renders at its existing 680 × 740 budget in both cases. The English Android captures below came directly from the emulator framebuffer.
+
+| Android check | Observation |
+| --- | --- |
+| Upgrade from v0.4.0 | The previous APK saved 242 coins and four loaves. Installing the preview over the same package restored the wallet and cargo. [Restored cargo](visual/preview-045/android/restored-cargo.png) |
+| Touch shopping loop | With airplane mode enabled, directional drags delivered four loaves. One customer collected a loaf and paid 5 coins. The durable save contained 247 coins, one sale, three loaves on the shelf and zero carried items. [Restocking](visual/preview-045/android/restocking.png) · [Checkout](visual/preview-045/android/checkout.png) |
+| Employee automation | A separate test save started at 80 receipts with a cashier and stocker. Bread and milk moved onto the shelves. The save reached 82 receipts unattended. After backgrounding, force-stop and relaunch the ledger showed 84. [Staff at work](visual/preview-045/android/automation.png) |
+| Mobile sample | Pixel 7 profile, Android API 37 x86_64, fresh 8 GB data partition, 2 GB guest RAM, host RTX 4060 Ti graphics, 720 × 1280. For the staffed opening store, 62 SurfaceFlinger presentation intervals gave a median of 17.39 ms and p95 of 34.58 ms. Process PSS was 176,408 kB. |
+| Desktop sample | Windows, RTX 4060 Ti, Compatibility, five wings, four staff, 13 shoppers and the Friday event. Across 240 frame intervals the median was 16.66 ms and p95 was 17.66 ms. The same pre-change scenario measured 16.66 ms and 17.40 ms. |
+
+An initial installation on an existing read-only AVD failed with insufficient internal storage. The Android checks used a fresh isolated AVD. Physical-device frame pacing, touch ergonomics and iOS validation remain open. The previously documented SwiftShader limitation remains relevant.
+
 # Visual QA · 0.4.0 beta
 
 ## Capture conditions

@@ -189,6 +189,8 @@ func _offer(id: String) -> void:
 	var graphic := "res://assets/art/badges/expansions.tres" if tab == "wing" else "res://assets/art/badges/upgrades.tres"
 	if tab == "staff":
 		graphic = "res://assets/art/people/%s.tres" % id
+	elif tab == "upgrade" and id in ["carry","shelf","depot"]:
+		graphic = ledger.catalog.products.bread.crate if id == "depot" else ledger.catalog.products.bread.icon
 	elif tab == "product":
 		graphic = ledger.catalog.products[id].icon
 	if cost > 0 and ledger.level() < ledger.required_level(tab, id):

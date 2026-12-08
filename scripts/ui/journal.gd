@@ -201,7 +201,8 @@ func _progress_bar(action: Button) -> ProgressBar:
 
 func _mission(id: String) -> void:
 	var row: Array = ShiftBook.MISSIONS[id]
-	var b := _row(tr("m_"+id),tr("one_coin") if row[3] == 1 else tr("coins_reward") % int(row[3]),"route")
+	var art := String(store.catalog.products.bread.icon) if id in ["load","fill","shelf","fifty","basket"] else "route"
+	var b := _row(tr("m_"+id),tr("one_coin") if row[3] == 1 else tr("coins_reward") % int(row[3]),art)
 	var bar := _progress_bar(b)
 	bar.max_value = int(row[2])
 	var token := store.book.day
@@ -217,7 +218,9 @@ func _badge(metric: String,tier: int) -> void:
 	var secret := metric in ["chicken","golden"] and not store.book.badges.has(id)
 	var goal := int(ShiftBook.SERIES[metric][tier])
 	var heading := tr("secret_stamp") if secret else MarketStory.title_for("stamp/"+id)
-	var b := _row(heading,tr("hint_"+metric) if secret else tr("stat_"+metric)+" · "+tr("stamp_goal") % [goal,2+2*tier],"route" if secret else "res://assets/art/badges/"+metric+".tres",["#b5794b","#98a7ad","#d9a334"][tier])
+	var emblem := "res://assets/art/badges/"+metric+".tres"
+	if metric in ["units","products"]: emblem = store.catalog.products.milk.icon
+	var b := _row(heading,tr("hint_"+metric) if secret else tr("stat_"+metric)+" · "+tr("stamp_goal") % [goal,2+2*tier],"route" if secret else emblem,["#b5794b","#98a7ad","#d9a334"][tier])
 	var bar := _progress_bar(b)
 	bar.max_value = goal
 	b.pressed.connect(func() -> void:

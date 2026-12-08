@@ -44,7 +44,7 @@ func _ready() -> void:
 	version.position = Vector2(40,1217)
 	version.size = Vector2(640,32)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	version.text = "v0.4.0-beta"
+	version.text = "v0.4.5-beta"
 	version.add_theme_color_override("font_color",Color.WHITE)
 	version.add_theme_color_override("font_outline_color",Color("#203c30"))
 	version.add_theme_constant_override("outline_size",4)

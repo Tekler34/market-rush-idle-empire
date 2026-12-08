@@ -13,6 +13,8 @@ var progress: Label
 var bar := ProgressBar.new()
 var order_icon: TextureRect
 var event_visible := ""
+var bag_icon: TextureRect
+var bag_art := ""
 var carrying: Label
 var queued: Label
 var sold: Label
@@ -171,6 +173,7 @@ func _build() -> void:
 		if i > 0:
 			_panel(ledger_bar, left - 8, 20, 2, 50, "#e4e1cf", 1)
 		_icon(ledger_bar, icons[i], left + 7, 19, 50)
+		if i == 0: bag_icon = ledger_bar.get_child(-1) as TextureRect
 		stats_labels.append(_text(ledger_bar, left + 66, 10, 127, 32, 20, "#647970"))
 		stats_values.append(_text(ledger_bar, left + 65, 38, 140, 43, 30, "#305749", true))
 	carrying = stats_values[0]
@@ -396,6 +399,10 @@ func _refresh() -> void:
 				mission.text = tr("next_level") % (idx + 1)
 				progress.text = "%d / %d" % [ledger.xp, goal]
 				bar.value = 100.0 * (ledger.xp - base) / (goal - base)
+	var next_art := "res://assets/ui/basket.svg" if ledger.carried.is_empty() else String(ledger.catalog.products[ledger.carried.back()].icon)
+	if bag_art != next_art:
+		bag_art = next_art
+		bag_icon.texture = load(bag_art) as Texture2D
 	carrying.text = "%d / %d" % [ledger.carried.size(), ledger.carry_limit()]
 	queued.text = str(ledger.line.size())
 	sold.text = str(ledger.sales)
@@ -409,7 +416,10 @@ func _refresh() -> void:
 	if active != event_visible:
 		event_visible = active
 		var motif: String = {"friday":"badges/sales","spree":"people/millionaire","social":"people/influencer","chicken":"fixtures/chicken","cart":"fixtures/cart","outage":"goods/electronics","night":"badges/profit","delivery":"fixtures/crates_mixed","robot":"people/robot","mystery":"people/mischief"}.get(active,"badges/sales")
-		order_icon.texture = load("res://assets/art/"+motif+".tres") as Texture2D
+		var art_path := "res://assets/art/"+motif+".tres"
+		if active == "delivery": art_path = ledger.catalog.products.fruit.crate
+		elif active == "outage": art_path = ledger.catalog.products.electronics.icon
+		order_icon.texture = load(art_path) as Texture2D
 	if not book.event.is_empty():
 		mission_title.text = tr("e_"+String(book.event.id)) + "   ·   %ds" % int(book.event.left)
 		mission.text = tr("do_"+String(book.event.id))

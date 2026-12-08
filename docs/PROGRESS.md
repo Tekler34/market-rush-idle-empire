@@ -1,3 +1,24 @@
+# v0.4.5-beta · First supermarket at visual approval
+
+The feature branch `feature/premium-asset-integration` starts at `0a0f170`. The preview integrates a projected first store, modular architecture, precise shelf stock, carried product stacks and a catalog with eleven sets of product art. Later-stage room conversion awaits visual approval. [Playable gallery and integration](PREMIUM_ASSET_INTEGRATION.md) · [Device verification](VISUAL_QA.md)
+
+| Check | Baseline v0.4.0 | Final preview |
+| --- | ---: | ---: |
+| Model and localization | 916 passed | 916 passed |
+| Playable shift | 0 failures | 0 failures, first receipt at 10.77 simulated seconds |
+| Management | 181 passed | 181 passed |
+| Retention | 239 passed | 239 passed |
+| Personality visits | 35 passed | 35 passed |
+| Studio | 131 passed | 131 passed |
+| Rendered cards | 30 passed | 30 passed |
+| Premium textures, exact stock, footprint, projection, transfers, checkout and old save | New suite | 441 passed |
+
+The fixed-60-Hz economy driver with rewards, seed 17 and pace 1.0 recorded the first sale at 10.23 simulated seconds, first upgrade at 71.15, cashier at 186.63, stocker at 186.65 and expansion at 509.15. It finished with 111 receipts and 26 coins.
+
+The local Android debug APK is `build/market-rush-v0.4.5-visual-preview.apk`, 79,703,265 bytes. SHA-256 is `799842e50fdf0fcb2071af93582bb6c1c06b7700b5c164ec6b150364a1639a9e`. The test build passed Android installation, save restoration, airplane-mode shopping, employee automation and restart on the host-GPU emulator.
+
+Changes cover `assets/premium/`, the product catalog, world and actor presentation, fixture and stock rendering, related UI scripts, version metadata, two authoring and capture tools, `tests/preview.gd`, legacy save fixtures, source provenance and the screenshot gallery. Review the narrow dairy case at phone size and the opening between store styles before authorizing further conversion.
+
 # Progress
 
 ## Milestone 4 · v0.4.0-beta · 8 December 2026

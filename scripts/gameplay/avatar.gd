@@ -52,11 +52,18 @@ func display_goods(goods: Array[String]) -> void:
 		parcel_sprites.append(parcel)
 	for i in range(parcel_sprites.size()):
 		var parcel := parcel_sprites[i]
+		var was_visible := parcel.visible and parcel.texture != null
 		parcel.visible = i < goods.size()
 		if parcel.visible:
 			var id := goods[i]
-			if not icons.has(id): icons[id] = load("res://assets/art/goods/%s.tres" % id) as Texture2D
+			if not icons.has(id): icons[id] = load("res://assets/premium/products/carry/%s.png" % id) as Texture2D
 			parcel.texture = icons[id]
+			var target_scale := Vector2.ONE * 29.0/maxi(parcel.texture.get_width(),parcel.texture.get_height())
+			if not was_visible and not calm:
+				parcel.scale = target_scale*0.7
+				create_tween().tween_property(parcel,"scale",target_scale,0.12)
+			elif parcel.scale != target_scale:
+				parcel.scale = target_scale
 			parcel.position = Vector2(facing*(15 + floori(i/5.0)*10),-32-8*(i%5))
 
 func animate(delta: float, movement: Vector2, working := false) -> void:
@@ -118,6 +125,9 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 			parcel.position.x = facing*(15+floori(i/5.0)*10)
 			parcel.position.y = -32-8*(i%5)-lift
 			parcel.rotation = -lean
+			var behind := movement.y < -absf(movement.x)
+			if behind != (parcel.get_index() < portrait.get_index()):
+				move_child(parcel,0 if behind else -1)
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0,1),0,Vector2(1,0.34))

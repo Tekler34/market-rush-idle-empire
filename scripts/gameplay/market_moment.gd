@@ -5,7 +5,7 @@ var current := ""
 var phase := 0.0
 var chicken := preload("res://assets/art/fixtures/chicken.tres")
 var cart := preload("res://assets/art/fixtures/cart.tres")
-var parcel := preload("res://assets/art/fixtures/crates_mixed.tres")
+var parcel := preload("res://assets/premium/products/crates/fruit.png")
 var frozen := false
 
 func update_moment(s: StoreLedger,feet: Vector2,fraction: float) -> void:

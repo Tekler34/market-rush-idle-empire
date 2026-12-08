@@ -229,6 +229,9 @@ func _arrive() -> void:
 		State.LEAVING, State.UNHAPPY: deactivate()
 
 func _draw() -> void:
+	var camera := get_viewport().canvas_transform
+	camera.origin = Vector2.ZERO
+	draw_set_transform_matrix(camera.affine_inverse().scaled_local(Vector2.ONE*0.78))
 	if personality in ["confused","mischief","millionaire"] and state in [State.BROWSING,State.LEAVING]:
 		var bubble := Rect2(-69,-100,138,24)
 		draw_style_box(ShopTheme.speech(),bubble)

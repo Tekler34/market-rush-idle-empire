@@ -16,7 +16,12 @@ func _physics_process(delta: float) -> void:
 	var wasd := Vector2(
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W)))
-	var direction := (keys + wasd + stick).limit_length(1)
+	var drag := stick
+	if not drag.is_zero_approx():
+		var screen := get_viewport().canvas_transform
+		screen.origin = Vector2.ZERO
+		drag = (screen.affine_inverse()*stick).normalized()*stick.length()
+	var direction := (keys + wasd + drag).limit_length(1)
 	velocity = velocity.move_toward(direction * walk_speed, acceleration * delta)
 	move_and_slide()
 	work_time = maxf(0, work_time - delta)

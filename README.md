@@ -1,5 +1,7 @@
 # Market Rush: Idle Empire
 
+**v0.4.5-beta visual preview.** The first supermarket uses the supplied environment and product art. Review the eight playable states, old-save upgrade and Android captures in the [visual approval gallery](docs/PREMIUM_ASSET_INTEGRATION.md).
+
 ![Market Rush · Idle Empire](marketing/feature-graphic.png)
 
 **v0.4.0-beta** brings five painted store interiors, illustrated shoppers and employees, eight outfits, four interior themes, a new storefront menu and an original score. Earn achievement stamps to unlock studio choices. Settings provide master, music and effects volume, vibration, reduced motion and three visual quality presets.
@@ -34,6 +36,7 @@ godot --headless --fixed-fps 60 --script res://tests/management.gd
 godot --headless --fixed-fps 60 --script res://tests/retention.gd
 godot --headless --fixed-fps 60 --script res://tests/visits.gd
 godot --headless --fixed-fps 60 --script res://tests/polish.gd
+godot --headless --fixed-fps 60 --script res://tests/preview.gd
 godot --rendering-method gl_compatibility --script res://tests/render.gd
 godot --headless --fixed-fps 60 --script res://tools/simulate.gd -- --seed=17 --pace=1.0 --seconds=1500 --rewards
 ```

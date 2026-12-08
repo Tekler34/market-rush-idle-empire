@@ -6,7 +6,8 @@ signal journal_requested
 signal dismissed
 signal settings_changed
 const TABS := ["staff", "upgrade", "wing", "product", "settings","journal"]
-const ICONS := ["queue", "basket", "icon", "receipt", "stick","route"]
+const ICONS := ["employees","upgrades","expansions","products","auto","sales"]
+var pin: TextureRect
 var ledger: StoreLedger
 var tab := "staff"
 var tabs: Array[Button] = []
@@ -20,6 +21,7 @@ var offers: Dictionary[Button, Array] = {}
 var seen_money := -1
 var seen_level := -1
 var wait_until := 0
+var confirmation := ""
 
 func setup(store: StoreLedger) -> void:
 	ledger = store
@@ -30,17 +32,19 @@ func setup(store: StoreLedger) -> void:
 	add_child(fascia)
 	fascia.size = Vector2(680, 146)
 	fascia.add_theme_stylebox_override("panel", ShopTheme.box("#346558", 23))
-	_label(self, heading, Rect2(27, 18, 398, 70), 36)
+	ShopTheme.canopy(fascia,141)
+	pin = ShopTheme.emblem(fascia,Rect2(10,10,111,110))
+	_label(self, heading, Rect2(130, 10, 300, 65), 34)
 	heading.add_theme_color_override("font_color", Color("#fff6de"))
 	_button(self, close, Rect2(435, 20, 220, 72), "#dce7d7")
 	close.pressed.connect(func() -> void: dismissed.emit())
-	_label(self, summary, Rect2(29, 84, 630, 50), 24)
+	_label(self, summary, Rect2(130, 77, 520, 47), 22)
 	summary.add_theme_color_override("font_color", Color("#e9d89e"))
 	for i in range(TABS.size()):
 		var button := Button.new()
 		_button(self, button, Rect2(20 + (i % 3) * 214, 156 + floori(i / 3.0) * 80, 207, 72), "#e4e5cc")
-		button.icon = load("res://assets/ui/%s.svg" % ICONS[i]) as Texture2D
-		button.add_theme_constant_override("icon_max_width", 29)
+		button.icon = load("res://assets/art/badges/%s.tres" % ICONS[i]) as Texture2D
+		button.add_theme_constant_override("icon_max_width", 40)
 		if TABS[i] == "journal": button.pressed.connect(journal_requested.emit)
 		else: button.pressed.connect(open.bind(TABS[i]))
 		tabs.append(button)
@@ -73,6 +77,7 @@ func _button(parent: Control, button: Button, rect: Rect2, fill: String) -> void
 		button.add_theme_color_override(state, Color("#355748"))
 
 func open(page: String) -> void:
+	confirmation = ""
 	tab = page
 	show()
 	scroll.scroll_vertical = 0
@@ -94,7 +99,8 @@ func refresh(force := false) -> void:
 		return
 	seen_level = ledger.level()
 	offers.clear()
-	heading.text = tr("office")
+	pin.texture = load("res://assets/art/badges/%s.tres" % ("happy" if tab == "customize" else ICONS[maxi(TABS.find(tab),0)])) as Texture2D
+	heading.text = tr("wardrobe") if tab == "customize" else tr("tab_"+tab)
 	summary.text = tr("office_summary") % [ledger.level(), ledger.xp, ledger.money]
 	close.text = tr("back_shop")
 	for i in range(tabs.size()):
@@ -120,7 +126,19 @@ func refresh(force := false) -> void:
 			for group: Array in ShopRules.WINGS:
 				for id: String in group:
 					_offer(id)
+		"customize":
+			ledger.style.sync(ledger)
+			for kind: String in ["theme","outfit","decor"]:
+				for id: String in MarketPresentation.options(kind):
+					_cosmetic(kind,id)
 		"settings":
+			var studio := _card(tr("wardrobe"),tr("dress_desc"),"res://assets/art/outfits/baker.tres")
+			studio.text = tr("choose_style")
+			studio.pressed.connect(open.bind("customize"))
+			var quality := _card(tr("quality"),tr(String(ledger.style.values.quality)))
+			quality.text = tr("choose_style")
+			quality.pressed.connect(_quality)
+			for channel: String in ["master","music","effects"]: _volume(channel)
 			_setting("language", tr("language_name"))
 			_setting("reduce_motion", tr("on") if ledger.reduced_motion else tr("off"))
 			for key: String in ["skip","sound","haptics"]:
@@ -138,14 +156,14 @@ func _card(title: String, body: String, icon := "") -> Button:
 		image.texture = load(icon) as Texture2D
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		image.position = Vector2(16, 5)
-		image.size = Vector2(51, 51)
+		image.position = Vector2(8, 14)
+		image.size = Vector2(91, 119)
 		card.add_child(image)
-		inset = 76
+		inset = 109
 	_label(card, name_label, Rect2(inset, 8, 420 - inset, 49), 26)
 	name_label.text = title
 	var description := Label.new()
-	_label(card, description, Rect2(18, 57, 403, 85), 20)
+	_label(card, description, Rect2(inset, 55, 420-inset, 93), 20)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.text = body
 	var action := Button.new()
@@ -168,9 +186,9 @@ func _offer(id: String) -> void:
 	else:
 		var product := ledger.catalog.products[id]
 		body = tr("product_detail") % [tr("stage_%d" % ShopRules.wing_for(id)), int(product.purchase), int(product.sale)]
-	var graphic := "res://assets/ui/icon.svg" if tab == "wing" else "res://assets/ui/basket.svg"
+	var graphic := "res://assets/art/badges/expansions.tres" if tab == "wing" else "res://assets/art/badges/upgrades.tres"
 	if tab == "staff":
-		graphic = "res://assets/people/%s.svg" % id
+		graphic = "res://assets/art/people/%s.tres" % id
 	elif tab == "product":
 		graphic = ledger.catalog.products[id].icon
 	if cost > 0 and ledger.level() < ledger.required_level(tab, id):
@@ -201,6 +219,13 @@ func _benefit(id: String, rank: int) -> int:
 func _purchase(kind: String, id: String, expected: int) -> void:
 	if Time.get_ticks_msec() < wait_until:
 		return
+	var key := "%s/%s/%d" % [kind,id,expected]
+	if kind in ["staff","wing"] and key != confirmation:
+		confirmation = key
+		for button in offers:
+			if offers[button][0] == id: button.text = tr("confirm_offer")
+		return
+	confirmation = ""
 	if ledger.buy(kind, id, expected):
 		wait_until = Time.get_ticks_msec() + 400
 		feedback.text = tr("purchase_ok") % tr(("p_" if kind == "product" else "item_") + id)
@@ -220,3 +245,42 @@ func _switch(id: String) -> void:
 		ledger.reduced_motion = not ledger.reduced_motion
 	settings_changed.emit()
 	refresh(true)
+
+func _cosmetic(kind: String,id: String) -> void:
+	var art := "res://assets/art/outfits/%s.tres" % id
+	if kind == "theme":
+		art = "res://assets/art/floor_0.webp" if id == "classic" else "res://assets/art/interiors/%s/floor_0.webp" % id
+	elif kind == "decor":
+		art = "res://assets/art/decor/%s.tres" % id
+	var action := _card(tr(id),tr(kind),art)
+	var gate := int(MarketPresentation.options(kind)[id])
+	var owned := gate <= int(ledger.style.values.unlocks)
+	var selected: bool = ledger.style.values[kind] == id
+	action.disabled = selected or not owned
+	action.text = tr("selected_style") if selected else (tr("choose_style") if owned else tr("stamp_need") % gate)
+	action.pressed.connect(func() -> void:
+		if ledger.style.select(kind,id,ledger):
+			settings_changed.emit()
+			refresh(true))
+
+func _quality() -> void:
+	var qualities := MarketPresentation.QUALITIES
+	ledger.style.values.quality = qualities[(qualities.find(ledger.style.values.quality)+1)%qualities.size()]
+	settings_changed.emit()
+	refresh(true)
+
+func _volume(channel: String) -> void:
+	var b := _card(tr(channel),"")
+	b.text = "%d%%" % int(ledger.style.values[channel])
+	var slider := HSlider.new()
+	var panel := b.get_parent()
+	panel.add_child(slider)
+	slider.position = Vector2(18,63)
+	slider.size = Vector2(381,70)
+	slider.step = 5
+	slider.value = ledger.style.values[channel]
+	b.disabled = true
+	slider.value_changed.connect(func(v: float) -> void:
+		ledger.style.values[channel] = roundi(v)
+		b.text = "%d%%" % roundi(v)
+		settings_changed.emit())

@@ -3,9 +3,9 @@ extends Node2D
 
 var current := ""
 var phase := 0.0
-var chicken := preload("res://assets/world/chicken.svg")
-var cart := preload("res://assets/ui/basket.svg")
-var parcel := preload("res://assets/world/crates_mixed.svg")
+var chicken := preload("res://assets/art/fixtures/chicken.tres")
+var cart := preload("res://assets/art/fixtures/cart.tres")
+var parcel := preload("res://assets/art/fixtures/crates_mixed.tres")
 var frozen := false
 
 func update_moment(s: StoreLedger,feet: Vector2,fraction: float) -> void:
@@ -44,4 +44,5 @@ func _draw() -> void:
 		"chicken": draw_texture_rect(chicken,Rect2(-33,-35,66,66),false)
 		"cart": draw_texture_rect(cart,Rect2(-26,-27,52,52),false,Color("#ffbf44"))
 		"delivery": draw_texture_rect(parcel,Rect2(-31,-26,62,50),false)
-		_: draw_string(ThemeDB.fallback_font,Vector2(-15,12),"ϟ" if current == "outage" else "⚙",HORIZONTAL_ALIGNMENT_CENTER,30,32,Color("#356556"))
+		"robot": draw_texture_rect(preload("res://assets/art/people/robot.tres"),Rect2(-36,-45,72,80),false)
+		"outage": draw_texture_rect(preload("res://assets/art/decor/switch.tres"),Rect2(-29,-29,58,58),false)

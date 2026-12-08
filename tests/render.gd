@@ -54,6 +54,11 @@ func run() -> void:
 		verify(img != null and img.get_size()==Vector2i(1080,1920),"render "+topic)
 		if not img: continue
 		verify(img.get_pixel(4,800) != img.get_pixel(60,800) and img.get_pixel(540,789) != img.get_pixel(60,800),"painted borders and artwork "+topic)
+		if topic == "team":
+			var colors := {}
+			for x in range(120,950,30):
+				colors[img.get_pixel(x,790).to_html()] = true
+			verify(colors.size()>4,"painted shop survives the card draw until GPU readback")
 		var bytes := img.save_png_to_buffer()
 		var digest := hash(bytes)
 		verify(not samples.has(digest),"different illustrated card "+topic)

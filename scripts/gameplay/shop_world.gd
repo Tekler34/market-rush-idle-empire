@@ -17,6 +17,13 @@ var tasks := StaffTasks.new()
 var delivery_points: Dictionary[String, Vector2] = {}
 var workers: Dictionary[String, MarketEmployee] = {}
 var base_customer_limit := 5
+signal sound_cue(id: String)
+var last_cluck := -10
+var camera_offset := 0.0
+var floor_displays: Array[Sprite2D] = []
+var decoration := Sprite2D.new()
+var decor_id := ""
+var interior := ""
 var built_wings := 0
 var end_wall: StaticBody2D
 var back_wall: StaticBody2D
@@ -46,6 +53,11 @@ func _ready() -> void:
 	_fixture(ShopFixture.Kind.DELIVERY, "milk", Vector2(123, 404))
 	_fixture(ShopFixture.Kind.SHELF, "milk", Vector2(522, 404))
 	till = _fixture(ShopFixture.Kind.TILL, "", Vector2(510, 564))
+	decoration.position = Vector2(618,692)
+	decoration.scale = Vector2.ONE*0.42
+	actors.add_child(decoration)
+	floor_displays.append(decoration)
+	_wall_art(0)
 	built_wings = 1
 	_wall(Rect2(0, 80, 26, 596))
 	end_wall = _wall(Rect2(654, 80, 26, 596))
@@ -57,6 +69,19 @@ func _ready() -> void:
 	ledger.changed.connect(_update_guide)
 	ledger.receipt.connect(_show_payment)
 	_update_guide()
+
+func _wall_art(wing: int) -> void:
+	var props := ["baskets","trolley","desk","flowerstall","citrus"]
+	var sprite := Sprite2D.new()
+	sprite.texture = load("res://assets/art/decor/%s.tres" % props[wing]) as Texture2D
+	sprite.position = Vector2(wing*680+61,674)
+	sprite.scale = Vector2.ONE*0.45
+	actors.add_child(sprite)
+	var lamps := Sprite2D.new()
+	lamps.texture = preload("res://assets/art/decor/lamps.tres")
+	lamps.position = Vector2(wing*680+339,38)
+	lamps.scale = Vector2.ONE*0.36
+	actors.add_child(lamps)
 
 func _fixture(kind: ShopFixture.Kind, id: String, at: Vector2) -> ShopFixture:
 	var fixture := FIXTURE.instantiate() as ShopFixture
@@ -80,7 +105,35 @@ func _wall(bounds: Rect2) -> StaticBody2D:
 	add_child(wall)
 	return wall
 
+func _place_product(fixture: ShopFixture) -> void:
+	var unit := Sprite2D.new()
+	unit.texture = load(ledger.catalog.products[fixture.product].icon) as Texture2D
+	unit.position = keeper.position + Vector2(14,-34)
+	unit.scale = Vector2.ONE * 0.23
+	unit.z_index = 6
+	add_child(unit)
+	var flight := create_tween().set_trans(Tween.TRANS_SINE)
+	flight.tween_property(unit,"position",fixture.position+Vector2(0,-60),0.20)
+	flight.tween_callback(unit.queue_free)
+
 func _update_guide() -> void:
+	var style := ledger.style.values
+	keeper.avatar.dress(String(style.outfit),"outfits")
+	if interior != style.theme:
+		interior = style.theme
+		$Floor.texture = _floor_finish(0)
+		for i in range(wing_tiles.size()): wing_tiles[i].texture = _floor_finish(i+1)
+	var event: String = ledger.book.event.get("id","")
+	var tint := Color.WHITE
+	if event == "outage": tint = Color("#bdc5d1")
+	if event == "night": tint = Color("#dce0ef")
+	$Floor.self_modulate = tint
+	for tile in wing_tiles: tile.self_modulate = tint
+	if decor_id != style.decor:
+		decor_id = style.decor
+		var ornament := load("res://assets/art/decor/%s.tres" % decor_id) as Texture2D
+		for display in floor_displays: display.texture = ornament
+
 	keeper.avatar.calm = ledger.reduced_motion
 	for shopper in pool: shopper.avatar.calm = ledger.reduced_motion
 	for employee: MarketEmployee in workers.values(): employee.avatar.calm = ledger.reduced_motion
@@ -120,11 +173,15 @@ func _physics_process(delta: float) -> void:
 		ledger.book.add("playtime")
 		if int(ledger.book.counts.playtime) % 30 == 0: ledger.book.rotate_day(Time.get_date_string_from_system())
 		ShiftEvents.tick(ledger,event_rng,floori(keeper.position.x/680.0))
+		if ledger.book.event.get("id","") == "chicken" and int(ledger.book.counts.playtime)-last_cluck >= 5:
+			last_cluck = int(ledger.book.counts.playtime)
+			sound_cue.emit("cluck")
 		ledger.changed.emit()
 	event_art.update_moment(ledger,keeper.position,event_clock)
 	ledger.boost_time = maxf(0.0, ledger.boost_time - delta)
 	var camera_x := clampf(keeper.position.x - 340, 0, 680 * (ledger.wings - 1))
-	get_viewport().canvas_transform = Transform2D(0.0, Vector2(-camera_x, 0))
+	camera_offset = camera_x if ledger.reduced_motion else lerpf(camera_offset,camera_x,1.0-exp(-delta*11))
+	get_viewport().canvas_transform = Transform2D(0.0, Vector2(-camera_offset, 0))
 	next_spawn -= delta
 	if next_spawn <= 0:
 		var rush := String(ledger.book.event.get("id",""))
@@ -162,6 +219,10 @@ func _physics_process(delta: float) -> void:
 			else:
 				moved = ledger.restock(fixture.product)
 			if moved:
+				var action := "pickup" if fixture.kind == ShopFixture.Kind.DELIVERY else "fill"
+				keeper.avatar.gesture(action)
+				sound_cue.emit(action)
+				if action == "fill" and not ledger.reduced_motion: _place_product(fixture)
 				work_delay = float(ledger.catalog.products[fixture.product].restock_time)
 				keeper.work_time = work_delay
 		break
@@ -172,6 +233,7 @@ func _ring_up(delta: float, lane: int) -> void:
 			var shopper := find_customer(ticket_id)
 			if shopper and serve(shopper, delta):
 				keeper.work_time = 0.25
+				keeper.avatar.gesture("scan",0.28)
 			return
 
 func find_customer(ticket_id: int) -> MarketShopper:
@@ -200,12 +262,15 @@ func _new_shopper() -> void:
 	var shopper := SHOPPER.instantiate() as MarketShopper
 	actors.add_child(shopper)
 	shopper.setup(pool.size(), ledger, aisles, shelf_points)
+	shopper.reacted.connect(sound_cue.emit.bind("reaction"))
 	if seed_override >= 0:
 		shopper.rng.seed = seed_override + pool.size()
 	shopper.avatar.calm = ledger.reduced_motion
 	pool.append(shopper)
 
 func _apply_investment(kind: String, _id: String) -> void:
+	if kind == "staff" and workers.has(_id): workers[_id].avatar.gesture("celebrate",0.75)
+	if kind == "wing" and is_node_ready(): welcome(ledger.wings-1)
 	keeper.walk_speed = 268 * (1.0 + 0.12 * ledger.upgrades.get("stride", 0))
 	customer_limit = base_customer_limit + (ledger.wings - 1) * 2
 	if kind in ["", "wing", "product"]:
@@ -225,14 +290,26 @@ func _apply_investment(kind: String, _id: String) -> void:
 			employee.setup(role, self)
 			workers[role] = employee
 
+func _floor_finish(wing: int) -> Texture2D:
+	var chosen: String = ledger.style.values.theme
+	var dir := "" if chosen == "classic" else "interiors/%s/" % chosen
+	return load("res://assets/art/%sfloor_%d.webp" % [dir,wing]) as Texture2D
+
 func _build_floor() -> void:
 	while built_wings < ledger.wings:
 		var east := 680 * built_wings
 		var tile := Sprite2D.new()
-		tile.texture = $Floor.texture
+		tile.texture = _floor_finish(built_wings)
 		tile.centered = false
 		tile.position.x = east
 		tile.z_index = -1
+		_wall_art(built_wings)
+		var display := Sprite2D.new()
+		display.position = Vector2(east+618,692)
+		display.scale = Vector2.ONE*0.42
+		display.texture = decoration.texture
+		actors.add_child(display)
+		floor_displays.append(display)
 		add_child(tile)
 		wing_tiles.append(tile)
 		var aisle := Polygon2D.new()
@@ -266,6 +343,20 @@ func _build_floor() -> void:
 		_fixture(ShopFixture.Kind.SHELF, id, Vector2(680 * wing + 522, y))
 
 func welcome(index: int) -> void:
+	if not ledger.reduced_motion:
+		var count := 3 if ledger.style.values.quality == "low" else 7
+		for i in range(count):
+			var leaf := Sprite2D.new()
+			leaf.texture = preload("res://assets/art/badges/expansions.tres")
+			leaf.position = Vector2(index*680+247+32*i,87)
+			leaf.scale = Vector2.ONE*0.12
+			leaf.z_index = 8
+			add_child(leaf)
+			var fall := create_tween().set_parallel()
+			fall.tween_property(leaf,"position",leaf.position+Vector2((i-count/2)*16,74+9*(i%3)),0.63)
+			fall.tween_property(leaf,"rotation",(i%3-1)*0.7,0.6)
+			fall.tween_property(leaf,"modulate:a",0,0.28).set_delay(0.35)
+			fall.chain().tween_callback(leaf.queue_free)
 	var tag := Label.new()
 	tag.text = tr("stage_%d" % index)
 	tag.position = Vector2(680 * index + 112, 68)
@@ -284,8 +375,23 @@ func welcome(index: int) -> void:
 	tween.tween_callback(tag.queue_free)
 
 func _show_payment(amount: int) -> void:
+	sound_cue.emit("register")
+	var chime := create_tween()
+	chime.tween_interval(0.13)
+	chime.tween_callback(sound_cue.emit.bind("coin"))
 	var tag := Label.new()
 	tag.text = "+%d" % amount
+	if not ledger.reduced_motion:
+		var receipt := Sprite2D.new()
+		receipt.texture = preload("res://assets/art/decor/receipt.tres")
+		receipt.z_index = 5
+		receipt.position = receipt_location + Vector2(30,8)
+		receipt.scale = Vector2.ONE*0.19
+		add_child(receipt)
+		var flutter := create_tween()
+		flutter.tween_property(receipt,"position:y",receipt.position.y-19,0.22)
+		flutter.tween_property(receipt,"modulate:a",0.0,0.18)
+		flutter.tween_callback(receipt.queue_free)
 	tag.add_theme_color_override("font_color", Color("#ffe4a0"))
 	tag.add_theme_constant_override("outline_size", 7)
 	tag.add_theme_color_override("font_outline_color", Color("#386754"))
@@ -295,7 +401,7 @@ func _show_payment(amount: int) -> void:
 	add_child(tag)
 	var tween := create_tween().set_parallel()
 	if not ledger.reduced_motion:
-		for i in range(3):
+		for i in range(1 if ledger.style.values.quality == "low" else (5 if ledger.style.values.quality == "high" else 3)):
 			var coin := Sprite2D.new()
 			coin.texture = preload("res://assets/ui/coin.svg")
 			coin.scale = Vector2.ONE*0.32

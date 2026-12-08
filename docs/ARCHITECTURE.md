@@ -1,5 +1,17 @@
 # Architecture
 
+## Presentation and save schema 4
+
+The exported entry point is `scenes/main/start.tscn`. It inherits the shop scene and enables the storefront. The menu suspends world simulation until the player enters. The shop scene remains directly instantiable for tests. Pending offline receipts survive the menu and restore path.
+
+`MarketPresentation` owns the validated theme, outfit, counter decoration, quality and mixer settings. Its unlock count follows the highest number of locally earned achievement stamps. Version 3 loads with the default studio settings, then synchronizes its unlocks from the saved stamp book. Purchases, missions, event state, reputation and pending offline receipts use the existing alternating-slot transaction protocol.
+
+Painted room plates use the same 680 × 740 physics coordinates as the existing shop. Every wing owns a floor sprite. Changing the interior selects the corresponding baked texture. Decorative sprites carry no physics bodies. The product catalog points at shared atlas regions. Visible shelf facings follow the ratio of stock to actual shelf capacity. The classic keeper uses eight painted poses. Movement selects four aligned gait frames per silhouette. Action and idle poses use the original art. A distance-driven camera smooths horizontal travel.
+
+`MarketAudio` mixes a looping Vorbis score and up to three concurrent effects. Mixer gains multiply the channel value by the master gain. Short cue and vibration cooldowns suppress repeated feedback. Low quality caps rendering at 30 FPS and lowers effect counts. Standard and High target 60 FPS. Physics and accounting use the same simulation rules on each preset.
+
+Cards render in an isolated SubViewport. The renderer retains picture resources through GPU readback. Android sharing uses the existing local export service. Both render and share paths remain independent of the economy.
+
 ## Session and rendering
 
 The main scene restores the ledger in its parent's enter-tree callback, before the child world builds its fixtures, registers, employees or shopper pool. Tests inject a separate save prefix or disable persistence. The HUD, office and stick share a safe-area-aware portrait Control. A 680 × 740 2D SubViewport displays the scrollable shop. The physics world retains fixed dimensions as the outer viewport stretches. Opening the office suspends shop rendering while simulation continues. Application suspension saves the session and pauses the tree until resume.

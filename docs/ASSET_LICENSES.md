@@ -1,0 +1,18 @@
+# Asset provenance
+
+All new illustrations were commissioned for this project with the integrated OpenAI image generation tool. The ten supplied reference images informed the art direction. Reference pixels, characters, packaging, logos and lettering are absent from the runtime asset set. The game makes no image-generation requests during play.
+
+| Artwork | Source and production |
+| --- | --- |
+| Storefront, mascot and lettering | Separate original painted illustrations. The storefront supplies the menu background. The transparent wordmark, compact mascot, monochrome lettering and horizontal lockup share the cap, leaf and scarf motif. |
+| Five interiors | One dedicated opening room and four separately framed expansion rooms. Each plate was resized to the playable 680 × 740 footprint. Garden, Luxury and Neon have baked material colors and printed floor inlays. |
+| Cast and animation | One 16-character sheet, one eight-outfit sheet and an eight-pose keeper sheet. Normalization preserves a common foot baseline. A connected background mask removed the pale matte from the action sheet. Four stride phases are baked for each of 28 silhouettes. |
+| Product packaging | Eleven grocery categories and one basket. The same atlas regions are used for stock, carrying, the office and storytelling. |
+| Fixtures and props | Twelve retail fixtures and twelve decorative objects were painted in two sheets. Stock overlays belong to the inventory system. Ornaments stay outside the walkable center. |
+| Stamps and UI | Sixteen illustrated pins, one per achievement family. Metal edges, labels and progress bars distinguish the three tiers. The awning and preferences icon are editable SVGs made in this project. |
+| Music and cues | The original 20-second, eight-bar score and short effects are synthesized from the notes, envelopes, percussion and fixed noise seed in `tools/compose_audio.py`. FFmpeg encodes mono Vorbis. There are no sampled recordings or downloaded music loops. |
+| Promotional work | Feature graphic, icons, posters and logo variants use these same original illustrations. Gameplay captures come from Godot or the Android emulator. Marketing captions use the Windows system font while rasterizing. No font binary ships with the project. |
+
+The WebP sheets and AtlasTexture region files in `assets/art` are the replaceable production masters. The room and gait scripts regenerate derived artwork from these checked-in assets. The atlas packer can ingest a replacement full-resolution transparent source sheet. Brand variants and store art live in `assets/brand` and `marketing`. The original single-product and character SVGs from earlier milestones remain in source history and the authoring tree.
+
+Runtime uses installed system fonts and Godot's bundled fallback. Godot's own licenses continue to apply to the engine. The APK uses the local Android debug toolchain. Signing materials and third-party reference files are excluded from Git.

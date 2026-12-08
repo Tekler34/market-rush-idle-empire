@@ -9,6 +9,7 @@ var plate := Panel.new()
 var art := Sprite2D.new()
 var units: Array[Sprite2D] = []
 var highlighted := false
+var old_capacity := 0
 var empty := false
 var calm := false
 var pulse := 0.0
@@ -28,20 +29,21 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	blocker.shape = shape
 	blocker.position = FOOTPRINT.get_center()
 	add_child(blocker)
-	var texture_path := "res://assets/world/register.svg"
+	var stand := "register"
 	if kind == Kind.DELIVERY:
-		texture_path = "res://assets/world/crates_%s.svg" % (id if id in StoreLedger.STARTERS else "mixed")
+		stand = "crates_%s" % (id if id in StoreLedger.STARTERS else "mixed")
 	elif kind == Kind.SHELF:
-		texture_path = "res://assets/world/shelf.svg"
-	art.texture = load(texture_path) as Texture2D
+		stand = {"bread":"bakery","milk":"dairy","eggs":"dairy","fruit":"produce","vegetables":"produce","frozen":"freezer"}.get(id,"shelf")
+	art.texture = load("res://assets/art/fixtures/%s.tres" % stand) as Texture2D
+	art.scale = Vector2(0.80,0.64)
 	art.position = Vector2(0, -52)
 	add_child(art)
 	if kind == Kind.SHELF:
 		for i in range(8):
 			var item := Sprite2D.new()
 			item.texture = load(ledger.catalog.products[id].icon) as Texture2D
-			item.scale = Vector2.ONE * 0.8
-			item.position = Vector2(-51 + (i % 4) * 34, -74 + floori(i / 4.0) * 40)
+			item.scale = Vector2.ONE * 0.25
+			item.position = Vector2(-51 + (i % 4) * 34, -63 + floori(i / 4.0) * 27)
 			add_child(item)
 			units.append(item)
 	plate.position = Vector2(-81, -116 if kind == Kind.TILL else -2)
@@ -62,12 +64,15 @@ func refresh(ledger: StoreLedger) -> void:
 	set_process(highlighted and not calm)
 	if kind == Kind.SHELF:
 		caption.text = "%s  %d/%d" % [tr(("shelf_" if product in StoreLedger.STARTERS else "p_") + product), ledger.stock[product], ledger.capacity[product]]
+		if old_capacity != ledger.capacity[product]:
+			old_capacity = ledger.capacity[product]
+			art.self_modulate = Color.WHITE if old_capacity == 8 else Color("#ffedbd")
 		empty = ledger.stock[product] == 0
 		for i in range(units.size()):
-			var show_unit := i < ledger.stock[product]
+			var show_unit := i < ceili(8.0 * int(ledger.stock[product]) / int(ledger.capacity[product]))
 			if show_unit and not units[i].visible and previous_stock >= 0 and not calm:
-				units[i].scale = Vector2.ONE*0.62
-				create_tween().tween_property(units[i],"scale",Vector2.ONE*0.8,0.18).set_trans(Tween.TRANS_BACK)
+				units[i].scale = Vector2.ONE*0.17
+				create_tween().tween_property(units[i],"scale",Vector2.ONE*0.25,0.18).set_trans(Tween.TRANS_BACK)
 			units[i].visible = show_unit
 		previous_stock = ledger.stock[product]
 	elif kind == Kind.DELIVERY:

@@ -6,6 +6,7 @@ signal message(key: String,detail: String)
 var store: StoreLedger
 var saves: ShopSave
 var page := ""
+var pin: TextureRect
 var title := Label.new()
 var subtitle := Label.new()
 var scroll := ScrollContainer.new()
@@ -28,10 +29,12 @@ func setup(s: StoreLedger,persistence: ShopSave) -> void:
 	head.size = Vector2(680,165)
 	head.add_theme_stylebox_override("panel",ShopTheme.box("#305d51",24))
 	add_child(head)
-	title.position = Vector2(28,30)
-	_style(title,42,"#fff7df")
+	ShopTheme.canopy(head,161)
+	pin = ShopTheme.emblem(head,Rect2(8,13,117,122))
+	title.position = Vector2(135,31)
+	_style(title,36,"#fff7df")
 	add_child(title)
-	subtitle.position = Vector2(30,101)
+	subtitle.position = Vector2(136,95)
 	_style(subtitle,23,"#e9d299")
 	add_child(subtitle)
 	close.position = Vector2(498,35)
@@ -85,6 +88,8 @@ func open(tab: String) -> void:
 	scroll.scroll_vertical = 0
 	seen = -1
 	last_date = store.book.day
+	var seal: String = {"missions":"sales","badges":"golden","stats":"revenue","cards":"rare","preview":"rare","offline":"offline"}[tab]
+	pin.texture = load("res://assets/art/badges/%s.tres" % seal) as Texture2D
 	title.text = tr("j_"+tab)
 	subtitle.text = tr("card_totals") % [store.sales,store.stock.size()]
 	close.text = tr("j_back")
@@ -137,9 +142,13 @@ func _heading(value: String) -> void:
 	h.text = value
 	rows.add_child(h)
 
-func _row(name_text: String,body: String,icon: String) -> Button:
+func _row(name_text: String,body: String,icon: String,metal := "") -> Button:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",ShopTheme.box("#fffbed",18))
+	var plate := ShopTheme.box("#fffbed",18)
+	if metal != "":
+		plate.border_width_left = 9
+		plate.border_color = Color(metal)
+	panel.add_theme_stylebox_override("panel",plate)
 	rows.add_child(panel)
 	var pad := MarginContainer.new()
 	for side: String in ["left","right","top","bottom"]: pad.add_theme_constant_override("margin_"+side,14)
@@ -149,8 +158,8 @@ func _row(name_text: String,body: String,icon: String) -> Button:
 	pad.add_child(line)
 	if icon != "":
 		var art := TextureRect.new()
-		art.texture = load("res://assets/ui/"+icon+".svg") as Texture2D
-		art.custom_minimum_size = Vector2(45,45)
+		art.texture = load(icon if icon.begins_with("res://") else "res://assets/ui/"+icon+".svg") as Texture2D
+		art.custom_minimum_size = Vector2(75,88)
 		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		line.add_child(art)
@@ -174,13 +183,32 @@ func _row(name_text: String,body: String,icon: String) -> Button:
 	line.add_child(b)
 	return b
 
+func _progress_bar(action: Button) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.anchor_right = 1.0
+	bar.offset_left = 12
+	bar.offset_right = -12
+	bar.offset_top = -11
+	bar.offset_bottom = -5
+	bar.add_theme_stylebox_override("fill",ShopTheme.box("#448969",3))
+	bar.add_theme_stylebox_override("background",ShopTheme.box("#c9d1bc",3))
+	action.add_child(bar)
+	return bar
+
 func _mission(id: String) -> void:
 	var row: Array = ShiftBook.MISSIONS[id]
 	var b := _row(tr("m_"+id),tr("one_coin") if row[3] == 1 else tr("coins_reward") % int(row[3]),"route")
+	var bar := _progress_bar(b)
+	bar.max_value = int(row[2])
 	var token := store.book.day
 	b.pressed.connect(_claim.bind(id,token))
 	watchers.append(func() -> void:
 		var value := store.book.progress(id)
+		bar.value = value
 		b.disabled = store.book.claimed(id) or value < row[2]
 		b.text = tr("collected") if store.book.claimed(id) else (tr("claim") if not b.disabled else "%d / %d" % [value,row[2]]))
 
@@ -189,11 +217,14 @@ func _badge(metric: String,tier: int) -> void:
 	var secret := metric in ["chicken","golden"] and not store.book.badges.has(id)
 	var goal := int(ShiftBook.SERIES[metric][tier])
 	var heading := tr("secret_stamp") if secret else MarketStory.title_for("stamp/"+id)
-	var b := _row(heading,tr("hint_"+metric) if secret else tr("stat_"+metric)+" · "+tr("stamp_goal") % [goal,2+2*tier],["basket","receipt","coin"][tier])
+	var b := _row(heading,tr("hint_"+metric) if secret else tr("stat_"+metric)+" · "+tr("stamp_goal") % [goal,2+2*tier],"route" if secret else "res://assets/art/badges/"+metric+".tres",["#b5794b","#98a7ad","#d9a334"][tier])
+	var bar := _progress_bar(b)
+	bar.max_value = goal
 	b.pressed.connect(func() -> void:
 		if not store.book.claimed(id): _claim(id,store.book.day)
 		else: preview("stamp/"+id))
 	watchers.append(func() -> void:
+		bar.value = int(store.book.counts[metric])
 		b.disabled = not store.book.badges.has(id)
 		b.text = "%d / %d" % [mini(goal,int(store.book.counts[metric])),goal] if b.disabled else (tr("preview") if store.book.claimed(id) else tr("claim")))
 
@@ -206,6 +237,12 @@ func _claim(id: String,token: String) -> void:
 func _offline() -> void:
 	var data := store.book.pending
 	if data.is_empty(): return
+	var seal := TextureRect.new()
+	seal.texture = preload("res://assets/art/badges/offline.tres")
+	seal.custom_minimum_size.y = 182
+	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	seal.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rows.add_child(seal)
 	subtitle.text = tr("away_minutes") % maxi(1,int(data.away)/60)
 	for key: String in ["customers","items","revenue","costs","net"]:
 		var b := _row(tr("off_"+key),"","coin" if key == "net" else "")

@@ -3,66 +3,123 @@ extends Node2D
 
 var portrait := Sprite2D.new()
 var parcel_sprites: Array[Sprite2D] = []
-var steps := 0.0
-var stride := 0.0
-var is_keeper := false
-var is_working := false
-var calm := false
 var icons: Dictionary[String, Texture2D] = {}
+var costume := ""
+var variant := ""
+var poses: Dictionary[String,Texture2D] = {}
+var pose := "idle"
+var appearance: Texture2D
+var gait_row := 0
+var last_tile := -1
+const PEOPLE := ["keeper","cashier","stocker","warehouse","manager","regular","impatient","bargain","vip","millionaire","influencer","bulk","mischief","confused","golden","robot"]
+const DIRECTIONS := ["front","back","side","rear"]
+var gesture_time := 0.0
+var gesture_name := ""
+var steps := 0.0
+var facing := 1.0
+var is_keeper := false
+var calm := false
+var carrying := false
 
 func setup(index: int, uniform := "") -> void:
 	is_keeper = index == 0
-	var texture_name := "keeper" if is_keeper else "shopper_%d" % index
-	portrait.texture = load("res://assets/people/%s.svg" % (uniform if not uniform.is_empty() else texture_name)) as Texture2D
-	portrait.position.y = -34
-	portrait.scale = Vector2.ONE * 0.81
+	portrait.offset.y = -105
 	add_child(portrait)
-	_add_parcel()
+	dress(uniform if uniform != "" else ("keeper" if is_keeper else "regular"))
+	portrait.scale = Vector2.ONE * 0.40
 
-func _add_parcel() -> void:
-	var i := parcel_sprites.size()
-	var parcel := Sprite2D.new()
-	parcel.scale = Vector2.ONE * 0.57
-	parcel.position = Vector2(10 + floori(i / 4.0) * 9, 13 - 9 * (i % 4))
-	parcel.visible = false
-	portrait.add_child(parcel)
-	parcel_sprites.append(parcel)
+func dress(id: String, group := "people") -> void:
+	var path := "res://assets/art/%s/%s.tres" % [group,id]
+	if path != costume:
+		variant = ""
+		appearance = load(path) as Texture2D
+		portrait.region_enabled = false
+		portrait.texture = appearance
+		last_tile = -1
+		gait_row = PEOPLE.find(id) if group == "people" else 16+MarketPresentation.OUTFITS.keys().find(id)
+		costume = path
+
+func gesture(action: String, duration := 0.4) -> void:
+	gesture_name = action
+	gesture_time = duration
 
 func display_goods(goods: Array[String]) -> void:
+	carrying = not goods.is_empty()
 	while parcel_sprites.size() < goods.size():
-		_add_parcel()
+		var parcel := Sprite2D.new()
+		parcel.scale = Vector2.ONE * 0.22
+		add_child(parcel)
+		parcel_sprites.append(parcel)
 	for i in range(parcel_sprites.size()):
-		parcel_sprites[i].visible = i < goods.size()
-		if i < goods.size():
+		var parcel := parcel_sprites[i]
+		parcel.visible = i < goods.size()
+		if parcel.visible:
 			var id := goods[i]
-			if not icons.has(id):
-				icons[id] = load("res://assets/products/%s.svg" % id) as Texture2D
-			parcel_sprites[i].texture = icons[id]
+			if not icons.has(id): icons[id] = load("res://assets/art/goods/%s.tres" % id) as Texture2D
+			parcel.texture = icons[id]
+			parcel.position = Vector2(facing*(15 + floori(i/5.0)*10),-32-8*(i%5))
 
 func animate(delta: float, movement: Vector2, working := false) -> void:
-	if calm:
-		portrait.rotation = 0.0
-		portrait.position.y = -34
-		return
-	if movement.length_squared() < 1 and not working and stride == 0.0 and not is_working:
-		return
-	steps = fmod(steps + delta * (12.0 if movement.length_squared() > 1 else 3.0), TAU)
-	stride = sin(steps) if movement.length_squared() > 1 else 0.0
-	is_working = working
-	portrait.position.y = -34.0 - absf(stride) * 2.6 - (sin(steps) * 1.5 if working else 0.4 * sin(steps))
-	portrait.rotation = stride * 0.038
-	for parcel in parcel_sprites:
+	var speed := movement.length()
+	gesture_time = maxf(0,gesture_time-delta)
+	pose = "work" if working else "idle"
+	if speed > 3: pose = "carry" if carrying else ("run" if speed > 240 else "walk")
+	if gesture_time > 0: pose = gesture_name
+	if absf(movement.x) > 3: facing = signf(movement.x)
+	if is_keeper and costume.ends_with("/classic.tres"):
+		var frame := "front"
+		if speed > 3:
+			frame = "back" if movement.y < -absf(movement.x) else ("rear" if movement.y < -15 else ("side" if absf(movement.x)>absf(movement.y) else "front"))
+		if pose in ["pickup","fill","scan","celebrate"]: frame = pose
+		if pose == "catch": frame = "pickup"
+		if variant != frame:
+			if not poses.has(frame): poses[frame] = load("res://assets/art/poses/%s.tres" % frame) as Texture2D
+			appearance = poses[frame]
+			variant = frame
+	portrait.flip_h = facing < 0
+	var moving := speed > 3
+	steps = fmod(steps+delta*(speed*0.051 if moving else (9.0 if working else 1.9)),TAU)
+	var gait := moving and not calm and gesture_time <= 0
+	var base_scale := 0.40
+	if gait:
+		var row := gait_row
+		if is_keeper and costume.ends_with("/classic.tres"): row = 24+maxi(0,DIRECTIONS.find(variant))
+		var tile := row*4+floori(steps*4/TAU)%4
+		if tile != last_tile:
+			portrait.texture = preload("res://assets/art/stride.webp")
+			portrait.region_enabled = true
+			portrait.region_rect = Rect2((tile%16)*128,(tile/16)*128,128,128)
+			portrait.region_filter_clip_enabled = true
+			last_tile = tile
+		portrait.offset.y = -60
+		base_scale *= 224.0/128.0
+	else:
+		last_tile = -1
+		portrait.region_enabled = false
+		portrait.texture = appearance
+		portrait.offset.y = -105
+	var beat := 0.0 if calm else sin(steps)
+	var lift := absf(beat)*(3.8 if moving else 0.7)
+	var lean := beat*(0.043 if moving else 0.009)
+	if pose in ["scan","fill","pickup","work","browse"]:
+		lean += 0.065*beat
+	elif pose == "impatient":
+		lean += beat*0.09
+	elif pose == "disappointed":
+		lean -= 0.10 if not calm else 0.0
+	elif pose in ["celebrate","catch","rare"]:
+		lift += 8.0*absf(beat)
+	portrait.position.y = -lift
+	portrait.rotation = lean*facing
+	portrait.scale = Vector2(base_scale+lift*0.0009,base_scale-lift*0.0006)
+	for i in range(parcel_sprites.size()):
+		var parcel := parcel_sprites[i]
 		if parcel.visible:
-			parcel.rotation = -stride * 0.06
-	if absf(movement.x) > 3:
-		portrait.scale.x = absf(portrait.scale.x) * signf(movement.x)
-	queue_redraw()
+			parcel.position.x = facing*(15+floori(i/5.0)*10)
+			parcel.position.y = -32-8*(i%5)-lift
+			parcel.rotation = -lean
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, 1), 0, Vector2(1, 0.35))
-	draw_circle(Vector2.ZERO, 24, Color("#58604739"), true, -1, true)
-	if is_keeper:
-		draw_arc(Vector2.ZERO, 30, 0, TAU, 36, Color("#338372"), 3, true)
-	draw_set_transform(Vector2.ZERO)
-	draw_line(Vector2(-9, -11), Vector2(-10, -2 + stride * 3), Color("#4b574f"), 8, true)
-	draw_line(Vector2(9, -11), Vector2(10, -2 - stride * 3), Color("#4b574f"), 8, true)
+	draw_set_transform(Vector2(0,1),0,Vector2(1,0.34))
+	draw_circle(Vector2.ZERO,23,Color("#3a443036"),true,-1,true)
+	if is_keeper: draw_arc(Vector2.ZERO,28,0,TAU,36,Color("#287959"),3,true)

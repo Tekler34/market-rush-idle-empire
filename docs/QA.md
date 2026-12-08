@@ -1,5 +1,26 @@
 # QA
 
+## Milestone 4 beta
+
+Run the seven suites listed in the README. The studio test writes an isolated checksummed version 3 save with an outstanding overnight receipt, migrates it and reopens the version 4 save. It exercises locked and earned cosmetics, mixer gains, quality, scene navigation, localization, animation transitions and atlas loading. The graphical suite checks all seven 1080 × 1920 stories, distinct images, painted pixels and PNG decoding.
+
+| Performance sample | Frame intervals | Median | 95th percentile |
+| --- | --- | --- | --- |
+| Windows, RTX 4060 Ti, Compatibility, five wings, four workers, 13 shoppers, Friday event | 240 desktop process intervals | 16.67 ms | 17.51 ms |
+| Android API 37 x86_64, 2 GB Pixel 7 emulator, host NVIDIA, 1080 × 2400, standard, two wings | 62 SurfaceFlinger presentation intervals | 16.74 ms | 30.95 ms |
+| Same host emulator, 720 × 1280, standard, five wings and four workers during Friday | 62 presentation intervals | 17.80 ms | 32.78 ms |
+| Same expanded store, Low preset | 62 presentation intervals | 31.89 ms | 51.34 ms |
+
+Full-process PSS samples from `dumpsys meminfo` were 187,434 kB in the two-wing store, 199,770 kB in the expanded store on Standard and 199,243 kB on Low. These short host-emulator samples include emulator scheduling. Device thermal behavior and sustained mobile FPS require a physical phone.
+
+### Reproduction and remaining checks
+
+Set `MARKET_CAPTURE_DIR` to an empty output directory. Run `godot --position 0,0 --fixed-fps 60 -s res://tools/visual_capture.gd` for the staged rendered gallery. Its `-- --device-fixture` mode instead writes separate local five-wing event fixtures for an isolated emulator. Start the Android application with airplane mode enabled. Use a fresh shift for the touch tutorial and a backed-up v3 fixture for migration. After changing a preference, press Home, force-stop and relaunch.
+
+A software-GPU AVD reproduced a blank frame and a fragment uniform link failure on both scene and canvas shaders. The host-GPU AVD rendered the store and share cards. On macOS, install matching iOS templates, configure your developer team locally, export with Xcode and verify safe areas, application suspension, local images, the sharing fallback, device audio and haptics. No physical-device or signed iOS run was available for this beta.
+
+[Device images and visual review](VISUAL_QA.md) · [Results and package checksum](PROGRESS.md)
+
 Run the suites and economy simulator in the README after importing the project. Use fixed 60 Hz for simulation-time comparisons. The shift suite drives the keeper through the real stock and checkout interactions. The management suite seeds money and XP to exercise purchasing, actor behavior and restoration independently of early-game pacing.
 
 ## Milestone 3 regression checks

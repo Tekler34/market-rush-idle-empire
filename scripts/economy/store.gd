@@ -23,6 +23,7 @@ const CARRY_LIMIT := 4
 const STARTERS: Array[String] = ["bread", "milk"]
 var catalog := ProductCatalog.new()
 var book := ShiftBook.new()
+var style := MarketPresentation.new()
 var money := 250
 var sales := 0
 var units_sold := 0

@@ -1,5 +1,42 @@
 # Progress
 
+## Milestone 4 · v0.4.0-beta · 8 December 2026
+
+The beta integrates the new art through the live store, title screen, wardrobe, office, journal and seven story-card categories. The classic keeper has directional and action poses. A shared four-phase gait animates the cast. Collecting, restocking, scanning, expansion and reward collection have separate feedback. Version 4 saves persist earnable cosmetics, audio levels and quality settings.
+
+| Changed area | Source |
+| --- | --- |
+| Startup, settings, management, journal and postcards | `scenes/main/start.tscn`, `scripts/ui/` |
+| Interiors, characters, products, badges, icon and wordmark | `assets/art/`, `assets/brand/`, `assets/ui/`, `resources/products/catalog.json`, `scenes/world/store.tscn` |
+| Game integration and event presentation | `scripts/gameplay/`, `scripts/ai/shopper.gd` |
+| Save migration and cosmetic gates | `scripts/core/shop_save.gd`, `scripts/core/presentation.gd`, `scripts/economy/store.gd` |
+| Audio, localization, exports | `assets/audio/`, `scripts/services/market_audio.gd`, `localization/`, `project.godot`, `export_presets.cfg` |
+| Tests, art tools and evidence | `tests/polish.gd`, `tests/render.gd`, `tools/`, `docs/visual/`, `marketing/` |
+
+### Automated results
+
+| Suite | Result |
+| --- | --- |
+| Economy, inventory and localization | 916 passed |
+| Management, saves and world automation | 181 passed |
+| Retention, events and offline accounting | 239 passed |
+| Personality visits | 35 checks passed |
+| Studio, asset loading, navigation, accessibility and migration | 131 passed |
+| Graphical store profile, seven rendered stories and PNG round trips | 30 passed |
+| Playable shift | Zero failures. First sale in 10.77 simulated seconds, wallet 247. Recovered shift reached ten sales in another 65.3 simulated seconds. |
+
+A fresh directory populated from the staged Git index imported successfully and repeated all seven suites. The 1,532 counted assertions passed, alongside the playable-shift run.
+
+### Android package and observed behavior
+
+The local debug APK is 75,093,504 bytes, version 0.4.0, code 4, package `org.marketrush.idleempire`. The manifest contains arm64-v8a and x86_64. Android build tools verified the v2 and v3 signatures. SHA-256 is `b0d2dfef6abb97beb285600d4312c700c072fb8ee902d463b59e1b57b89803c9`. The binary stays in the ignored build directory and the local desktop copy.
+
+An existing version 3 Android save reopened with 801 coins, 197 sales, two wings, all four employees and both purchased upgrades. A pending offline receipt could be collected once. On a fresh shift, touchscreen pickup, shelf fill and checkout produced the first receipt. Staff training, a movement upgrade, new theme selection, language, motion and audio settings were exercised. Android resumed the store after Home and force-stop. A generated PNG opened in the native chooser in airplane mode.
+
+[Visual comparison and iteration notes](VISUAL_QA.md) · [Device conditions and timing](QA.md) · [Art and audio provenance](ASSET_LICENSES.md)
+
+The host-GPU Android build is playable. Software SwiftShader still produces a blank surface. Physical Android listening, haptics and thermal tests, and a signed iOS device run remain open release checks. Milestone 5 has not started.
+
 ## Milestone 3 · Retention · v0.3.0-alpha
 
 The shift journal adds 20 missions and 48 collectible stamps. Tutorial steps observe actual movement, stock and checkout. Ten shopper profiles and ten events use the existing pool, reservation and payment systems. Reputation, statistics, local daily lists, preferences and active events survive restarts. A staffed store can earn up to eight hours of inventory-backed offline income. Seven postcard categories render locally at 1080 × 1920. Android opens its own share sheet after an explicit tap.

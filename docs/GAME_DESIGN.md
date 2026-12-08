@@ -1,8 +1,16 @@
 # Market Rush: Idle Empire
 
+## The neighborhood market
+
+The keeper wears a leaf-pin cap and tomato scarf. The storefront opens onto five progressively larger departments with bakery cases, glass dairy displays, produce bins and freezers. The painted interiors keep receiving on the left, sales stock on the right and a clear route to checkout.
+
+The Market studio uses the earned stamp count to unlock to four interior finishes, eight outfits and four counter decorations. Unlocks use the total achievement count. Selecting an unlocked item is free. Themes change floor materials and ornamentation through all five stages. Outfit and interior choices survive restarting the game. The journal keeps the 20 mission IDs and 48 achievement IDs from the alpha.
+
+The bottom bar gives one-tap access to the store, team, upgrades and journal. Two taps confirm hiring, training and expansion. The offline slip leads with an illustrated seal, then itemizes revenue, expenses and the net claim. Seven optional 1080 × 1920 postcards use the same painted goods, characters and branding as the store.
+
 ## The first shift
 
-Open directly onto a small corner shop with 250 coins. The amber route marker guides the player to the bread delivery, then the bakery shelf and finally the till. Holding near a station moves one product at a time. The first shopper wants one loaf. A loaf costs 2 and sells for 5. A full four-loaf delivery costs 8. Milk costs 4 and sells for 9. The opening target is a sale within 30 seconds.
+Choose Open the market to enter a small corner shop with 250 coins. The amber route marker guides the player to the bread delivery, then the bakery shelf and finally the till. Holding near a station moves one product at a time. The first shopper wants one loaf. A loaf costs 2 and sells for 5. A full four-loaf delivery costs 8. Milk costs 4 and sells for 9. The opening target is a sale within 30 seconds.
 
 After the first receipt, shoppers choose affordable goods by demand and sometimes buy a second item. Each has a finite budget and patience. The player balances fresh deliveries, shelf space, and the growing queue. A shift target of ten sales gives the first few minutes a destination. After ten, trading continues.
 

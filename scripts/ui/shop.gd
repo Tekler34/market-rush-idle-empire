@@ -11,6 +11,8 @@ var mission_title: Label
 var mission: Label
 var progress: Label
 var bar := ProgressBar.new()
+var order_icon: TextureRect
+var event_visible := ""
 var carrying: Label
 var queued: Label
 var sold: Label
@@ -19,12 +21,24 @@ var tip: Label
 var tip_detail: Label
 var store_name: Label
 var office := MarketOffice.new()
-var office_button := Button.new()
+var office_button: Button
+@export var start_at_menu := false
+var front := MarketFront.new()
+var at_front := false
+var returning := false
+var navigation: Array[Button] = []
+var xp_bar := ProgressBar.new()
+var cash_display := -1
+var xp_tween: Tween
+var goal_xp := -1.0
+var cash_tween: Tween
+var reputation_label: Label
+var level_label: Label
 @export var save_prefix := "user://market"
 var saves: ShopSave
 var journal := MarketJournal.new()
 var ticker := Label.new()
-var fx := AudioStreamPlayer.new()
+var audio := MarketAudio.new()
 var toast_time := 0.0
 var celebration := ""
 var suspended := false
@@ -37,7 +51,7 @@ func _enter_tree() -> void:
 	var session := get_node("ShopView/Store") as ShopWorld
 	if not save_prefix.is_empty():
 		saves = ShopSave.new(save_prefix)
-		saves.restore(session.ledger)
+		returning = saves.restore(session.ledger)
 	TranslationServer.set_locale(session.ledger.language)
 
 func _ready() -> void:
@@ -60,9 +74,17 @@ func _ready() -> void:
 	world.ledger.book.rotate_day(Time.get_date_string_from_system())
 	world.ledger.book.notice.connect(_notice)
 	world.ledger.checkpoint.connect(save_now)
-	add_child(fx)
+	add_child(audio)
+	audio.setup(world.ledger)
+	world.sound_cue.connect(audio.play)
+	add_child(front)
+	front.hide()
+	front.play.connect(_enter_shop)
+	front.language_changed.connect(_toggle_language)
+	front.settings.connect(_front_settings)
 	_layout()
 	_returned()
+	if start_at_menu: _show_front()
 	_refresh()
 
 func _place(parent: Control, child: Control, x: int, y: int, w: int, h: int) -> void:
@@ -88,31 +110,39 @@ func _text(parent: Control, x: int, y: int, w: int, h: int, font_size: int, ink:
 
 func _icon(parent: Control, id: String, x: int, y: int, side: int) -> void:
 	var image := TextureRect.new()
-	image.texture = load("res://assets/ui/%s.svg" % id) as Texture2D
+	image.texture = load(id if id.begins_with("res://") else "res://assets/ui/%s.svg" % id) as Texture2D
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_place(parent, image, x, y, side, side)
 
 func _build() -> void:
-	_icon(sheet, "icon", 28, 36, 74)
-	store_name = _text(sheet, 117, 28, 315, 37, 23, "#587467")
-	title = _text(sheet, 114, 54, 342, 63, 48, "#254d43", true)
-	title.text = "Market Rush"
-	var wallet := _panel(sheet, 459, 46, 142, 56, "#f2dfad", 28)
-	_icon(wallet, "coin", 9, 8, 41)
-	balance = _text(wallet, 55, 1, 84, 53, 29, "#77542e", true)
-	_place(sheet, language, 609, 30, 88, 88)
-	language.mouse_filter = Control.MOUSE_FILTER_STOP
-	language.add_theme_stylebox_override("normal", ShopTheme.box("#e2e5d5", 18))
-	language.add_theme_stylebox_override("hover", ShopTheme.box("#d3ddca", 18))
-	language.add_theme_stylebox_override("pressed", ShopTheme.box("#c6d9c7", 18))
-	language.add_theme_font_size_override("font_size", 22)
-	language.add_theme_font_override("font", display_font)
-	for color_name: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		language.add_theme_color_override(color_name, Color("#365d51"))
+	var mast := _panel(sheet,20,17,680,112,"#174c3b",25)
+	_icon(mast,"res://assets/art/badges/expansions.tres",8,9,87)
+	store_name = _text(mast,98,13,250,46,31,"#fff5db",true)
+	level_label = _text(mast,99,60,153,27,16,"#ffe1a0",true)
+	reputation_label = _text(mast,253,60,87,27,18,"#ffe1a0",true)
+	reputation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	xp_bar.show_percentage = false
+	xp_bar.add_theme_stylebox_override("background",ShopTheme.box("#486e58",4))
+	xp_bar.add_theme_stylebox_override("fill",ShopTheme.box("#ffcc59",4))
+	_place(mast,xp_bar,99,94,236,6)
+	var wallet := _panel(mast,356,19,136,74,"#ffdfa1",23)
+	_icon(wallet,"coin",7,16,40)
+	balance = _text(wallet,40,5,88,64,26,"#674923",true)
+	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	MarketFront.make_button(mast,language,Rect2(503,20,75,72),"#dcebd1",Color("#234f3d"),23)
+	var gear := Button.new()
+	MarketFront.make_button(mast,gear,Rect2(585,20,75,72),"#dcebd1",Color("#234f3d"),20)
+	gear.icon = preload("res://assets/ui/settings.svg")
+	gear.expand_icon = true
+	gear.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gear.add_theme_constant_override("icon_max_width",45)
+	gear.tooltip_text = tr("tab_settings")
+	gear.pressed.connect(_open_office.bind("settings"))
 	var order := _panel(sheet, 21, 139, 678, 118, "#346558", 24)
 	var patch := _panel(order, 17, 19, 70, 71, "#497b67", 19)
-	_icon(patch, "route", 12, 13, 45)
+	_icon(patch, "res://assets/art/badges/sales.tres", 2, 2, 67)
+	order_icon = patch.get_child(0) as TextureRect
 	mission_title = _text(order, 104, 10, 415, 34, 21, "#d5e8c7", true)
 	mission = _text(order, 104, 42, 562, 42, 24, "#fff5dc", true)
 	progress = _text(order, 538, 10, 115, 32, 20, "#f4dfae")
@@ -146,21 +176,19 @@ func _build() -> void:
 	carrying = stats_values[0]
 	queued = stats_values[1]
 	sold = stats_values[2]
-	var help := _panel(sheet, 26, 1151, 665, 79, "#e5e8d8", 21)
-	_icon(help, "stick", 12, 12, 53)
-	tip = _text(help, 76, 5, 570, 35, 23, "#385e50", true)
-	tip_detail = _text(help, 76, 39, 395, 31, 19, "#536e60")
-	_place(help, office_button, 426, -4, 238, 88)
-	office_button.mouse_filter = Control.MOUSE_FILTER_STOP
-	office_button.add_theme_stylebox_override("normal", ShopTheme.box("#346558", 19))
-	office_button.add_theme_stylebox_override("hover", ShopTheme.box("#49806a", 19))
-	office_button.add_theme_stylebox_override("pressed", ShopTheme.box("#315849", 19))
-	office_button.add_theme_font_size_override("font_size", 24)
-	office_button.add_theme_font_override("font", display_font)
+	var dock := _panel(sheet,20,1140,680,101,"#254f3f",22)
+	var pins := ["expansions","employees","upgrades","sales"]
+	for i in range(4):
+		var button := Button.new()
+		MarketFront.make_button(dock,button,Rect2(7+166*i,7,163,86),"#fff0cc" if i == 0 else "#d8e7cc",Color("#294e3e"),20)
+		button.icon = load("res://assets/art/badges/%s.tres" % pins[i]) as Texture2D
+		button.add_theme_constant_override("icon_max_width",44)
+		button.pressed.connect(_visit_tab.bind(i))
+		navigation.append(button)
 	sheet.add_child(office)
 	office.position = Vector2(20, 25)
 	office.setup(world.ledger)
-	office_button.pressed.connect(_open_office)
+	office_button = navigation[1]
 	office.dismissed.connect(_close_office)
 	office.visit.connect(_visit_wing)
 	office.settings_changed.connect(_settings_changed)
@@ -182,15 +210,50 @@ func _build() -> void:
 	ticker.hide()
 	ticker.gui_input.connect(_read_celebration)
 
-func _open_office() -> void:
+func _visit_tab(index: int) -> void:
+	match index:
+		0: _open_office("wing")
+		1: _open_office("staff")
+		2: _open_office("upgrade")
+		3: _open_journal("missions")
+
+func _show_front() -> void:
+	at_front = true
+	front.calm = world.ledger.reduced_motion
+	front.localize(returning)
+	front.show()
+	sheet.hide()
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
+
+func _front_settings() -> void:
+	front.hide()
+	sheet.show()
+	_open_office("settings")
+
+func _enter_shop() -> void:
+	audio.play("press")
+	at_front = false
+	front.hide()
+	sheet.show()
+	_close_office()
+	if not world.ledger.book.pending.is_empty():
+		world.process_mode = Node.PROCESS_MODE_DISABLED
+		_open_journal("offline")
+
+func _open_office(page := "staff") -> void:
+	audio.play("open")
 	stick.release()
 	for child in sheet.get_children():
 		if child != office:
 			child.hide()
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	office.open("staff")
+	office.open(page)
 
 func _close_office() -> void:
+	if at_front:
+		_show_front()
+		return
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for child in sheet.get_children():
 		child.visible = child != office and child != journal and child != ticker
@@ -199,6 +262,7 @@ func _close_office() -> void:
 	journal._clear()
 
 func _visit_wing(index: int) -> void:
+	if at_front: return
 	if index >= 0 and index < world.ledger.wings:
 		world.keeper.position = Vector2(680 * index + 335, 546)
 		world.keeper.velocity = Vector2.ZERO
@@ -213,6 +277,8 @@ func _mark_dirty() -> void:
 	dirty = true
 
 func _on_investment(kind: String, _id: String) -> void:
+	audio.play("expansion" if kind == "wing" else ("hire" if kind == "staff" else "upgrade"),true)
+	world.keeper.avatar.gesture("celebrate",0.65)
 	_mark_dirty()
 	if (kind == "staff" and world.ledger.book.counts.employees == 1 and world.ledger.staff[_id] == 1) or kind == "wing":
 		var topic := "team" if kind == "staff" else "wing"
@@ -254,6 +320,9 @@ func _layout() -> void:
 	var factor := minf(area.size.x / sheet.size.x, area.size.y / sheet.size.y)
 	sheet.scale = Vector2.ONE * factor
 	sheet.position = area.position + (area.size - sheet.size * factor) * 0.5
+	front.scale = sheet.scale
+	front.position = sheet.position
+	front.frame_background(size)
 
 func _steer(direction: Vector2) -> void:
 	world.keeper.stick = direction
@@ -264,6 +333,8 @@ func _toggle_language() -> void:
 	_settings_changed()
 
 func _settings_changed() -> void:
+	audio.refresh()
+	front.calm = world.ledger.reduced_motion
 	TranslationServer.set_locale(world.ledger.language)
 	world._update_guide()
 	for fixture in world.fixtures:
@@ -271,10 +342,41 @@ func _settings_changed() -> void:
 	_refresh()
 	save_now()
 
+func _display_cash(value: int) -> void:
+	var formatted := str(value)
+	if value >= 10000000:
+		formatted = "%.1f M" % (value/1000000.0)
+		if value >= 10000000000: formatted = "%d G" % (value/1000000000)
+	balance.add_theme_font_size_override("font_size",26 if formatted.length() < 5 else (22 if formatted.length() <= 6 else 17))
+	balance.text = formatted
+
 func _refresh() -> void:
 	var ledger := world.ledger
-	balance.text = str(ledger.money)
+	if ledger.money != cash_display:
+		var start := cash_display if cash_display >= 0 else ledger.money
+		cash_display = ledger.money
+		if cash_tween: cash_tween.kill()
+		if ledger.reduced_motion or start == cash_display: _display_cash(cash_display)
+		else:
+			cash_tween = create_tween()
+			cash_tween.tween_method(_display_cash,start,cash_display,0.22)
+	var level := ledger.level()
+	var xp_floor: int = ShopRules.LEVEL_XP[level-1]
+	var cap: int = ShopRules.LEVEL_XP[mini(level,ShopRules.LEVEL_XP.size()-1)]
+	level_label.text = tr("office_level") % level
+	reputation_label.text = "★".repeat(ledger.book.stars())+"☆".repeat(5-ledger.book.stars())
+	var xp_fill := 100.0 if cap == xp_floor else 100.0*(ledger.xp-xp_floor)/(cap-xp_floor)
+	if goal_xp != xp_fill:
+		if xp_tween: xp_tween.kill()
+		if ledger.reduced_motion or goal_xp < 0: xp_bar.value = xp_fill
+		else:
+			xp_tween = create_tween()
+			xp_tween.tween_property(xp_bar,"value",xp_fill,0.22)
+		goal_xp = xp_fill
+	if at_front: front.localize(returning)
+	Engine.max_fps = 30 if ledger.style.values.quality == "low" else 60
 	store_name.text = tr("stage_%d" % (ledger.wings - 1))
+	store_name.add_theme_font_size_override("font_size",22 if store_name.text.length()>16 else (26 if store_name.text.length()>12 else 31))
 	language.text = "EN" if TranslationServer.get_locale().begins_with("tr") else "TR"
 	mission_title.text = tr("first") if ledger.sales == 0 else tr("goal")
 	mission.text = tr(world.guide)
@@ -299,12 +401,15 @@ func _refresh() -> void:
 	sold.text = str(ledger.sales)
 	for i in range(3):
 		stats_labels[i].text = tr(["trolley", "waiting", "sold"][i])
-	office_button.text = tr("office")
+	for i in range(navigation.size()):
+		navigation[i].text = tr(["nav_store","nav_team","nav_tools","nav_journal"][i])
 	office.refresh()
-	tip.text = tr("move") if OS.has_feature("mobile") else tr("short_move")
-	tip_detail.text = tr("hint")
 	var book := ledger.book
-	store_name.text += "  " + "★".repeat(clampi(roundi(ledger.effective_reputation()/20.0),1,5))
+	var active := String(book.event.get("id",""))
+	if active != event_visible:
+		event_visible = active
+		var motif: String = {"friday":"badges/sales","spree":"people/millionaire","social":"people/influencer","chicken":"fixtures/chicken","cart":"fixtures/cart","outage":"goods/electronics","night":"badges/profit","delivery":"fixtures/crates_mixed","robot":"people/robot","mystery":"people/mischief"}.get(active,"badges/sales")
+		order_icon.texture = load("res://assets/art/"+motif+".tres") as Texture2D
 	if not book.event.is_empty():
 		mission_title.text = tr("e_"+String(book.event.id)) + "   ·   %ds" % int(book.event.left)
 		mission.text = tr("do_"+String(book.event.id))
@@ -341,6 +446,7 @@ func _notification(what: int) -> void:
 					get_tree().paused = true
 
 func _open_journal(tab: String) -> void:
+	audio.play("open")
 	stick.release()
 	for child in sheet.get_children(): child.hide()
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -383,10 +489,8 @@ func _notice(kind: String,key: String) -> void:
 	elif kind == "rare": celebration = "rare"
 	elif kind == "complete" and key == "friday": celebration = "rush"
 	if celebration != "": ticker.text += "   ›"
+	if office.visible or journal.visible or at_front: ticker.hide()
 	var clip := "chicken" if key == "chicken" and kind == "complete" else kind
-	if world.ledger.book.sound and DisplayServer.get_name() != "headless":
-		fx.stream = load("res://assets/audio/"+clip+".wav") as AudioStream
-		fx.volume_db = -14
-		fx.play()
-	if world.ledger.book.haptics and OS.has_feature("mobile") and kind in ["badge","reward","complete"]:
-		Input.vibrate_handheld(25)
+	if key == "offline" and kind == "reward": clip = "offline_reward"
+	audio.play(clip,kind in ["badge","reward","complete"])
+	if clip == "chicken": world.keeper.avatar.gesture("catch",0.52)

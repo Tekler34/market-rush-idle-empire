@@ -1,6 +1,8 @@
 class_name MarketShopper
 extends Node2D
 
+signal reacted
+
 enum State { ENTERING, SELECTING, TO_SHELF, BROWSING, COLLECTING, SEARCHING, TO_CHECKOUT, QUEUEING, PAYING, LEAVING, UNHAPPY }
 
 var personality := "regular"
@@ -49,8 +51,9 @@ func enter(first: bool, visitor := "") -> void:
 	patience = 120 if first else float(profile[4])
 	wanted = 1 if first else rng.randi_range(3 if personality in ["millionaire","bulk"] else 1,int(profile[5]))
 	thought = String(profile[8])
-	avatar.modulate = Color(profile[7])
+	avatar.dress(personality)
 	if personality in CustomerTypes.RARE:
+		avatar.gesture("rare",0.85)
 		ledger.book.last_rare = personality
 		if not event_guest or not ledger.book.event.get("credited",false):
 			ledger.book.add("rare")
@@ -110,6 +113,8 @@ func _leave_failed() -> void:
 
 func _idle(next: State, duration: float) -> void:
 	state = next
+	if next == State.BROWSING: avatar.gesture("browse",duration)
+	if next == State.QUEUEING and personality == "impatient": avatar.gesture("impatient",1.4)
 	queue_redraw()
 	dwell = duration
 	route.clear()
@@ -122,6 +127,8 @@ func think(delta: float) -> void:
 		if state in [State.QUEUEING,State.SELECTING,State.SEARCHING] and ledger.tickets.has(ticket_id): ledger.tickets[ticket_id].wait += delta
 		if patience <= 0:
 			ledger.abandon(ticket_id)
+			reacted.emit()
+			avatar.gesture("disappointed",0.85)
 			thought = "…"
 			_walk(State.UNHAPPY, door)
 			queue_redraw()
@@ -187,6 +194,7 @@ func service(delta: float) -> void:
 		if ledger.checkout(ticket_id) > 0:
 			var cleared: Array[String] = []
 			avatar.display_goods(cleared)
+			avatar.gesture("celebrate",0.5)
 			thought = String(CustomerTypes.DATA[personality][9]) if ledger.book.stars() >= 3 else "…"
 			queue_redraw()
 			_walk(State.LEAVING, door)

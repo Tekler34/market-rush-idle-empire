@@ -26,6 +26,7 @@ func setup(id: String, shop: ShopWorld) -> void:
 
 func _physics_process(delta: float) -> void:
 	if job == Job.IDLE:
+		avatar.animate(delta,Vector2.ZERO)
 		wait -= delta
 		if wait <= 0:
 			wait = 0.5

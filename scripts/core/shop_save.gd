@@ -1,7 +1,7 @@
 class_name ShopSave
 extends RefCounted
 
-const VERSION := 2
+const VERSION := 3
 const MAX_BYTES := 256 * 1024
 var base: String
 var generation := 0
@@ -24,7 +24,7 @@ func snapshot(s: StoreLedger) -> Dictionary:
 		"xp": s.xp, "level": s.level(), "wings": s.wings, "staff": s.staff.duplicate(),
 		"upgrades": s.upgrades.duplicate(), "stock": s.stock.duplicate(), "returns": refunds,
 		"depot": s.depot.duplicate(), "carried": s.carried.duplicate(), "language": s.language,
-		"reduced_motion": s.reduced_motion, "utc": int(Time.get_unix_time_from_system())}
+		"reduced_motion": s.reduced_motion, "book":s.book.snapshot(), "utc": maxi(s.last_active_utc,int(Time.get_unix_time_from_system()))}
 
 func save(s: StoreLedger) -> bool:
 	if read_only:
@@ -87,6 +87,9 @@ func restore(s: StoreLedger) -> bool:
 		s.returns[id] = int(d.returns[id])
 		s.depot[id] = int(d.depot[id])
 	s.carried.assign(d.carried)
+	s.book.load_data(d.book)
+	# Transient shoppers restart at the door, including an event visitor.
+	if not s.book.event.is_empty(): s.book.event.sent = false
 	return true
 
 func _copy_counts(target: Dictionary[String, int], source: Dictionary) -> void:
@@ -130,6 +133,23 @@ func _read(path: String, s: StoreLedger) -> Dictionary:
 			return {}
 		defaults.level = ShopRules.level_for(int(defaults.xp))
 		d = defaults
+		d.version = 2
+	if int(d.version) == 2:
+		if not _valid(d,s): return {}
+		var legacy := ShiftBook.new()
+		legacy.add("sales",int(d.sales))
+		legacy.add("units",int(d.units))
+		legacy.add("employees",d.staff.size())
+		legacy.add("cashier",int(d.staff.has("cashier")))
+		legacy.add("expansions",int(d.wings)-1)
+		legacy.add("products",d.stock.size()-2)
+		for id: String in d.upgrades: legacy.add("upgrades",int(d.upgrades[id]))
+		legacy.add("shelf",int(d.upgrades.get("shelf",0)))
+		if d.sales > 0:
+			for key: String in ["move","pickup","restock"]: legacy.add(key)
+		d.book = legacy.snapshot()
+		d.version = VERSION
+	if not d.get("book") is Dictionary or not s.book.valid(d.book): return {}
 	if not _valid(d, s):
 		return {}
 	return {"generation": int(envelope.generation), "data": d}

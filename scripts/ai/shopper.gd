@@ -3,6 +3,7 @@ extends Node2D
 
 enum State { ENTERING, SELECTING, TO_SHELF, BROWSING, COLLECTING, SEARCHING, TO_CHECKOUT, QUEUEING, PAYING, LEAVING, UNHAPPY }
 
+var personality := "regular"
 var state := State.ENTERING
 var active := false
 var avatar := ShopAvatar.new()
@@ -37,19 +38,36 @@ func setup(index: int, store: StoreLedger, map: ShopAisles, fronts: Dictionary[S
 	avatar.setup(1 + index % 5)
 	deactivate()
 
-func enter(first: bool) -> void:
+func enter(first: bool, visitor := "") -> void:
 	active = true
 	visible = true
 	queue_redraw()
-	speed = 168 if first else rng.randf_range(130, 171)
-	patience = 120 if first else rng.randf_range(46, 70)
-	wanted = 1 if first else rng.randi_range(1, 2)
+	personality = "regular" if first else (visitor if visitor != "" else CustomerTypes.choose(rng,ledger.effective_reputation()))
+	var event_guest: bool = visitor != "" and ShiftEvents.GUEST.get(ledger.book.event.get("id",""),"") == visitor
+	var profile: Array = CustomerTypes.DATA[personality]
+	speed = 168 if first else float(profile[3])*rng.randf_range(0.94,1.06)
+	patience = 120 if first else float(profile[4])
+	wanted = 1 if first else rng.randi_range(3 if personality in ["millionaire","bulk"] else 1,int(profile[5]))
+	thought = String(profile[8])
+	avatar.modulate = Color(profile[7])
+	if personality in CustomerTypes.RARE:
+		ledger.book.last_rare = personality
+		if not event_guest or not ledger.book.event.get("credited",false):
+			ledger.book.add("rare")
+			if event_guest: ledger.book.event.credited = true
+		ledger.book.notice.emit("rare",personality)
+		if not ledger.reduced_motion:
+			scale = Vector2.ONE * 0.78
+			create_tween().tween_property(self,"scale",Vector2.ONE,0.32).set_trans(Tween.TRANS_BACK)
 	home = 0 if first else rng.randi_range(0, ledger.wings - 1)
+	if event_guest: home = int(ledger.book.event.get("wing",home))
 	door = DOOR + Vector2(680 * home, 0)
 	position = door
 	favorite = "bread" if first else _preference()
 	var price := int(ledger.catalog.products[favorite].sale)
-	ticket_id = ledger.open_ticket(12 if first else rng.randi_range(price, price + 20))
+	ticket_id = ledger.open_ticket(12 if first else rng.randi_range(price+int(profile[1]), price+int(profile[2])))
+	ledger.tickets[ticket_id].personality = personality
+	ledger.tickets[ticket_id].guest = event_guest
 	queue_slot = -1
 	avatar.display_goods(ledger.tickets[ticket_id].basket)
 	_walk(State.ENTERING, waiting_point + Vector2(680 * home, 0))
@@ -57,6 +75,9 @@ func enter(first: bool) -> void:
 
 func _preference() -> String:
 	var choice: String = ShopRules.WINGS[home][0]
+	var preferred := String(CustomerTypes.DATA[personality][6])
+	if preferred in ShopRules.WINGS[home] and ledger.stock.has(preferred) and rng.randf() < 0.75: return preferred
+	if personality == "bargain": return choice
 	var weight := 0
 	for id: String in ShopRules.WINGS[home]:
 		if ledger.stock.has(id):
@@ -89,6 +110,7 @@ func _leave_failed() -> void:
 
 func _idle(next: State, duration: float) -> void:
 	state = next
+	queue_redraw()
 	dwell = duration
 	route.clear()
 
@@ -97,6 +119,7 @@ func think(delta: float) -> void:
 		return
 	if state != State.LEAVING and state != State.UNHAPPY:
 		patience -= delta
+		if state in [State.QUEUEING,State.SELECTING,State.SEARCHING] and ledger.tickets.has(ticket_id): ledger.tickets[ticket_id].wait += delta
 		if patience <= 0:
 			ledger.abandon(ticket_id)
 			thought = "…"
@@ -110,6 +133,7 @@ func think(delta: float) -> void:
 				return
 			var requested := favorite
 			if not ledger.reserve(ticket_id, requested):
+				ledger.tickets[ticket_id].missed = true
 				requested = ""
 				for id: String in ShopRules.WINGS[home]:
 					if id != favorite and ledger.reserve(ticket_id, id):
@@ -163,7 +187,7 @@ func service(delta: float) -> void:
 		if ledger.checkout(ticket_id) > 0:
 			var cleared: Array[String] = []
 			avatar.display_goods(cleared)
-			thought = "♥"
+			thought = String(CustomerTypes.DATA[personality][9]) if ledger.book.stars() >= 3 else "…"
 			queue_redraw()
 			_walk(State.LEAVING, door)
 
@@ -191,12 +215,16 @@ func repath() -> void:
 func _arrive() -> void:
 	match state:
 		State.ENTERING: _idle(State.SELECTING, 0.1)
-		State.TO_SHELF: _idle(State.BROWSING, 0.45)
+		State.TO_SHELF: _idle(State.BROWSING, 1.35 if personality == "confused" else (0.22 if personality == "impatient" else 0.45))
 		State.TO_CHECKOUT:
 			_idle(State.QUEUEING, 0.0)
 		State.LEAVING, State.UNHAPPY: deactivate()
 
 func _draw() -> void:
+	if personality in ["confused","mischief","millionaire"] and state in [State.BROWSING,State.LEAVING]:
+		var bubble := Rect2(-69,-100,138,24)
+		draw_style_box(ShopTheme.speech(),bubble)
+		draw_string(ThemeDB.fallback_font,Vector2(-66,-83),tr("quip_"+personality),HORIZONTAL_ALIGNMENT_CENTER,132,13,Color("#4f6151"))
 	if not thought.is_empty():
 		draw_circle(Vector2(24, -61), 12, Color("#fff1c9"), true, -1, true)
 		draw_string(ThemeDB.fallback_font, Vector2(18, -56), thought, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#b36952"))

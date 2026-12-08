@@ -1,11 +1,18 @@
 class_name StoreLedger
 extends RefCounted
 
+signal checkpoint
 signal changed
 signal receipt(amount: int)
 signal investment(kind: String, id: String)
 
 class Ticket:
+	var personality := "regular"
+	var missed := false
+	var wait := 0.0
+	var guest := false
+	var automated := false
+	var quoted := 0
 	var lane := 0
 	var hold: String = ""
 	var basket: Array[String] = []
@@ -15,6 +22,7 @@ class Ticket:
 const CARRY_LIMIT := 4
 const STARTERS: Array[String] = ["bread", "milk"]
 var catalog := ProductCatalog.new()
+var book := ShiftBook.new()
 var money := 250
 var sales := 0
 var units_sold := 0
@@ -37,6 +45,9 @@ var language := "tr" if TranslationServer.get_locale().begins_with("tr") else "e
 var reduced_motion := false
 var last_active_utc := 0
 var boost_time := 0.0
+
+func effective_reputation() -> int:
+	return mini(100,book.reputation + (8 if book.event.get("id","") == "social" else 0))
 
 func level() -> int:
 	return ShopRules.level_for(xp)
@@ -94,6 +105,18 @@ func buy(kind: String, id: String, expected: int) -> bool:
 			activate_product(ShopRules.WINGS[wings][0])
 			wings += 1
 		"product": activate_product(id)
+	match kind:
+		"staff":
+			if expected == 0:
+				book.add("employees")
+				if id == "cashier": book.add("cashier")
+		"upgrade":
+			book.add("upgrades")
+			if id == "shelf": book.add("shelf")
+		"wing":
+			book.add("expansions")
+			book.add("products")
+		"product": book.add("products")
 	investment.emit(kind, id)
 	changed.emit()
 	return true
@@ -145,10 +168,14 @@ func take_unit(id: String, bag: Array[String], limit: int) -> bool:
 	return true
 
 func pickup(id: String) -> bool:
-	return take_unit(id, carried, carry_limit())
+	if not take_unit(id, carried, carry_limit()): return false
+	if book.counts.pickup == 0: book.add("pickup")
+	return true
 
 func restock(id: String) -> bool:
-	return put_unit(id, carried)
+	if not put_unit(id, carried): return false
+	if book.counts.restock == 0: book.add("restock")
+	return true
 
 func put_unit(id: String, bag: Array[String]) -> bool:
 	if not bag.has(id) or not stock.has(id) or stock[id] >= capacity[id]:
@@ -172,9 +199,12 @@ func reserve(ticket_id: int, id: String) -> bool:
 	var ticket := tickets.get(ticket_id) as Ticket
 	if not ticket or not ticket.hold.is_empty() or available(id) <= 0 or line.has(ticket_id):
 		return false
-	if ticket.total + int(catalog.products[id].sale) > ticket.budget:
+	var price_now := int(catalog.products[id].sale)
+	if book.event.get("id","") == "night": price_now = maxi(int(catalog.products[id].purchase)+1,floori(price_now*0.85))
+	if ticket.total + price_now > ticket.budget:
 		return false
 	holds[id] += 1
+	ticket.quoted = price_now
 	ticket.hold = id
 	changed.emit()
 	return true
@@ -188,7 +218,7 @@ func collect(ticket_id: int) -> bool:
 	stock[id] -= 1
 	ticket.hold = ""
 	ticket.basket.append(id)
-	ticket.total += int(catalog.products[id].sale)
+	ticket.total += ticket.quoted
 	changed.emit()
 	return true
 
@@ -223,8 +253,20 @@ func checkout(ticket_id: int) -> int:
 	sales += 1
 	units_sold += ticket.basket.size()
 	xp += 1
+	var cost := 0
+	for id in ticket.basket: cost += int(catalog.products[id].purchase)
+	var line_length := line.size()-1
 	line.erase(ticket_id)
 	tickets.erase(ticket_id)
+	book.add("sales")
+	book.add("units",ticket.basket.size())
+	book.add("revenue",amount)
+	book.add("profit",maxi(0,amount-cost))
+	if ticket.automated: book.add("auto")
+	if ticket.personality == "vip": book.add("vip")
+	if ticket.personality == "golden": book.add("golden")
+	book.score(ticket.wait,ticket.missed,line_length,int(upgrades.get("efficiency",0)),true)
+	ShiftEvents.paid(self,ticket.personality,ticket.guest)
 	changed.emit()
 	receipt.emit(amount)
 	return amount
@@ -239,5 +281,78 @@ func abandon(ticket_id: int) -> void:
 		returns[id] += 1
 	line.erase(ticket_id)
 	tickets.erase(ticket_id)
+	book.score(ticket.wait,ticket.missed,line.size(),0,false)
 	abandoned += 1
 	changed.emit()
+
+# A failed disk commit restores the exact live state, including active tickets.
+func claim(id: String,date_token: String,saves: ShopSave) -> bool:
+	var amount := book.reward(id,date_token)
+	if amount <= 0: return false
+	var before := book.snapshot()
+	var flags := book.daily_claims if ShiftBook.MISSIONS.has(id) and ShiftBook.MISSIONS[id][0] == "daily" else book.claims
+	flags[id] = true
+	money += amount
+	book.set_block_signals(true)
+	book.add("claims")
+	book.set_block_signals(false)
+	if saves and not saves.save(self):
+		money -= amount
+		book.load_data(before)
+		return false
+	book.announce_committed(before)
+	book.notice.emit("reward",id)
+	changed.emit()
+	return true
+
+func prepare_offline(now: int,saves: ShopSave) -> bool:
+	if not book.pending.is_empty(): return true
+	var plan := OfflineShift.estimate(self,now)
+	if plan.is_empty(): return false
+	var original := [stock.duplicate(),depot.duplicate(),returns.duplicate(),last_active_utc]
+	stock.assign(plan.stock)
+	depot.assign(plan.depot)
+	returns.assign(plan.returns)
+	book.pending = plan.summary
+	last_active_utc = maxi(now,last_active_utc)
+	if saves and not saves.save(self):
+		stock.assign(original[0])
+		depot.assign(original[1])
+		returns.assign(original[2])
+		last_active_utc = original[3]
+		book.pending = {}
+		return false
+	return true
+
+func claim_offline(saves: ShopSave) -> bool:
+	if book.pending.is_empty(): return false
+	var before := book.snapshot()
+	var result := book.pending
+	book.pending = {}
+	var earned := int(result.net)
+	var customers := int(result.customers)
+	var items := int(result.items)
+	money += earned
+	sales += customers
+	xp += customers
+	units_sold += items
+	if not book.event.is_empty(): book.event.start = int(book.event.start)+customers
+	book.set_block_signals(true)
+	book.add("sales",customers)
+	book.add("auto",customers)
+	book.add("units",items)
+	book.add("profit",int(result.margin))
+	book.add("revenue",int(result.revenue))
+	book.add("offline",earned)
+	book.set_block_signals(false)
+	if saves and not saves.save(self):
+		money -= earned
+		sales -= customers
+		xp -= customers
+		units_sold -= items
+		book.load_data(before)
+		return false
+	book.announce_committed(before)
+	book.notice.emit("reward","offline")
+	changed.emit()
+	return true

@@ -43,6 +43,7 @@ func _physics_process(delta: float) -> void:
 		avatar.animate(delta, (position - previous) / delta)
 		return
 	var efficiency: float = 1.0 + 0.24 * (store.staff[role] - 1) + 0.18 * store.upgrades.get("efficiency", 0)
+	if store.book.event.get("id","") == "robot": efficiency *= 1.4
 	if store.boost_time > 0:
 		efficiency *= 1.3
 	avatar.animate(delta, Vector2.ZERO, true)
@@ -70,7 +71,7 @@ func _physics_process(delta: float) -> void:
 			store.boost_time = 3.0 + 3.0 * store.staff[role]
 			_finish()
 		Job.SCAN:
-			if not world.serve(buyer, delta * efficiency):
+			if not world.serve(buyer, delta * efficiency,true):
 				_finish()
 
 func _choose() -> void:

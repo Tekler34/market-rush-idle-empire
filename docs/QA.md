@@ -1,6 +1,21 @@
 # QA
 
-Run the three suites and economy simulation in the README after importing the project. Use fixed 60 Hz for elapsed-time comparisons. The scene suite drives the keeper through the real stock and checkout interactions. The management suite seeds money and XP to exercise the purchase gates, actor behavior and restoration independently of early-game pacing.
+Run the suites and economy simulator in the README after importing the project. Use fixed 60 Hz for simulation-time comparisons. The shift suite drives the keeper through the real stock and checkout interactions. The management suite seeds money and XP to exercise purchasing, actor behavior and restoration independently of early-game pacing.
+
+## Milestone 3 regression checks
+
+| Check | Procedure and expected outcome |
+| --- | --- |
+| Mission and stamp claims | Complete an objective, collect it, close the app and reopen it. The balance and collected state must agree. Retention tests also inject a failed disk write and retry the transaction. |
+| Local dates | Complete a daily list, advance one day, then move the clock back. The new baseline and current claims must survive the rollback. An old claim button cannot collect against a new day. |
+| Offline settlement | Save a stocked, staffed store, return after a gap and inspect the slip. Restart both before and after collection. The same units and coins must settle once. Repeat without a cashier, with unaffordable purchases and with an absence longer than eight hours. |
+| Customer visits | The visits suite runs all ten profiles through the actual AI, shelf, lane and staff checkout. Check departure, inventory conservation, larger baskets and event-visitor payment. |
+| Events | Exercise eligibility, conflicts, cooldowns, expiry and completion. The optional retention test argument `-- --chicken-fixture` writes a disposable local snapshot for touch QA. Keep test saves separate from a player's data. |
+| Cards | Run the graphical render suite with a display. It exercises seven card categories, PNG dimensions, image differences and disk readback on a five-wing store. On Android, preview a card, open the share sheet, inspect the image thumbnail and cancel. |
+| Android lifecycle | Upgrade over an installed v0.2.0 save, turn on airplane mode, toggle language and motion, claim an offline slip and force-stop. Compare the saved wallet, receipts and pending balance after restart. |
+| iOS | Use a Mac with Godot 4.5.1 export templates, Xcode and the developer's own signing team. Check safe areas, haptics, suspension, saved card access and native sharing if a share adapter is installed. |
+
+The [Milestone 3 report](PROGRESS.md) records measured results, Android package details, screenshots and remaining device coverage.
 
 | Check | Procedure | Expected result |
 | --- | --- | --- |

@@ -7,6 +7,7 @@ var steps := 0.0
 var stride := 0.0
 var is_keeper := false
 var is_working := false
+var calm := false
 var icons: Dictionary[String, Texture2D] = {}
 
 func setup(index: int, uniform := "") -> void:
@@ -39,6 +40,10 @@ func display_goods(goods: Array[String]) -> void:
 			parcel_sprites[i].texture = icons[id]
 
 func animate(delta: float, movement: Vector2, working := false) -> void:
+	if calm:
+		portrait.rotation = 0.0
+		portrait.position.y = -34
+		return
 	if movement.length_squared() < 1 and not working and stride == 0.0 and not is_working:
 		return
 	steps = fmod(steps + delta * (12.0 if movement.length_squared() > 1 else 3.0), TAU)

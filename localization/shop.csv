@@ -104,3 +104,149 @@ wing_open,Open department · trading now,Açık bölüm · satış yapılıyor
 visit,Visit floor,Bölüme git
 budget_hint,Keep %d coins for deliveries.,Teslimatlar için %d altın ayrılır.
 hire_cost,Hire · %d,İşe al · %d
+j_missions,Missions,Görevler
+j_badges,Stamps,Rozetler
+j_stats,Records,İstatistik
+j_cards,Postcards,Kartlar
+j_offline,Welcome back,Tekrar hoş geldin
+j_preview,Your postcard,Kartın
+j_back,Shop,Mağaza
+tab_journal,Journal,Günlük
+coins_reward,Reward · %d coins,Ödül · %d altın
+collected,Collected,Alındı
+claim,Collect,Ödülü al
+preview,Preview,Ön izle
+tier_0,Bronze,Bronz
+tier_1,Silver,Gümüş
+tier_2,Gold,Altın
+secret_stamp,Secret stamp,Gizli rozet
+hint_golden,Look for a customer who shines.,Işıldayan müşteriyi ara.
+hint_chicken,Listen for clucking in the aisles.,Reyonlardan gelen gıdaklamayı dinle.
+stamp_goal,Reach %d · %d coins,Hedef %d · %d altın
+group_tutorial,Your first shift,İlk vardiyan
+group_main,Store goals,Mağaza hedefleri
+group_daily,Today's list,Günün listesi
+group_challenge,Extra challenges,Ek görevler
+group_expansion,Room to grow,Yeni reyonlar
+group_event,Market stories,Mağaza hikâyeleri
+m_move,Move a few steps with the stick or keys.,Çubukla veya yön tuşlarıyla birkaç adım at.
+m_load,Collect a product at receiving.,Depodan bir ürün al.
+m_fill,Carry a product to its shelf.,Ürünü rafına götür.
+m_receipt,Ring up your first customer.,Kasada ilk ödemeyi al.
+m_collect,Collect a completed mission reward.,Biten bir görevin ödülünü al.
+m_tools,Buy your first upgrade.,İlk geliştirmeyi satın al.
+m_team,Hire a cashier.,Bir kasiyer işe al.
+m_newwing,Open a second sales floor.,İkinci satış alanını aç.
+m_ten,Serve 10 customers.,10 müşteriye hizmet ver.
+m_fifty,Sell 50 products.,50 ürün sat.
+m_thousand,"Take 1,000 coins in sales.",Satışlardan 1.000 altın kazan.
+m_shelf,Upgrade shelf capacity.,Raf kapasitesini artır.
+m_range,Stock four product lines.,Dört ürün çeşidinin kilidini aç.
+m_branch,Expand twice.,Mağazayı iki kez genişlet.
+m_guest,Complete a VIP checkout.,Bir VIP müşterinin ödemesini al.
+m_stars,Reach 95/100 reputation.,İtibarını 100 üzerinden 95'e çıkar.
+m_rush,Make a sale during a Black Friday rush.,Kara Cuma yoğunluğunda satış yap.
+m_hen,Catch the runaway chicken.,Kaçan tavuğu yakala.
+m_shift,Serve 10 customers today.,Bugün 10 müşteriye hizmet ver.
+m_basket,Sell 20 items today.,Bugün 20 ürün sat.
+guide_collect,Tap here to collect your first reward.,İlk ödülünü almak için buraya dokun.
+guide_tools,Office → Upgrades · Choose an upgrade.,Ofis → Geliştirmeler · Bir geliştirme seç.
+guide_team,Office → Team · Hire a cashier.,Ofis → Ekip · Bir kasiyer işe al.
+guide_newwing,Office → Expansion · Open the east wing.,Ofis → Genişleme · Doğu kanadını aç.
+stat_sales,Customers served,Hizmet verilen müşteri
+stat_units,Products sold,Satılan ürün
+stat_revenue,Sales revenue,Satış geliri
+stat_profit,Trading profit,Satış kârı
+stat_employees,Team members hired,İşe alınan çalışan
+stat_upgrades,Upgrades purchased,Alınan geliştirme
+stat_expansions,New sales floors,Yeni satış alanı
+stat_playtime,Time in store,Mağazada geçen süre
+stat_rare,Rare visitors,Nadir ziyaretçi
+stat_events,Events completed,Tamamlanan etkinlik
+stat_badges,Stamps earned,Kazanılan rozet
+stat_highest,Best reputation,En yüksek itibar
+stat_offline,Away earnings,Çevrimdışı kazanç
+stat_products,Product collection,Ürün koleksiyonu
+stat_happy,Happy customers,Mutlu müşteri
+stat_vip,VIP checkouts,VIP satışı
+stat_auto,Staff checkouts,Kasiyer satışı
+stat_chicken,Chickens caught,Yakalanan tavuk
+stat_golden,Golden receipts,Altın müşteri satışı
+away_minutes,Your team worked for %d minutes.,Ekibin %d dakika çalıştı.
+off_customers,Customers served,Hizmet verilen müşteri
+off_items,Products sold,Satılan ürün
+off_revenue,Revenue,Gelir
+off_costs,Purchases and operating costs,Alım ve işletme giderleri
+off_net,Net cash earned,Net kasa kazancı
+claim_net,Collect %d coins,%d altını al
+card_totals,%d customers  ·  %d products unlocked,%d müşteri  ·  %d açık ürün çeşidi
+card_team,Our first teammate,Ekibin ilk üyesi
+card_wing,Grand opening,Yeni reyon açılışı
+card_revenue,A thousand reasons to smile,Bin altınlık gülümseme
+card_rare,A familiar face at the till,Kasada ünlü bir yüz
+card_rush,We survived Black Friday,Kara Cuma'yı atlattık
+card_compare,From one aisle to an empire,İlk reyondan bugüne
+before,Opening day,Açılış günü
+after,Our store today,Bugünkü mağazamız
+export_card,Save and share postcard,Kartı kaydet ve paylaş
+saved_card,Postcard saved to %s,Kart şuraya kaydedildi: %s
+shared_card,Postcard saved. Sharing options opened.,Kart kaydedildi. Paylaşım seçenekleri açıldı.
+card_failed,Could not create the postcard.,Kart oluşturulamadı.
+skip,Skip guidance,Rehberi atla
+desc_skip,Hide the optional guided steps.,İsteğe bağlı yönlendirmeleri gizler.
+sound,Sound effects,Ses efektleri
+desc_sound,Play soft tones for store moments.,Mağaza etkinliklerinde kısa sesler çalar.
+haptics,Vibration,Titreşim
+desc_haptics,A short pulse for rewards.,Ödüllerde kısa bir titreşim verir.
+notice_badge,Stamp earned,Rozet kazanıldı
+notice_mission,Mission complete,Görev tamamlandı
+notice_rare,Rare visitor,Nadir ziyaretçi
+notice_event,Happening now,Etkinlik başladı
+notice_complete,Event complete,Etkinlik tamamlandı
+notice_reward,Reward collected,Ödül alındı
+notice_reputation,Reputation up,İtibar yükseldi
+who_vip,VIP customer,VIP müşteri
+who_golden,Golden customer,Altın müşteri
+who_millionaire,Millionaire,Milyoner
+who_influencer,Influencer,İçerik üreticisi
+e_friday,Black Friday rush,Kara Cuma yoğunluğu
+e_spree,Millionaire shopping spree,Milyoner alışverişi
+e_social,Influencer visit,İçerik üreticisi ziyareti
+e_chicken,Chicken on the loose!,Tavuk kaçtı!
+e_cart,Golden shopping cart,Altın alışveriş arabası
+e_outage,Lights out!,Elektrik kesildi!
+e_night,Night discount,Gece indirimi
+e_delivery,Surprise delivery,Sürpriz teslimat
+e_robot,Robot boost,Robot desteği
+e_mystery,Mystery customer,Gizemli müşteri
+do_friday,Keep the till moving until the rush ends.,Yoğunluk bitmeden kasada satış yap.
+do_spree,Fill shelves for a very big basket.,Büyük bir sepet için rafları doldur.
+do_social,Serve the visiting influencer.,Konuk içerik üreticisine hizmet ver.
+do_chicken,Walk up to the chicken to catch it.,Tavuğu yakalamak için yanına git.
+do_cart,Ring up three customers before closing.,Süre dolmadan üç ödeme al.
+do_outage,Walk to the lightning switch.,Şimşek işaretli düğmenin yanına git.
+do_night,Discounts are live. Make a sale!,İndirim başladı. Bir satış yap!
+do_delivery,Collect the parcel by receiving.,Depo yakınındaki paketi al.
+do_robot,Your crew is faster. Complete a sale.,Ekibin hızlandı. Bir satış tamamla.
+do_mystery,Serve the visitor with the crooked grin.,Muzip ziyaretçinin ödemesini al.
+one_coin,Reward · 1 coin,Ödül · 1 altın
+stamp_sales,The familiar faces,Mahallenin yüzleri
+stamp_units,Basket brigade,Sepet ustası
+stamp_revenue,The ringing till,Çınlayan kasa
+stamp_profit,In the green,Kârlı vardiya
+stamp_employees,Our own little crew,Bizim ekip
+stamp_upgrades,Toolbox treasure,Alet çantası
+stamp_expansions,Grand openings,Açılış törenleri
+stamp_products,Aisle explorer,Reyon kâşifi
+stamp_happy,Service with a smile,Güler yüz
+stamp_vip,Velvet rope,Kadife şerit
+stamp_rare,Guest list,Konuk listesi
+stamp_events,Shift storyteller,Vardiya hikâyecisi
+stamp_auto,Steady hands,Usta eller
+stamp_chicken,Coop detective,Kümes dedektifi
+stamp_golden,Gilded basket,Yaldızlı sepet
+stamp_offline,Night shift,Gece vardiyası
+quip_confused,Was it milk?,Süt müydü?
+quip_mischief,Just browsing!,Sadece bakıyorum!
+quip_millionaire,One of each!,Hepsinden birer tane!
+minutes_count,%d min,%d dk

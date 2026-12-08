@@ -7,6 +7,7 @@ var elapsed := 0
 var duration := 1500
 var pace := 1.0
 var seed_value := 17
+var claim_rewards := false
 var times := {"sale": -1.0, "upgrade": -1.0, "cashier": -1.0, "stocker": -1.0, "wing": -1.0}
 var route := PackedVector2Array()
 var waypoint := 0
@@ -19,6 +20,7 @@ var world_scene := preload("res://scenes/main/shop.tscn")
 
 func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
+		if arg == "--rewards": claim_rewards = true
 		if arg.begins_with("--seconds="): duration = maxi(1, arg.get_slice("=", 1).to_int())
 		if arg.begins_with("--pace="): pace = clampf(arg.get_slice("=", 1).to_float(), 0.2, 1.0)
 		if arg.begins_with("--seed="): seed_value = arg.get_slice("=", 1).to_int()
@@ -34,6 +36,9 @@ func run() -> void:
 		await physics_frame
 		elapsed += 1
 		var s := world.ledger
+		if claim_rewards and elapsed % 600 == 0:
+			for id: String in ShiftBook.MISSIONS: s.claim(id,s.book.day,null)
+			for id: String in s.book.badges: s.claim(id,s.book.day,null)
 		if s.sales > 0 and times.sale < 0:
 			times.sale = elapsed / 60.0
 		if times.upgrade < 0:
@@ -48,7 +53,7 @@ func run() -> void:
 			_drive(s)
 		else:
 			world.keeper.stick = Vector2.ZERO
-	print("seed=%d pace=%.2f seconds=%s sales=%d wallet=%d" % [seed_value, pace, JSON.stringify(times), world.ledger.sales, world.ledger.money])
+	print("rewards=%s claims=%d seed=%d pace=%.2f seconds=%s sales=%d wallet=%d" % [claim_rewards,int(world.ledger.book.counts.claims),seed_value, pace, JSON.stringify(times), world.ledger.sales, world.ledger.money])
 	quit(0 if times.wing >= 0 else 1)
 
 func _buy(kind: String, id: String, event: String) -> void:

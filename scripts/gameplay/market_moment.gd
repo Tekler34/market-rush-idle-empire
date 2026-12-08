@@ -1,0 +1,47 @@
+class_name MarketMoment
+extends Node2D
+
+var current := ""
+var phase := 0.0
+var chicken := preload("res://assets/world/chicken.svg")
+var cart := preload("res://assets/ui/basket.svg")
+var parcel := preload("res://assets/world/crates_mixed.svg")
+var frozen := false
+
+func update_moment(s: StoreLedger,feet: Vector2,fraction: float) -> void:
+	var e := s.book.event
+	var id := String(e.get("id",""))
+	visible = id in ["chicken","cart","outage","delivery","robot"]
+	if not visible: return
+	var elapsed := float(ShiftEvents.DATA[id][1])-float(e.left)+fraction
+	frozen = s.reduced_motion
+	var target := Vector2(334+680*int(e.wing),342)
+	if id == "chicken":
+		target += Vector2(sin(elapsed*0.8)*68,cos(elapsed*0.6)*57)
+	elif id == "outage": target += Vector2(-130,-197)
+	elif id == "delivery": target += Vector2(-140,180)
+	elif id == "robot": target.y = 140
+	current = id
+	position = target
+	if id in ["chicken","outage","delivery"] and feet.distance_squared_to(position)<48*48:
+		ShiftEvents.interact(s)
+		hide()
+		return
+	var next := 0.0 if frozen else floorf(elapsed*8)/8.0
+	if next != phase or current != previous:
+		phase = next
+		previous = current
+		queue_redraw()
+
+var previous := ""
+
+func _draw() -> void:
+	var bounce := 0.0 if frozen else absf(sin(phase*5))*5
+	draw_set_transform(Vector2(0,-bounce))
+	draw_circle(Vector2.ZERO,33,Color("#f4d98c"),true,-1,true)
+	draw_arc(Vector2.ZERO,34,0,TAU,30,Color("#997341"),3,true)
+	match current:
+		"chicken": draw_texture_rect(chicken,Rect2(-33,-35,66,66),false)
+		"cart": draw_texture_rect(cart,Rect2(-26,-27,52,52),false,Color("#ffbf44"))
+		"delivery": draw_texture_rect(parcel,Rect2(-31,-26,62,50),false)
+		_: draw_string(ThemeDB.fallback_font,Vector2(-15,12),"ϟ" if current == "outage" else "⚙",HORIZONTAL_ALIGNMENT_CENTER,30,32,Color("#356556"))

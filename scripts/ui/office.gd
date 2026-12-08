@@ -2,10 +2,11 @@ class_name MarketOffice
 extends Panel
 
 signal visit(index: int)
+signal journal_requested
 signal dismissed
 signal settings_changed
-const TABS := ["staff", "upgrade", "wing", "product", "settings"]
-const ICONS := ["queue", "basket", "icon", "receipt", "stick"]
+const TABS := ["staff", "upgrade", "wing", "product", "settings","journal"]
+const ICONS := ["queue", "basket", "icon", "receipt", "stick","route"]
 var ledger: StoreLedger
 var tab := "staff"
 var tabs: Array[Button] = []
@@ -40,7 +41,8 @@ func setup(store: StoreLedger) -> void:
 		_button(self, button, Rect2(20 + (i % 3) * 214, 156 + floori(i / 3.0) * 80, 207, 72), "#e4e5cc")
 		button.icon = load("res://assets/ui/%s.svg" % ICONS[i]) as Texture2D
 		button.add_theme_constant_override("icon_max_width", 29)
-		button.pressed.connect(open.bind(TABS[i]))
+		if TABS[i] == "journal": button.pressed.connect(journal_requested.emit)
+		else: button.pressed.connect(open.bind(TABS[i]))
 		tabs.append(button)
 	_label(self, feedback, Rect2(27, 319, 630, 53), 22)
 	add_child(scroll)
@@ -121,6 +123,8 @@ func refresh(force := false) -> void:
 		"settings":
 			_setting("language", tr("language_name"))
 			_setting("reduce_motion", tr("on") if ledger.reduced_motion else tr("off"))
+			for key: String in ["skip","sound","haptics"]:
+				_setting(key,tr("on") if ledger.book.get(key) else tr("off"))
 
 func _card(title: String, body: String, icon := "") -> Button:
 	var card := Panel.new()
@@ -210,6 +214,8 @@ func _setting(id: String, value: String) -> void:
 func _switch(id: String) -> void:
 	if id == "language":
 		ledger.language = "tr" if ledger.language == "en" else "en"
+	elif id in ["skip","sound","haptics"]:
+		ledger.book.set(id,not bool(ledger.book.get(id)))
 	else:
 		ledger.reduced_motion = not ledger.reduced_motion
 	settings_changed.emit()

@@ -31,9 +31,16 @@ var planning_index := 0
 var seed_override := -1
 var first_spawn := true
 var guide := "pickup"
+var event_clock := 0.0
+var event_rng := RandomNumberGenerator.new()
+var event_art := MarketMoment.new()
+var initial_position := Vector2.ZERO
 
 func _ready() -> void:
 	base_customer_limit = customer_limit
+	initial_position = keeper.position
+	actors.add_child(event_art)
+	if seed_override >= 0: event_rng.seed = seed_override
 	_fixture(ShopFixture.Kind.DELIVERY, "bread", Vector2(123, 206))
 	_fixture(ShopFixture.Kind.SHELF, "bread", Vector2(522, 206))
 	_fixture(ShopFixture.Kind.DELIVERY, "milk", Vector2(123, 404))
@@ -74,6 +81,9 @@ func _wall(bounds: Rect2) -> StaticBody2D:
 	return wall
 
 func _update_guide() -> void:
+	keeper.avatar.calm = ledger.reduced_motion
+	for shopper in pool: shopper.avatar.calm = ledger.reduced_motion
+	for employee: MarketEmployee in workers.values(): employee.avatar.calm = ledger.reduced_motion
 	keeper.avatar.display_goods(ledger.carried)
 	if target:
 		target.highlighted = false
@@ -91,8 +101,9 @@ func _update_guide() -> void:
 			target = fixtures[0]
 	else:
 		guide = "ten" if ledger.sales < 10 else "more"
-	if target:
+	if target and not ledger.book.skip:
 		target.highlighted = true
+		target.set_process(not ledger.reduced_motion)
 		target.queue_redraw()
 
 func _has_basket() -> bool:
@@ -102,18 +113,34 @@ func _has_basket() -> bool:
 	return false
 
 func _physics_process(delta: float) -> void:
+	if ledger.book.counts.move == 0 and keeper.position.distance_squared_to(initial_position) > 64: ledger.book.add("move")
+	event_clock += delta
+	if event_clock >= 1.0:
+		event_clock -= 1.0
+		ledger.book.add("playtime")
+		if int(ledger.book.counts.playtime) % 30 == 0: ledger.book.rotate_day(Time.get_date_string_from_system())
+		ShiftEvents.tick(ledger,event_rng,floori(keeper.position.x/680.0))
+		ledger.changed.emit()
+	event_art.update_moment(ledger,keeper.position,event_clock)
 	ledger.boost_time = maxf(0.0, ledger.boost_time - delta)
 	var camera_x := clampf(keeper.position.x - 340, 0, 680 * (ledger.wings - 1))
 	get_viewport().canvas_transform = Transform2D(0.0, Vector2(-camera_x, 0))
 	next_spawn -= delta
 	if next_spawn <= 0:
-		next_spawn = 4.8 / (1.0 + 0.2 * ledger.upgrades.get("traffic", 0))
+		var rush := String(ledger.book.event.get("id",""))
+		var demand := 1.45 if rush in ["friday","social","night"] else 1.0
+		next_spawn = 4.8 / ((1.0 + 0.2 * ledger.upgrades.get("traffic", 0)) * demand * (1.0+maxf(0,ledger.book.reputation-70)/200.0))
 		if first_spawn or ledger.sales > 0 or ledger.tickets.is_empty():
 			if pool.size() < customer_limit and pool.all(func(c: MarketShopper) -> bool: return c.active):
 				_new_shopper()
 			for shopper in pool:
 				if not shopper.active:
-					shopper.enter(ledger.sales == 0)
+					var visitor := ""
+					var e := ledger.book.event
+					if not e.is_empty() and not e.sent and ShiftEvents.GUEST.has(e.id):
+						visitor = ShiftEvents.GUEST[e.id]
+						e.sent = true
+					shopper.enter(ledger.sales == 0,visitor)
 					first_spawn = false
 					break
 	planning += delta
@@ -153,7 +180,8 @@ func find_customer(ticket_id: int) -> MarketShopper:
 			return shopper
 	return null
 
-func serve(shopper: MarketShopper, delta: float) -> bool:
+func serve(shopper: MarketShopper, delta: float, automatic := false) -> bool:
+	if ledger.book.event.get("id","") == "outage": return false
 	shopper.start_payment()
 	if shopper.state != MarketShopper.State.PAYING:
 		return false
@@ -162,6 +190,7 @@ func serve(shopper: MarketShopper, delta: float) -> bool:
 	if served_frames.get(lane, -1) != tick:
 		served_frames[lane] = tick
 		receipt_location = shopper.checkout_head() + Vector2(23, -110)
+		ledger.tickets[shopper.ticket_id].automated = automatic
 		shopper.service(delta * (1.0 + 0.25 * ledger.upgrades.get("scan", 0)))
 	return true
 
@@ -173,6 +202,7 @@ func _new_shopper() -> void:
 	shopper.setup(pool.size(), ledger, aisles, shelf_points)
 	if seed_override >= 0:
 		shopper.rng.seed = seed_override + pool.size()
+	shopper.avatar.calm = ledger.reduced_motion
 	pool.append(shopper)
 
 func _apply_investment(kind: String, _id: String) -> void:
@@ -265,6 +295,17 @@ func _show_payment(amount: int) -> void:
 	add_child(tag)
 	var tween := create_tween().set_parallel()
 	if not ledger.reduced_motion:
+		for i in range(3):
+			var coin := Sprite2D.new()
+			coin.texture = preload("res://assets/ui/coin.svg")
+			coin.scale = Vector2.ONE*0.32
+			coin.position = receipt_location+Vector2(12,8)
+			coin.z_index = 7
+			add_child(coin)
+			var spark := create_tween().set_parallel()
+			spark.tween_property(coin,"position",coin.position+Vector2((i-1)*27,-25-i*5),0.4)
+			spark.tween_property(coin,"modulate:a",0.0,0.25).set_delay(0.15)
+			spark.chain().tween_callback(coin.queue_free)
 		tag.scale = Vector2.ONE * 0.68
 		tween.tween_property(tag, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tween.tween_property(tag, "position:y", tag.position.y - 37, 0.85)

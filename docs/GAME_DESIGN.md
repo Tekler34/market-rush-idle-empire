@@ -17,3 +17,24 @@ Neighborhood Grocery teaches manual operation, then opens equipment and hiring t
 ## Asset direction
 
 Cream tile, green enamel fixtures, tomato-red awnings and amber price tickets identify the shop. Stock is recognizable by shape as well as color. Product icons, people, floor, fixtures and signage are original vector or procedural assets.
+
+## The shift journal
+
+The opening shopper always wants a single loaf. Walking, collecting the loaf, filling the bakery and taking payment advance the tutorial through observable actions. Follow-up guidance points to reward collection, upgrades, hiring and expansion. Players can skip the guidance and keep their completed goals.
+
+Twenty missions cover tutorial, progression, daily lists, challenges, expansion and events. Sixteen stamp collections have three thresholds each. They cover income, sales, employees, floor space, product assortment, satisfaction, VIPs, unusual visitors, automation, chickens and golden receipts. Secret stamps give hints. Missing a day carries no penalty.
+
+Each customer profile defines a budget, basket size, favorite product, speed, appearance, reaction and patience. Bargain hunters favor staples. Bulk shoppers and millionaires seek three or more goods. Confused customers linger at shelves. Rare arrivals announce themselves and use normal product reservations. Waiting, stockouts, crowding, staff efficiency and payment affect satisfaction. Good service restores lost reputation. Higher reputation modestly boosts demand and VIP odds.
+
+| Event | Player action |
+| --- | --- |
+| Black Friday | Keep the till attended and make a sale before the rush ends. |
+| Millionaire, influencer and mystery visits | Serve the designated visitor. A social visit temporarily lifts reputation and demand. |
+| Escaped chicken | Approach the chicken as it runs across the department. |
+| Golden cart | Complete three receipts before time runs out. |
+| Power outage | Walk to the switch to restore checkout early. Power also returns on timeout. |
+| Night discount | Sell at the quoted discount. Quotes stay above purchase cost. |
+| Surprise delivery | Collect the parcel for up to two units of each product within depot capacity. |
+| Robot boost | Complete a sale while the team works faster. |
+
+Postcards celebrate hiring, expansion, revenue, rare visitors, Black Friday and earned stamps. The comparison card illustrates the starter floor plan and the currently unlocked departments. All cards use local game art and statistics.

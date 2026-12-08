@@ -1,5 +1,54 @@
 # Progress
 
+## Milestone 3 · Retention · v0.3.0-alpha
+
+The shift journal adds 20 missions and 48 collectible stamps. Tutorial steps observe actual movement, stock and checkout. Ten shopper profiles and ten events use the existing pool, reservation and payment systems. Reputation, statistics, local daily lists, preferences and active events survive restarts. A staffed store can earn up to eight hours of inventory-backed offline income. Seven postcard categories render locally at 1080 × 1920. Android opens its own share sheet after an explicit tap.
+
+### Verification
+
+Godot 4.5.1 started from a passing 0.2.0 baseline of 373 model and localization checks, 179 management checks and a playable shift with zero failures. The final suites produced the following results.
+
+| Suite | Observed result |
+| --- | --- |
+| Model and EN/TR localization | 811 passed, 0 failed |
+| Management and saves | 181 passed, 0 failed |
+| Playable shift | First receipt at 10.77 simulated seconds, wallet 247, zero failures through 244.2 seconds |
+| Retention | 239 passed, 0 failed, including failed writes, replay, clock rollback, time cap, migration, event conflicts and inventory bounds |
+| Shopper visits | 35 checks, 0 failures across ten pooled personalities using the normal cashier |
+| Graphical postcard and expanded store | 29 passed, 0 failed. All seven categories produced distinct PNGs at the requested resolution. |
+
+A separate copy of the staged sources imported with an empty Godot cache and ran all five headless suites again. Each exited successfully without script or engine errors.
+
+### Economy simulation
+
+The keeper followed the real shop routes and purchased carry capacity, a cashier, a stocker and the east wing. The reward variant collected available mission and stamp rewards every ten simulated seconds. The prior milestone results below come from its recorded runs. The adjacent 0.3 columns compare runs with identical seeds and movement speeds. Times are in simulated seconds.
+
+| Seed / movement speed | 0.2 wing | 0.3 first sale | First upgrade | First cashier | 0.3 wing without claims | 0.3 wing with claims | Claims by expansion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 17 / 100% | 658.3 | 10.2 | 66.5 | 178.7 | 508.2 | 464.2 | 29 |
+| 41 / 100% | 662.3 | 10.2 | 73.2 | 177.7 | 567.1 | 502.8 | 29 |
+| 89 / 75% | 702.4 | 10.8 | 72.8 | 190.5 | 589.8 | 523.9 | 30 |
+
+The first reward-enabled run on seed 17 reached expansion at 450 seconds. Raising the first wing price from 440 to 500 coins moved it to 464 seconds. The fastest case is still 16 seconds ahead of the original eight-minute target. All three first sales stayed under 11 seconds. These are scripted pacing measurements.
+
+### Android and performance
+
+The local Godot debug export is `build/market-rush-v0.3.0-alpha.apk`, 56,371,388 bytes, package `org.marketrush.idleempire`, version name 0.3.0 and code 3, arm64-v8a and x86_64. The installed base APK matched SHA-256 `3982AF8B0ACDF8377590DFCE872868E56E6669558108E9929E377D3FC16F3B6D`. The binary remains local.
+
+An API 37 Pixel 7 emulator with 2 GB of guest RAM and host graphics upgraded over a real two-wing v0.2.0 save with four employees and 107 receipts. Its first pending slip recorded 27 customers, 279 coins in revenue, 27 in operating costs and 252 net. Claiming raised the wallet from 153 to 405 and receipts to 134. Force-stop and cold launch retained both values with an empty pending slip. On the final installed APK a second check took the wallet from 801 to 877 and receipts from 197 to 205. Reopening retained 877, 205 and an empty slip.
+
+With airplane mode enabled, touch swipes on a fresh shift collected four loaves, filled the shelf and served the first customer for a 247-coin wallet. The installed app also advanced staff receipts, unlocked stamps, collected rewards, switched language and saved both reduced-motion settings. A live surprise delivery appeared. In a seeded event, approaching the escaped chicken completed the challenge. A postcard appeared in the Android chooser with its image thumbnail, and the share action was cancelled. The final APK also opened the Android chooser.
+
+[First sale](m3-first-sale.png) · [Missions](m3-missions.png) · [Stamps in Turkish](m3-stamps.png) · [Welcome-back slip](m3-welcome.png) · [Chicken event](m3-chicken.png) · [Surprise delivery](m3-delivery.png) · [Postcard preview](m3-postcard.png)
+
+The desktop Compatibility run with five wings, four employees, 13 shoppers and a Black Friday event sampled 240 rendered frames. The RTX 4060 Ti recorded 16.67 ms median and 17.71 ms p95. Android host-graphics memory samples during journal and sharing checks included 196,457 kB PSS and 298,728 kB RSS. A separate 2 GB emulator with Google SwiftShader displayed a single flat background color after dismissing the system overlay. Lower Compatibility light limits did not clear this failure. The earlier shader-link diagnostic is recorded below. [Related Godot issue](https://github.com/godotengine/godot/issues/109550)
+
+### Source changes and remaining work
+
+New runtime modules include shift_book.gd, offline_shift.gd, customer_types.gd, shift_events.gd, market_moment.gd, journal.gd, story_card.gd and card_export.gd. Existing checkout, save, AI, employee, floor, office and HUD scripts integrate them. Assets include an original chicken illustration, eight synthesized sound cues, the bilingual catalog and device screenshots. The export presets, project version, simulation tool and documentation were updated. The new suites are retention.gd, visits.gd and render.gd.
+
+Physical Android frame times, thermal soak, tactile feedback and iOS export remain unverified. The earlier save format did not store historical revenue, profit or rare encounters, so those statistics start at migration. SwiftShader remains an open compatibility issue. The next milestone is visual and accessibility polish.
+
 ## Milestone 2 · Management
 
 The store can now trade unattended with a cashier and a shelf stocker. Two additional roles prepay deliveries and boost work speed. Each of the four employees has three trainable ranks, a uniform, animated movement and exclusive task ownership. The Store office offers eight equipment tracks, product licenses, floor visits, language selection and reduced motion. Each of five connected stages adds a checkout and shopper capacity. Eleven products have physical receiving and shelf stations. Progress survives restarting the application.

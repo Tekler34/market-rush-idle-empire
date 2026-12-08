@@ -22,6 +22,12 @@ var office := MarketOffice.new()
 var office_button := Button.new()
 @export var save_prefix := "user://market"
 var saves: ShopSave
+var journal := MarketJournal.new()
+var ticker := Label.new()
+var fx := AudioStreamPlayer.new()
+var toast_time := 0.0
+var celebration := ""
+var suspended := false
 var dirty := true
 var save_timer := 0.0
 var stats_labels: Array[Label] = []
@@ -51,7 +57,12 @@ func _ready() -> void:
 	stick.moved.connect(_steer)
 	language.pressed.connect(_toggle_language)
 	shop_services()
+	world.ledger.book.rotate_day(Time.get_date_string_from_system())
+	world.ledger.book.notice.connect(_notice)
+	world.ledger.checkpoint.connect(save_now)
+	add_child(fx)
 	_layout()
+	_returned()
 	_refresh()
 
 func _place(parent: Control, child: Control, x: int, y: int, w: int, h: int) -> void:
@@ -110,6 +121,13 @@ func _build() -> void:
 	bar.add_theme_stylebox_override("background", ShopTheme.box("#527e69", 4))
 	bar.add_theme_stylebox_override("fill", ShopTheme.box("#ebc77b", 4))
 	_place(order, bar, 105, 91, 545, 7)
+	var journal_link := Button.new()
+	_place(order,journal_link,0,0,678,118)
+	journal_link.mouse_filter = Control.MOUSE_FILTER_STOP
+	journal_link.flat = true
+	for state: String in ["normal","hover","pressed","focus"]:
+		journal_link.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	journal_link.pressed.connect(_open_journal.bind("missions"))
 	var shop_image := TextureRect.new()
 	shop_image.texture = $ShopView.get_texture()
 	shop_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -146,6 +164,23 @@ func _build() -> void:
 	office.dismissed.connect(_close_office)
 	office.visit.connect(_visit_wing)
 	office.settings_changed.connect(_settings_changed)
+	office.journal_requested.connect(_open_journal.bind("missions"))
+	sheet.add_child(journal)
+	journal.position = Vector2(20,25)
+	journal.setup(world.ledger,saves)
+	journal.dismissed.connect(_close_office)
+	journal.message.connect(_message)
+	sheet.add_child(ticker)
+	ticker.mouse_filter = Control.MOUSE_FILTER_PASS
+	ticker.position = Vector2(46,285)
+	ticker.size = Vector2(628,56)
+	ticker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ticker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ticker.add_theme_font_size_override("font_size",22)
+	ticker.add_theme_color_override("font_color",Color("#fff5da"))
+	ticker.add_theme_stylebox_override("normal",ShopTheme.box("#865837",16))
+	ticker.hide()
+	ticker.gui_input.connect(_read_celebration)
 
 func _open_office() -> void:
 	stick.release()
@@ -158,7 +193,10 @@ func _open_office() -> void:
 func _close_office() -> void:
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for child in sheet.get_children():
-		child.visible = child != office
+		child.visible = child != office and child != journal and child != ticker
+	world.process_mode = Node.PROCESS_MODE_INHERIT
+	journal.image = null
+	journal._clear()
 
 func _visit_wing(index: int) -> void:
 	if index >= 0 and index < world.ledger.wings:
@@ -174,8 +212,12 @@ func shop_services() -> void:
 func _mark_dirty() -> void:
 	dirty = true
 
-func _on_investment(_kind: String, _id: String) -> void:
+func _on_investment(kind: String, _id: String) -> void:
 	_mark_dirty()
+	if (kind == "staff" and world.ledger.book.counts.employees == 1 and world.ledger.staff[_id] == 1) or kind == "wing":
+		var topic := "team" if kind == "staff" else "wing"
+		_message("card_"+topic,"   ›")
+		celebration = topic
 	save_now()
 
 func save_now() -> void:
@@ -188,6 +230,8 @@ func save_now() -> void:
 			office.feedback.text = tr("save_failed")
 
 func _process(delta: float) -> void:
+	toast_time = maxf(0,toast_time-delta)
+	if toast_time == 0 and ticker.visible: ticker.hide()
 	save_timer += delta
 	if save_timer >= 5.0:
 		save_timer = 0.0
@@ -221,6 +265,7 @@ func _toggle_language() -> void:
 
 func _settings_changed() -> void:
 	TranslationServer.set_locale(world.ledger.language)
+	world._update_guide()
 	for fixture in world.fixtures:
 		fixture.refresh(world.ledger)
 	_refresh()
@@ -258,14 +303,90 @@ func _refresh() -> void:
 	office.refresh()
 	tip.text = tr("move") if OS.has_feature("mobile") else tr("short_move")
 	tip_detail.text = tr("hint")
+	var book := ledger.book
+	store_name.text += "  " + "★".repeat(clampi(roundi(ledger.effective_reputation()/20.0),1,5))
+	if not book.event.is_empty():
+		mission_title.text = tr("e_"+String(book.event.id)) + "   ·   %ds" % int(book.event.left)
+		mission.text = tr("do_"+String(book.event.id))
+		progress.text = ""
+		bar.value = 100.0 * float(book.event.left)/float(ShiftEvents.DATA[book.event.id][1])
+	elif book.skip and ledger.sales == 0:
+		mission_title.text = tr("j_missions")+"   ›"
+		mission.text = tr("m_receipt")
+	elif not book.skip:
+		if book.counts.move == 0:
+			mission.text = tr("m_move")
+		elif ledger.sales > 0:
+			for id: String in ["collect","tools","team","newwing"]:
+				if book.progress(id) < int(ShiftBook.MISSIONS[id][2]):
+					mission_title.text = tr("j_missions") + "   ›"
+					mission.text = tr("guide_"+id)
+					progress.text = "%d / 8" % (4 + ["collect","tools","team","newwing"].find(id))
+					bar.value = 100.0*(4 + ["collect","tools","team","newwing"].find(id))/8.0
+					break
+	journal.refresh()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
 		get_tree().paused = false
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if suspended and is_node_ready(): _returned()
+		suspended = false
+	if not suspended and (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED):
 		if is_instance_valid(stick) and stick.is_inside_tree():
 			stick.release()
 			if is_node_ready():
 				save_now()
 				if what == NOTIFICATION_APPLICATION_PAUSED:
+					suspended = true
 					get_tree().paused = true
+
+func _open_journal(tab: String) -> void:
+	stick.release()
+	for child in sheet.get_children(): child.hide()
+	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	journal.open(tab)
+
+func _returned() -> void:
+	var s := world.ledger
+	s.book.rotate_day(Time.get_date_string_from_system())
+	if saves and s.prepare_offline(int(Time.get_unix_time_from_system()),saves):
+		world.process_mode = Node.PROCESS_MODE_DISABLED
+		_open_journal("offline")
+
+func _message(key: String,detail: String) -> void:
+	celebration = ""
+	ticker.text = tr(key)+detail
+	ticker.show()
+	toast_time = 2.8
+	if not world.ledger.reduced_motion:
+		ticker.modulate.a = 0.65
+		create_tween().tween_property(ticker,"modulate:a",1.0,0.18)
+
+func _read_celebration(event: InputEvent) -> void:
+	if celebration == "" or not world.ledger.book.pending.is_empty(): return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var topic := celebration
+		_open_journal("cards")
+		journal.preview(topic)
+
+func _notice(kind: String,key: String) -> void:
+	var label := ""
+	match kind:
+		"badge": label = MarketStory.title_for("stamp/"+key)
+		"mission": label = tr("m_"+key)
+		"event","complete": label = tr("e_"+key)
+		"rare": label = tr("who_"+key)
+		"reward": label = "✓"
+		"reputation": label = "★".repeat(world.ledger.book.stars())
+	_message("notice_"+kind,"  ·  "+label)
+	if kind == "badge": celebration = "stamp/"+key
+	elif kind == "rare": celebration = "rare"
+	elif kind == "complete" and key == "friday": celebration = "rush"
+	if celebration != "": ticker.text += "   ›"
+	var clip := "chicken" if key == "chicken" and kind == "complete" else kind
+	if world.ledger.book.sound and DisplayServer.get_name() != "headless":
+		fx.stream = load("res://assets/audio/"+clip+".wav") as AudioStream
+		fx.volume_db = -14
+		fx.play()
+	if world.ledger.book.haptics and OS.has_feature("mobile") and kind in ["badge","reward","complete"]:
+		Input.vibrate_handheld(25)

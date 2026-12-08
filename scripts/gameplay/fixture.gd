@@ -10,6 +10,9 @@ var art := Sprite2D.new()
 var units: Array[Sprite2D] = []
 var highlighted := false
 var empty := false
+var calm := false
+var pulse := 0.0
+var previous_stock := -1
 const FOOTPRINT := Rect2(-80, -68, 160, 72)
 const APPROACH := Vector2(0, 39)
 
@@ -55,11 +58,18 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	refresh(ledger)
 
 func refresh(ledger: StoreLedger) -> void:
+	calm = ledger.reduced_motion
+	set_process(highlighted and not calm)
 	if kind == Kind.SHELF:
 		caption.text = "%s  %d/%d" % [tr(("shelf_" if product in StoreLedger.STARTERS else "p_") + product), ledger.stock[product], ledger.capacity[product]]
 		empty = ledger.stock[product] == 0
 		for i in range(units.size()):
-			units[i].visible = i < ledger.stock[product]
+			var show_unit := i < ledger.stock[product]
+			if show_unit and not units[i].visible and previous_stock >= 0 and not calm:
+				units[i].scale = Vector2.ONE*0.62
+				create_tween().tween_property(units[i],"scale",Vector2.ONE*0.8,0.18).set_trans(Tween.TRANS_BACK)
+			units[i].visible = show_unit
+		previous_stock = ledger.stock[product]
 	elif kind == Kind.DELIVERY:
 		caption.text = tr("delivery_" + product) if product in StoreLedger.STARTERS else tr("crate_for") % tr("p_" + product)
 		if ledger.depot[product] > 0:
@@ -68,9 +78,18 @@ func refresh(ledger: StoreLedger) -> void:
 		caption.text = tr("till")
 	queue_redraw()
 
+func _process(delta: float) -> void:
+	if not highlighted or calm:
+		set_process(false)
+		return
+	pulse = fmod(pulse+delta*4.0,TAU)
+	queue_redraw()
+
 func _draw() -> void:
 	if highlighted:
 		var point := work_point()
+		var arrow := point+Vector2(0,-31+(0.0 if calm else sin(pulse)*5.0))
+		draw_colored_polygon(PackedVector2Array([arrow+Vector2(-10,-8),arrow+Vector2(10,-8),arrow+Vector2(0,5)]),Color("#ad6538"))
 		draw_arc(point, 18, 0, TAU, 32, Color("#a86b34"), 5, true)
 		draw_circle(point, 13, Color("#ffd884"), true, -1, true)
 		draw_colored_polygon(PackedVector2Array([point+Vector2(-7,2), point+Vector2(0,-5), point+Vector2(7,2), point+Vector2(0,6)]), Color("#9a602d"))

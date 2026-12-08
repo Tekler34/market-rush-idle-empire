@@ -1,0 +1,4 @@
+overview median_ms=16.67 p95_ms=17.09 store_draw_calls=376 texture_bytes=64159234 active=13 staff=4
+local-detail median_ms=16.67 p95_ms=16.84 store_draw_calls=128 texture_bytes=64159234 active=13 staff=4
+low median_ms=33.34 p95_ms=34.16 store_draw_calls=140 texture_bytes=64159234 active=13 staff=4
+high median_ms=16.66 p95_ms=16.88 store_draw_calls=146 texture_bytes=64201906 active=13 staff=4

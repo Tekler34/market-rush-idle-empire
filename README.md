@@ -1,6 +1,6 @@
 # Market Rush: Idle Empire
 
-**v0.4.5-beta visual preview.** The first supermarket uses the supplied environment and product art. Review the eight playable states, old-save upgrade and Android captures in the [visual approval gallery](docs/PREMIUM_ASSET_INTEGRATION.md).
+**v0.4.6-beta** extends the premium supermarket across five connected departments. Walk between the bakery, farm stands, beverages and electronics or open the numbered overview to visit an owned wing. All eleven product displays follow the actual stock. [Five-stage gameplay gallery](docs/PREMIUM_ASSET_INTEGRATION.md) · [Android verification and performance](docs/VISUAL_QA.md)
 
 ![Market Rush · Idle Empire](marketing/feature-graphic.png)
 
@@ -37,16 +37,17 @@ godot --headless --fixed-fps 60 --script res://tests/retention.gd
 godot --headless --fixed-fps 60 --script res://tests/visits.gd
 godot --headless --fixed-fps 60 --script res://tests/polish.gd
 godot --headless --fixed-fps 60 --script res://tests/preview.gd
+godot --headless --fixed-fps 60 --script res://tests/departments.gd
 godot --rendering-method gl_compatibility --script res://tests/render.gd
 godot --headless --fixed-fps 60 --script res://tools/simulate.gd -- --seed=17 --pace=1.0 --seconds=1500 --rewards
 ```
 
 ## Android debug build
 
-The local Milestone 4 debug APK is `build/market-rush-v0.4.0-beta.apk`, version 0.4.0 (4), for arm64-v8a and x86_64. Install the matching Godot export templates, configure the SDK, JDK and local debug keystore in Godot, then create the build directory and run the following command.
+The local five-department debug APK is `build/market-rush-v0.4.6-beta.apk`, version 0.4.6 (6), for arm64-v8a and x86_64. Install the matching Godot export templates, configure the SDK, JDK and local debug keystore in Godot, then create the build directory and run the following command.
 
 ```sh
-godot --headless --export-debug Android build/market-rush-v0.4.0-beta.apk
+godot --headless --export-debug Android build/market-rush-v0.4.6-beta.apk
 ```
 
 Builds and signing material stay outside Git. See [progress](docs/PROGRESS.md) for observed results, [architecture](docs/ARCHITECTURE.md) for the save format, [QA](docs/QA.md) for device procedures and [roadmap](docs/ROADMAP.md) for the next milestone.

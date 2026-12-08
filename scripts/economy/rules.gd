@@ -13,6 +13,15 @@ const MAX_UPGRADE := 4
 const MAX_SKILL := 3
 const FLOAT_CASH := 16
 
+static func lane_head(wing: int) -> Vector2:
+	# The last two lanes meet on the same front concourse.
+	var local_x := 108 if wing == 4 else (594 if wing == 3 else 510)
+	return Vector2(wing*680+local_x,603)
+
+static func queue_spot(wing: int, slot: int) -> Vector2:
+	var direction := 1 if wing == 4 else -1
+	return lane_head(wing) + Vector2(direction*51*(slot%8),34*mini(1,floori(slot/8.0)))
+
 static func level_for(xp: int) -> int:
 	var result := 1
 	while result < LEVEL_XP.size() and xp >= int(LEVEL_XP[result]):

@@ -1,3 +1,27 @@
+# v0.4.6-beta · Five-store premium conversion
+
+All five store stages use the approved high-angle art. Eleven live product displays, shared checkout routing, a bounded follow camera, a pinch gesture and a numbered overview are playable. External directional character packs can now bind to the existing roster. The current cast ships with this beta. The economy, unlock order and save schema (4) carry forward. [Stage gallery and character authoring](PREMIUM_ASSET_INTEGRATION.md) · [Android results and profiling](VISUAL_QA.md)
+
+| Godot test suite | Final run |
+| --- | ---: |
+| Core | 937 passed |
+| Management | 181 passed |
+| Retention | 239 passed |
+| Customer visits | 35 passed |
+| Polish | 131 passed |
+| First-store preview | 441 passed |
+| Department integration | 292 passed |
+| Render and postcards | 30 passed |
+| Playable shift | Passed, first sale in 10.77 simulated seconds |
+
+Nine suites finished with zero failures. The eight counted suites cover 2,286 assertions. The previous 1,973 assertions passed before work started. The new department tests exposed a chocolate-shelf approach that overlapped a till clearance zone. Repositioning the rack restored the walking route. The tests also cover the fifth lane with a working cashier and a distant stocker, queue routing, all product fixtures, camera transforms, external frame clips, touch handling and save restoration. The seed-17 economy simulation at pace 1 with rewards reached the first sale at 10.23 s, carry upgrade at 71.15 s, cashier at 186.63 s and expansion at 509.15 s.
+
+The Godot 4.5.1 debug export produced `build/market-rush-v0.4.6-beta.apk`, 80,061,306 bytes. Package `org.marketrush.idleempire`, version 0.4.6 (6), arm64-v8a and x86_64. SHA-256 `65fad02cf03abcf9a0564c57d6696e2430098bc186e3c2482e5e36c13a96cee2`. The APK was installed over 0.4.5 and exercised offline on an Android emulator. The binary is distributed locally. Physical mobile testing and fitting the forthcoming external character art are outstanding.
+
+## Historical releases
+
+
+
 # v0.4.5-beta · First supermarket at visual approval
 
 The feature branch `feature/premium-asset-integration` starts at `0a0f170`. The preview integrates a projected first store, modular architecture, precise shelf stock, carried product stacks and a catalog with eleven sets of product art. Later-stage room conversion awaits visual approval. [Playable gallery and integration](PREMIUM_ASSET_INTEGRATION.md) · [Device verification](VISUAL_QA.md)

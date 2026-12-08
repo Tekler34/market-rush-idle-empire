@@ -1,3 +1,32 @@
+# Five-department visual QA · v0.4.6-beta
+
+The 1080 × 1920 Windows captures show the live Godot game with Turkish text. The QA driver funds expansions, stages inventory and positions the keeper for reproducible viewpoints. The game world renders in its 680 × 740 viewport inside the portrait UI. The Android captures below are 720 × 1280 English-language device readbacks. [Five-stage comparison and all full-size frames](PREMIUM_ASSET_INTEGRATION.md)
+
+## Visual review
+
+The initial overview made individual shelf labels too small, while event and stamp announcements covered the map controls. The final overview uses numbered department markers and puts the controls at the foot of the view. Follow mode retains detailed labels. Caption plates measure the translated string, including the longer Turkish frozen-food delivery label. The entrance gained a lamp sourced from the approved facade and a contact shadow. The final review compared the stocked and crowded views against the opening room, checked register clearance and followed the projected floor during a touch drag. The widest overview is for choosing a department. Product counts are easiest to read in follow mode.
+
+## Expanded-store profile
+
+Godot 4.5.1, Windows, GL Compatibility, NVIDIA RTX 4060 Ti. Five connected rooms, eleven licensed products, four employees, thirteen active shoppers and Black Friday. The driver immediately recycles departing shoppers to sustain the cap. Each sample covers 240 frames after 30 warm-up frames. Draw calls count the store viewport's 2D canvas. Texture memory is the renderer-wide counter. [Raw readings](visual/expansion-046/performance.txt)
+
+| View and quality | Median frame ms | P95 ms | Median 2D draw calls | Texture bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Standard overview | 16.67 | 17.09 | 376 | 64,159,234 |
+| Standard local zoom | 16.67 | 16.84 | 128 | 64,159,234 |
+| Low local zoom | 33.34 | 34.16 | 140 | 64,159,234 |
+| High local zoom | 16.66 | 16.88 | 146 | 64,201,906 |
+
+## Android upgrade and play
+
+Android API 37, x86_64 emulator, 2 GB guest RAM, host GPU rendering, 720 × 1280. Airplane mode was enabled during the in-place upgrade from 0.4.5. The retained one-wing save had 1,336 coins, 130 receipts and two employees. The welcome-back report showed 17 units, 117 revenue, 17 costs and 100 net. Collected the reward, bought the second wing for 500 using its confirmation dialog, opened the map and selected department two. A one-finger drag moved the followed scenery by approximately 45 horizontal pixels. The game preserved both departments and staff after backgrounding, force-stop and relaunch. [Overnight receipt](visual/expansion-046/android/restored-overnight.png) · [Expansion confirmation](visual/expansion-046/android/expansion-purchase.png) · [Two departments](visual/expansion-046/android/two-wing-map.png) · [Before drag](visual/expansion-046/android/farm-before-drag.png) · [After drag](visual/expansion-046/android/farm-after-drag.png)
+
+A separate five-wing QA save exercised all four employees and Black Friday on the same APK. The receipt total advanced from 500 to 503 under automation. A short SurfaceFlinger sample yielded 62 presentation intervals, median 15.88 ms and P95 30.91 ms. Process PSS was 190,969 kB. Hardware touchscreen pinch ergonomics, physical mobile GPU frame rates, iOS and SwiftShader rendering remain unverified in this pass. Multitouch pinch was exercised with Godot input events. [Maximum expansion](visual/expansion-046/android/empire-overview.png) · [Black Friday](visual/expansion-046/android/black-friday.png) · [Staffed shop](visual/expansion-046/android/staffed-empire.png) · [Three automated receipts](visual/expansion-046/android/automated-receipts.png)
+
+## Historical preview results
+
+
+
 # Visual approval · v0.4.5-beta
 
 The first capture revealed a blank street edge, staggered wall joints and a fridge label behind the register. The second layout broadened the paved surround, repositioned the camera and separated the labels. The final pass joined the window and wall faces along a continuous sill, anchored the floor to repeatable texture coordinates and aligned the receipt animation with the screen. Comparing the empty, partial and full captures shows individual loaves and bottles appearing on the same fixtures. The next-wing capture deliberately shows the boundary with the existing painted wing. [All eight scenes in both sizes](PREMIUM_ASSET_INTEGRATION.md) · [v0.4.0 and v0.4.5 opening](visual/preview-045/01-opening-comparison.jpg)

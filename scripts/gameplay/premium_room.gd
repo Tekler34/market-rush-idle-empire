@@ -12,9 +12,16 @@ var end_props := Node2D.new()
 var pavement := preload("res://assets/premium/floors/surface_stone.png")
 var boards := preload("res://assets/premium/floors/surface_wood.png")
 var ceramic: Texture2D
-var mounted: Array[Node2D] = []
-var mounts: Array[Transform2D] = []
-var depth_nodes: Array[Node2D] = []
+const DEPARTMENT_TINTS := [Color("#fbefdc"),Color("#d7ecd9"),Color("#f4dfc3"),Color("#d8e9ed"),Color("#e2dcf0")]
+const TRIMS := ["#32654c","#417858","#ac6335","#366e86","#635680"]
+var sections := 0
+var overview := false
+var magnification := 1.0
+var zoom_now := 1.0
+const PENUMBRA := preload("res://assets/premium/floors/penumbra.png")
+var floor_labels: Array[Panel] = []
+var last_overview := false
+var map_pins: Array[Node2D] = []
 var walkers: Array[Node2D] = []
 
 func set_finish(id: String) -> void:
@@ -26,13 +33,36 @@ func set_finish(id: String) -> void:
 func _draw() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	if ceramic == null: return
-	# Pixel-aligned texture repeats share an edge. The exterior terminates at the wing seam.
-	draw_texture_rect(pavement,Rect2(-1500,-1500,5600,4000),true,Color("#d0d8d3"))
-	draw_texture_rect(boards,Rect2(0,65,680,618),true)
-	var tone := Color.WHITE
-	if finish == "garden": tone = Color("#ecf5dd")
-	if finish == "luxury": tone = Color("#ffedc8")
-	draw_texture_rect(ceramic,Rect2(12,76,656,595),true,tone)
+	draw_texture_rect(pavement,Rect2(-4400,-4800,12800,10300),true,Color("#c4d3cc"))
+	var width := sections*680
+	draw_texture_rect(pavement,Rect2(-50,36,width+100,730),true,Color("#f5e4cb"))
+	draw_texture_rect(pavement,Rect2(-80,735,width+160,54),true,Color("#abb0ac"))
+	draw_texture_rect(boards,Rect2(0,65,width,618),true)
+	for i in range(sections):
+		var x := i*680
+		var tint: Color = DEPARTMENT_TINTS[i]
+		if finish == "garden": tint *= Color("#edf6e0")
+		if finish == "luxury": tint *= Color("#fff2d0")
+		draw_texture_rect(ceramic,Rect2(x,76,680,595),true,tint)
+		# An inset wood band connects receiving stations. The colored tile strip marks the tills.
+		draw_texture_rect(boards,Rect2(x+30,82,192,390),true,Color("#f3e2c7"))
+		draw_texture_rect(ceramic,Rect2(x,577,680,65),true,tint.darkened(0.08))
+		draw_texture_rect(boards,Rect2(x+135,662,107,34),true)
+		for j in range(5):
+			var place := ShopRules.queue_spot(i,j)
+			draw_line(place+Vector2(0,-8),place+Vector2(0,8),Color("#958464"),2.0,true)
+		for pane in [1,3,6]:
+			draw_texture_rect(PENUMBRA,Rect2(x+pane*85-49,76,197,205),false,Color(1.0,0.94,0.77,0.36))
+
+func ground_shadow(feet: Vector2, width: float, depth_size: float) -> void:
+	var shadow := Sprite2D.new()
+	shadow.texture = PENUMBRA
+	shadow.position = feet + Vector2(6,-21)
+	shadow.scale = Vector2(width,depth_size)/PENUMBRA.get_size()
+	shadow.modulate = Color(0.19,0.12,0.07,0.36)
+	shadow.z_as_relative = false
+	shadow.z_index = -25
+	add_child(shadow)
 
 func _prop(parent: Node2D, path: String, feet: Vector2, width: float, flip := false) -> void:
 	var anchor := Node2D.new()
@@ -46,6 +76,7 @@ func _prop(parent: Node2D, path: String, feet: Vector2, width: float, flip := fa
 	sprite.scale = Vector2.ONE * width / sprite.texture.get_width()
 	anchor.add_child(sprite)
 	mount(sprite, anchor)
+	if width >= 30: ground_shadow(feet,width*1.3,width*0.55)
 
 func _wall_panel(parent: Node2D, id: String, start: Vector2, span: Vector2, thickness: Vector2) -> void:
 	# Sample the front and coping separately so adjacent modules share the same sill and roof line.
@@ -68,64 +99,123 @@ func _wall_face(parent: Node2D, texture: Texture2D, points: PackedVector2Array, 
 	face.z_index = -10
 	parent.add_child(face)
 
-func furnish(actors: Node2D) -> void:
-	# Only perimeter props. Stocked promotional fixtures stay outside the active shelf lanes.
-	actors.add_child(end_props)
-	for i in range(7):
-		var panel := "wall_window" if i in [1,3,5] else ("wall_vent" if i == 4 else "wall_straight")
-		_wall_panel(actors, panel, Vector2(i*95,70), Vector2(95,0), Vector2(0,-12))
+func furnish(actors: Node2D, wing := 0) -> void:
+	var start := Vector2(wing*680,0)
+	sections = wing + 1
+	if wing == 0:
+		actors.add_child(end_props)
+		for i in range(8):
+			var id := "wall_window" if i in [1,4,6] else "wall_straight"
+			_wall_panel(end_props,id,Vector2(669,70+76*i),Vector2(0,76),Vector2(12,0))
+	end_props.position.x = start.x
 	for i in range(8):
-		var panel := "wall_window" if i in [1,4,6] else "wall_straight"
-		_wall_panel(end_props,panel,Vector2(665,70+76*i),Vector2(0,76),Vector2(12,0))
-	_prop(actors,"decorations/plant_hanging",Vector2(45,100),33)
-	_prop(actors,"decorations/plant_broadleaf",Vector2(65,605),49)
-	_prop(actors,"decorations/cart_shopping",Vector2(65,649),55)
-	_prop(actors,"decorations/basket_hand",Vector2(104,657),38)
-	_prop(actors,"decorations/planter_flowers",Vector2(411,104),41)
-	_prop(actors,"walls/door_glass_double",Vector2(185,714),98)
-	_prop(actors,"decorations/window_awning",Vector2(84,712),85)
-	_prop(actors,"decorations/planter_flowers",Vector2(123,726),44)
-	_prop(actors,"decorations/bollard_safety",Vector2(241,731),19)
-	_prop(actors,"decorations/flag_market",Vector2(101,741),42)
-	_prop(actors,"decorations/tree_round",Vector2(-23,745),88)
-	_prop(actors,"decorations/bench_wood",Vector2(12,831),106)
-	_prop(actors,"decorations/planter_flowers",Vector2(320,738),67)
-	_prop(actors,"decorations/sign_discount",Vector2(279,728),44)
-	_prop(actors,"decorations/lamp_street",Vector2(442,755),37)
-	_prop(actors,"decorations/plant_small_palm",Vector2(607,655),40)
-	_prop(actors,"decorations/door_loading",Vector2(120,-57),115)
-	_prop(actors,"delivery/pallet_loaded",Vector2(53,-65),68)
-	_prop(actors,"decorations/tree_round",Vector2(-46,240),85)
-	_prop(actors,"refrigerators/freezer_chest_blue",Vector2(605,112),73)
-	_prop(actors,"shelves/shelf_produce",Vector2(300,106),60)
+		var id := "wall_window" if i in [1,3,6] else ("wall_vent" if i == 5 else "wall_straight")
+		_wall_panel(actors,id,start+Vector2(i*85,70),Vector2(85,0),Vector2(0,-12))
+	_prop(actors,"decorations/porch_light",start+Vector2(160,48),17)
+	_prop(actors,"decorations/porch_light",start+Vector2(492,48),17)
+	_department_sign(actors,wing,start+Vector2(327,68))
+	_prop(actors,"decorations/door_loading",start+Vector2(87,66),67)
+	_prop(actors,"delivery/cartons_stacked",start+Vector2(166,83),42)
+	_prop(actors,"decorations/basket_hand",start+Vector2(121,665),33)
+	_prop(actors,"decorations/cart_shopping",start+Vector2(72,655),50)
+	_prop(actors,"decorations/planter_flowers",start+Vector2(263,710),47)
+	_prop(actors,"decorations/flag_market",start+Vector2(123,713),34)
+	_prop(actors,"decorations/tree_round",start+Vector2(-9,760),77)
+	_prop(actors,"decorations/lamp_street",start+Vector2(441,743),30)
+	if wing == 0:
+		_prop(actors,"decorations/storefront_market_rush",start+Vector2(183,746),142)
+		_prop(actors,"decorations/window_awning",start+Vector2(45,714),63)
+		_prop(actors,"decorations/sign_discount",start+Vector2(281,730),36)
+		_prop(actors,"decorations/plant_hanging",start+Vector2(225,70),30)
+		_prop(actors,"decorations/bench_wood",start+Vector2(390,709),77)
+		_prop(actors,"decorations/plant_broadleaf",start+Vector2(24,473),44)
+	else:
+		_prop(actors,"walls/door_glass_double",start+Vector2(186,718),87)
+		_prop(actors,"decorations/bench_wood",start+Vector2(401,714),77)
+	match wing:
+		1:
+			_prop(actors,"decorations/sign_produce",start+Vector2(263,96),34)
+			_prop(actors,"decorations/planter_flowers",start+Vector2(581,78),53)
+		2:
+			_prop(actors,"decorations/bin_sort_green",start+Vector2(42,91),25)
+			_prop(actors,"decorations/bin_sort_yellow",start+Vector2(79,91),25)
+			_prop(actors,"delivery/pallet_loaded",start+Vector2(218,77),51)
+		3:
+			_prop(actors,"decorations/air_conditioner",start+Vector2(579,68),49)
+			_prop(actors,"decorations/plant_small_palm",start+Vector2(258,88),38)
+		4:
+			_prop(actors,"decorations/air_conditioner",start+Vector2(581,65),51)
+			_prop(actors,"decorations/barrier_rope",start+Vector2(510,659),74)
+			_prop(actors,"decorations/bollard_safety",start+Vector2(69,90),17)
+	queue_redraw()
+
+func _department_sign(actors: Node2D, index: int, feet: Vector2) -> void:
+	var anchor := Node2D.new()
+	anchor.position = feet
+	actors.add_child(anchor)
+	var frame := Node2D.new()
+	anchor.add_child(frame)
+	mount(frame,anchor)
+	var label := Label.new()
+	label.position = Vector2(-93,-84)
+	label.size = Vector2(186,37)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_stylebox_override("normal",ShopTheme.box(TRIMS[index],8))
+	label.add_theme_color_override("font_color",Color("#fff9df"))
+	label.add_theme_font_size_override("font_size",17)
+	label.text = "dept_%d" % index
+	frame.add_child(label)
+
+	var pin := Node2D.new()
+	pin.visible = overview
+	pin.position = feet + Vector2(0,280)
+	pin.z_index = 2000
+	actors.add_child(pin)
+	map_pins.append(pin)
+	var number := Label.new()
+	number.text = str(index+1)
+	number.position = Vector2(-13,-24)
+	number.size = Vector2(26,24)
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.add_theme_stylebox_override("normal",ShopTheme.box(TRIMS[index],12))
+	number.add_theme_color_override("font_color",Color.WHITE)
+	pin.add_child(number)
 
 func mount(visual: Node2D, ground: Node2D, moving := false) -> void:
-	mounted.append(visual)
-	mounts.append(visual.transform)
-	depth_nodes.append(ground)
-	if moving: walkers.append(ground)
-	visual.transform = basis.affine_inverse() * mounts.back()
+	visual.transform = VIEW.affine_inverse() * visual.transform
 	ground.z_index = depth(ground.position)
+	if moving: walkers.append(ground)
 
 func depth(feet: Vector2) -> int:
-	return 800 + roundi((basis * feet).y)
+	return 1400 + roundi((VIEW * feet).y)
 
-func track(view: Viewport, feet: Vector2, scroll_x: float, delta: float, calm: bool, wings: int) -> void:
-	# Returning to the existing wing uses its original orthographic framing.
-	end_props.visible = wings == 1
-	var mix_amount := smoothstep(555.0,837.0,feet.x) if wings > 1 else 0.0
-	var next := Transform2D(VIEW.x.lerp(Vector2.RIGHT,mix_amount),VIEW.y.lerp(Vector2.DOWN,mix_amount),Vector2.ZERO)
-	if not basis.is_equal_approx(next):
-		basis = next
-		var inverse := basis.affine_inverse()
-		for i in range(mounted.size()):
-			mounted[i].transform = inverse * mounts[i]
-			depth_nodes[i].z_index = depth(depth_nodes[i].position)
-	var focus := Vector2(340,365).lerp(feet.clamp(Vector2(75,135),Vector2(700,655)),0.25)
-	var framed := Vector2(335,401) - VIEW * focus
-	var desired := framed.lerp(Vector2(-scroll_x,0),mix_amount)
-	offset = desired if calm or not initialized else offset.lerp(desired,1.0-exp(-delta*8))
+func zoom_by(factor: float) -> void:
+	overview = false
+	magnification = clampf(magnification*factor,0.65,1.55)
+
+func track(view: Viewport, feet: Vector2, delta: float, calm: bool) -> void:
+	if overview != last_overview:
+		last_overview = overview
+		for label in floor_labels: label.visible = not overview
+		for pin in map_pins: pin.visible = overview
+	var width := 680.0*sections
+	var focus := Vector2(clampf(feet.x,330,width-330),365).lerp(feet,0.25)
+	var zoom_target := (1.0 - 0.035*(sections-1))*magnification
+	var center := Vector2(335,401)
+	if overview:
+		focus = Vector2(width/2,345)
+		zoom_target = minf(635.0/(width*VIEW.x.x+740*VIEW.y.x),680.0/(width*absf(VIEW.x.y)+740*VIEW.y.y+100))
+		center = Vector2(340,389)
+	var blend := 1.0 if calm or not initialized else 1.0-exp(-delta*8.0)
+	zoom_now = lerpf(zoom_now,zoom_target,blend)
+	var desired := center - (VIEW*focus)*zoom_now
+	offset = offset.lerp(desired,blend)
 	initialized = true
-	view.canvas_transform = Transform2D(basis.x,basis.y,offset)
+	view.canvas_transform = Transform2D(VIEW.x*zoom_now,VIEW.y*zoom_now,offset)
+	if overview:
+		var inverse := VIEW.affine_inverse().scaled_local(Vector2.ONE/zoom_now)
+		for pin in map_pins:
+			pin.transform = Transform2D(inverse.x,inverse.y,pin.position)
 	for actor in walkers:
-		actor.z_index = depth(actor.position)
+		if actor.visible: actor.z_index = depth(actor.position)

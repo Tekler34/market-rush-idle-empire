@@ -7,16 +7,13 @@ var product: String
 var caption := Label.new()
 var plate := Panel.new()
 var art: Sprite2D
-var units: Array[Sprite2D] = []
 var highlighted := false
-var old_capacity := 0
-var empty := false
 var calm := false
 var pulse := 0.0
 var visual := Node2D.new()
 var display: StockDisplay
-var premium := false
-var previous_stock := -1
+var lane := 0
+var plate_text := ""
 const FOOTPRINT := Rect2(-80, -68, 160, 72)
 const APPROACH := Vector2(0, 39)
 
@@ -33,39 +30,16 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	blocker.position = FOOTPRINT.get_center()
 	add_child(blocker)
 	add_child(visual)
-	premium = at.x < 680
-	if premium:
-		_build_preview(ledger)
-	else:
-		art = Sprite2D.new()
-		var stand := "register"
-		if kind == Kind.DELIVERY:
-			stand = "crates_%s" % (id if id in StoreLedger.STARTERS else "mixed")
-		elif kind == Kind.SHELF:
-			stand = {"bread":"bakery","milk":"dairy","eggs":"dairy","fruit":"produce","vegetables":"produce","frozen":"freezer"}.get(id,"shelf")
-		art.texture = load("res://assets/art/fixtures/%s.tres" % stand) as Texture2D
-		art.scale = Vector2(0.80,0.64)
-		art.position = Vector2(0, -52)
-		visual.add_child(art)
-		if kind == Kind.SHELF:
-			for i in range(8):
-				var item := Sprite2D.new()
-				item.texture = load("res://assets/art/goods/%s.tres" % id) as Texture2D
-				item.scale = Vector2.ONE * 0.25
-				item.position = Vector2(-51 + (i % 4) * 34, -63 + floori(i / 4.0) * 27)
-				visual.add_child(item)
-				units.append(item)
-	plate.position = Vector2(-81, 6 if premium else (-116 if kind == Kind.TILL else -2))
+	lane = floori(at.x/680.0)
+	_build_art(ledger)
+	plate.position = Vector2(-62,5)
 	plate.size = Vector2(162, 29)
 	plate.add_theme_stylebox_override("panel", ShopTheme.box("#fff5db", 12))
 	visual.add_child(plate)
-	if premium:
-		plate.z_as_relative = false
-		plate.z_index = 1870
-		plate.scale = Vector2.ONE * 0.77
-		plate.position.x = -62
-		if product == "milk" and kind == Kind.SHELF:
-			plate.position.x -= 19
+	plate.z_as_relative = false
+	plate.z_index = 1870
+	plate.scale = Vector2.ONE * 0.77
+	if kind == Kind.SHELF: plate.position.x -= 16
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -75,7 +49,7 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	ledger.changed.connect(refresh.bind(ledger))
 	refresh(ledger)
 
-func _build_preview(ledger: StoreLedger) -> void:
+func _build_art(ledger: StoreLedger) -> void:
 	if kind == Kind.SHELF:
 		display = StockDisplay.new()
 		visual.add_child(display)
@@ -83,6 +57,8 @@ func _build_preview(ledger: StoreLedger) -> void:
 		return
 	art = Sprite2D.new()
 	art.texture = preload("res://assets/premium/checkout/checkout_standard.png") if kind == Kind.TILL else preload("res://assets/premium/delivery/pallet_empty.png")
+	if kind == Kind.TILL and lane > 0:
+		art.texture = preload("res://assets/premium/checkout/checkout_lane_two.png") if lane == 1 else preload("res://assets/premium/checkout/checkout_standard.png")
 	art.centered = false
 	art.offset = Vector2(-art.texture.get_width()*0.5,-art.texture.get_height()+4)
 	art.scale = Vector2.ONE * (126.0 if kind == Kind.TILL else 127.0) / art.texture.get_width()
@@ -104,24 +80,20 @@ func refresh(ledger: StoreLedger) -> void:
 	set_process(highlighted and not calm)
 	if kind == Kind.SHELF:
 		caption.text = "%s  %d/%d" % [tr(("shelf_" if product in StoreLedger.STARTERS else "p_") + product), ledger.stock[product], ledger.capacity[product]]
-		if old_capacity != ledger.capacity[product]:
-			old_capacity = ledger.capacity[product]
-			if not premium: art.self_modulate = Color.WHITE if old_capacity == 8 else Color("#ffedbd")
-		empty = ledger.stock[product] == 0
-		if display: display.refresh(ledger.stock[product],ledger.capacity[product],calm)
-		for i in range(units.size()):
-			var show_unit := i < ceili(8.0 * int(ledger.stock[product]) / int(ledger.capacity[product]))
-			if show_unit and not units[i].visible and previous_stock >= 0 and not calm:
-				units[i].scale = Vector2.ONE*0.17
-				create_tween().tween_property(units[i],"scale",Vector2.ONE*0.25,0.18).set_trans(Tween.TRANS_BACK)
-			units[i].visible = show_unit
-		previous_stock = ledger.stock[product]
+		display.refresh(ledger.stock[product],ledger.capacity[product],calm)
 	elif kind == Kind.DELIVERY:
 		caption.text = tr("delivery_" + product) if product in StoreLedger.STARTERS else tr("crate_for") % tr("p_" + product)
 		if ledger.depot[product] > 0:
 			caption.text += "  ×%d" % ledger.depot[product]
 	else:
-		caption.text = tr("till")
+		caption.text = tr("till") + "  %02d" % (lane+1)
+	if plate_text != caption.text:
+		plate_text = caption.text
+		var font := caption.get_theme_font("font")
+		var text_width := font.get_string_size(plate_text,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x
+		plate.size.x = maxf(117,text_width+20)
+		plate.position.x = -plate.size.x*plate.scale.x*0.5
+		if kind == Kind.SHELF: plate.position.x -= 32.0
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -139,10 +111,6 @@ func _draw() -> void:
 		draw_arc(point, 18, 0, TAU, 32, Color("#a86b34"), 5, true)
 		draw_circle(point, 13, Color("#ffd884"), true, -1, true)
 		draw_colored_polygon(PackedVector2Array([point+Vector2(-7,2), point+Vector2(0,-5), point+Vector2(7,2), point+Vector2(0,6)]), Color("#9a602d"))
-	elif empty and not premium:
-		draw_circle(Vector2(77, -101), 10, Color("#f3c169"), true, -1, true)
-		draw_line(Vector2(77,-106), Vector2(77,-101), Color("#78512f"), 2.5)
-		draw_circle(Vector2(77,-97), 1.4, Color("#78512f"))
 
 func work_point() -> Vector2:
 	return Vector2(-62, 39) if kind == Kind.TILL else APPROACH

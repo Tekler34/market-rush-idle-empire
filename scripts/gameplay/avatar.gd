@@ -11,7 +11,12 @@ var pose := "idle"
 var appearance: Texture2D
 var gait_row := 0
 var last_tile := -1
-const PEOPLE := ["keeper","cashier","stocker","warehouse","manager","regular","impatient","bargain","vip","millionaire","influencer","bulk","mischief","confused","golden","robot"]
+const WARDROBE: CharacterWardrobe = preload("res://resources/characters/cast.tres")
+var pack: MarketCharacterLook
+var animated: AnimatedSprite2D
+var external_state := ""
+var external_direction := "front"
+var last_calm := false
 const DIRECTIONS := ["front","back","side","rear"]
 var gesture_time := 0.0
 var gesture_name := ""
@@ -36,8 +41,44 @@ func dress(id: String, group := "people") -> void:
 		portrait.region_enabled = false
 		portrait.texture = appearance
 		last_tile = -1
-		gait_row = PEOPLE.find(id) if group == "people" else 16+MarketPresentation.OUTFITS.keys().find(id)
+		gait_row = maxi(0, WARDROBE.stride_order.find(group+"/"+id))
+		apply_pack(WARDROBE.packs.get(group+"/"+id))
 		costume = path
+
+func apply_pack(look: MarketCharacterLook) -> void:
+	pack = look if look and look.frames and look.clip("idle","front") != &"" else null
+	portrait.visible = pack == null
+	if animated: animated.visible = pack != null
+	if not pack: return
+	if not animated:
+		animated = AnimatedSprite2D.new()
+		add_child(animated)
+		move_child(animated,0)
+		animated.centered = false
+		animated.frame_changed.connect(_align_pack)
+	animated.sprite_frames = pack.frames
+	animated.scale = Vector2.ONE*89.6/pack.source_height
+	external_state = ""
+	_play_pack("idle","front")
+
+func _align_pack() -> void:
+	if not pack or not pack.frames.has_animation(animated.animation): return
+	if animated.frame >= pack.frames.get_frame_count(animated.animation): return
+	var texture := pack.frames.get_frame_texture(animated.animation,animated.frame)
+	if texture: animated.offset = -texture.get_size()*pack.feet_pivot
+
+func _play_pack(action: String, direction: String) -> void:
+	if external_state == action and external_direction == direction and last_calm == calm: return
+	external_state = action
+	external_direction = direction
+	last_calm = calm
+	var clip_name := pack.clip(action,direction)
+	if clip_name == &"": return
+	animated.play(clip_name)
+	if calm:
+		animated.pause()
+		animated.frame = 0
+	_align_pack()
 
 func gesture(action: String, duration := 0.4) -> void:
 	gesture_name = action
@@ -73,7 +114,12 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 	if speed > 3: pose = "carry" if carrying else ("run" if speed > 240 else "walk")
 	if gesture_time > 0: pose = gesture_name
 	if absf(movement.x) > 3: facing = signf(movement.x)
-	if is_keeper and costume.ends_with("/classic.tres"):
+	if pack:
+		var direction := external_direction
+		if speed > 3:
+			direction = ("right" if movement.x > 0 else "left") if absf(movement.x)>absf(movement.y) else ("back" if movement.y<0 else "front")
+		_play_pack(pose,direction)
+	if is_keeper and not pack and costume.ends_with("/classic.tres"):
 		var frame := "front"
 		if speed > 3:
 			frame = "back" if movement.y < -absf(movement.x) else ("rear" if movement.y < -15 else ("side" if absf(movement.x)>absf(movement.y) else "front"))
@@ -125,8 +171,9 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 			parcel.position.x = facing*(15+floori(i/5.0)*10)
 			parcel.position.y = -32-8*(i%5)-lift
 			parcel.rotation = -lean
+			var body: Node2D = animated if pack else portrait
 			var behind := movement.y < -absf(movement.x)
-			if behind != (parcel.get_index() < portrait.get_index()):
+			if behind != (parcel.get_index() < body.get_index()):
 				move_child(parcel,0 if behind else -1)
 
 func _draw() -> void:

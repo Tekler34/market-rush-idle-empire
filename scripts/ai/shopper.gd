@@ -91,7 +91,7 @@ func _preference() -> String:
 	return choice
 
 func checkout_head() -> Vector2:
-	return HEAD + Vector2(680 * home, 0)
+	return ShopRules.lane_head(home)
 
 func deactivate() -> void:
 	visible = false
@@ -176,7 +176,7 @@ func _to_queue() -> void:
 func _follow_queue() -> void:
 	queue_slot = ledger.slot(ticket_id)
 	if queue_slot >= 0:
-		_walk(State.TO_CHECKOUT, checkout_head() + Vector2(-51 * (queue_slot % 8), 34 * mini(1, floori(queue_slot / 8.0))))
+		_walk(State.TO_CHECKOUT, ShopRules.queue_spot(home,queue_slot))
 
 func start_payment() -> bool:
 	if state != State.QUEUEING or ledger.slot(ticket_id) != 0:
@@ -229,7 +229,7 @@ func _arrive() -> void:
 		State.LEAVING, State.UNHAPPY: deactivate()
 
 func _draw() -> void:
-	var camera := get_viewport().canvas_transform
+	var camera := PremiumRoom.VIEW
 	camera.origin = Vector2.ZERO
 	draw_set_transform_matrix(camera.affine_inverse().scaled_local(Vector2.ONE*0.78))
 	if personality in ["confused","mischief","millionaire"] and state in [State.BROWSING,State.LEAVING]:

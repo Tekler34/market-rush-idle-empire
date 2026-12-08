@@ -1,3 +1,38 @@
+# Five connected departments · v0.4.6-beta
+
+From Play or Continue, walk across each purchased boundary or tap the map, then the number of an open department. Drag to walk in the view direction and pinch the floor to adjust local zoom. The overview fits the whole property. Tapping a department visits it through the existing store navigation. Follow mode keeps individual shoppers and product units readable.
+
+![Five stages in purchase order](visual/expansion-046/five-stages.jpg)
+
+| Store after purchase | Department added | Gameplay capture, 1080 × 1920 |
+| --- | --- | --- |
+| Neighborhood Grocery | Bakery and dairy, first receiving station and staffed till | [Opening shop](visual/expansion-046/stage-1.png) |
+| Mini Market | Farm stand with fruit and eggs | [Farm department](visual/expansion-046/stage-2.png) |
+| Supermarket | Vegetables, bottled water and chocolate | [Grocery aisles](visual/expansion-046/stage-3.png) |
+| Hypermarket | Juice and coffee, fourth checkout | [Beverage department](visual/expansion-046/stage-4.png) |
+| Market Empire | Frozen food and electronics, fifth checkout | [Final department](visual/expansion-046/stage-5.png) |
+
+[Stocked shelves](visual/expansion-046/stocked.png) · [Busy shop](visual/expansion-046/busy.png) · [Checkout concourse](visual/expansion-046/checkouts.png) · [Staff at work](visual/expansion-046/automation.png) · [Black Friday](visual/expansion-046/black-friday.png) · [Empire overview](visual/expansion-046/overview.png)
+
+## Layout and inventory
+
+ShopRules owns walkable coordinates, queue heads and queue spots. PremiumRoom projects those coordinates into a shared 2D basis for all five rooms. Ground anchors determine depth, station placement and sorting. The two final registers share a concourse with queues approaching from opposite directions. The opening shop has a delivery strip, paved entrance, working register and two sellable displays. Each purchased wing adds architecture, equipment, signs and checkout space. Product licenses still determine which stations can sell.
+
+Each active fixture uses a bare cabinet and one facing per unit recorded by the ledger. Reserving holds the item on its shelf until collection. A transfer from a stocker or keeper adds a facing at the receiving end. Produce stands and freezer wells use empty derivatives of the supplied art. The carried stack, carton and HUD use the same product ID. The before-and-after postcard pairs an opening-store capture with the current shop viewport.
+
+## Installing the next character pack
+
+1. Import uniformly scaled, transparent directional frames. Create a Godot SpriteFrames resource with an `idle_front` or `idle` base. Name additional clips with the action and direction, e.g. `walk_left`, `carry_back`, `work_front` or `scan_right`. Expressive clips use their reaction name.
+2. Create a MarketCharacterLook resource with the frames, the normalized foot pivot (default 0.5, 0.94) and the original frame height (default 224). Use the same ground contact across frames.
+3. Add the look to the `packs` dictionary in [cast.tres](../resources/characters/cast.tres), using the existing roster key such as `people/cashier`, `people/vip` or `outfits/classic`. The roster covers the keeper, four employee roles, ten personalities, robot and eight outfits. The current illustrated cast serves entries without a replacement.
+4. Run `tests/departments.gd` and inspect the new frames in both travel directions, at checkout, while carrying, and with reduced motion. Clip lookup tries the exact action/direction, action, broader work or walk family, then idle. Sharing, save IDs, navigation and collisions use the existing gameplay identities.
+
+The gallery uses real rendered scenes with staged progression and stock. For a repeatable desktop capture set `MARKET_CAPTURE_DIR` to a writable folder and run the Godot editor binary with `--position 0,0 --script res://tools/department_capture.gd` on a display that supports the portrait window. Pass `-- --opening-art` to also export the opening postcard crop. [Validation and limitations](VISUAL_QA.md)
+
+## Historical first-store approval
+
+
+
 # First supermarket visual preview · v0.4.5-beta
 
 The approval scene is the ordinary neighborhood shop reached through Play or Continue. The opening floor uses the supplied architecture, bakery, dairy, pallets, register, produce stand, freezer and entrance. A second wing can still open through the office. The physical opening between the two art styles makes it possible to review the transition before commissioning later floors.

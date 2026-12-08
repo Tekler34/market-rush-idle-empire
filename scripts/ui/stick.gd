@@ -2,6 +2,11 @@ class_name FloorStick
 extends Control
 
 signal moved(direction: Vector2)
+signal zoomed(factor: float)
+var secondary := -1
+var primary_at := Vector2.ZERO
+var secondary_at := Vector2.ZERO
+var pinch_span := 0.0
 var finger := -1
 var origin := Vector2.ZERO
 var knob := Vector2.ZERO
@@ -12,16 +17,39 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
-		if touch.pressed and finger == -1:
-			_begin(touch.index, touch.position)
-		elif not touch.pressed and touch.index == finger:
-			release()
+		if touch.pressed:
+			if finger == -1:
+				_begin(touch.index,touch.position)
+				primary_at = touch.position
+			elif secondary == -1 and touch.index != finger:
+				secondary = touch.index
+				secondary_at = touch.position
+				pinch_span = maxf(primary_at.distance_to(secondary_at),1.0)
+				knob = Vector2.ZERO
+				moved.emit(knob)
+				queue_redraw()
+		elif touch.index == secondary:
+			secondary = -1
+			origin = primary_at
+		elif touch.index == finger:
+			if secondary == -1: release()
+			else:
+				finger = secondary
+				secondary = -1
+				primary_at = secondary_at
+				origin = primary_at
 		accept_event()
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
-		if drag.index == finger:
-			_drag(drag.position)
-			accept_event()
+		if drag.index != finger and drag.index != secondary: return
+		if drag.index == finger: primary_at = drag.position
+		else: secondary_at = drag.position
+		if secondary != -1:
+			var distance := maxf(1.0,primary_at.distance_to(secondary_at))
+			zoomed.emit(distance/pinch_span)
+			pinch_span = distance
+		else: _drag(drag.position)
+		accept_event()
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
 		if button.button_index == MOUSE_BUTTON_LEFT:
@@ -46,13 +74,14 @@ func _drag(point: Vector2) -> void:
 	queue_redraw()
 
 func release() -> void:
+	secondary = -1
 	finger = -1
 	knob = Vector2.ZERO
 	moved.emit(Vector2.ZERO)
 	queue_redraw()
 
 func _draw() -> void:
-	if finger == -1:
+	if finger == -1 or secondary != -1:
 		return
 	draw_circle(origin, RADIUS, Color("#28584e57"), true, -1, true)
 	draw_arc(origin, RADIUS, 0, TAU, 48, Color("#fff4d9ce"), 3, true)

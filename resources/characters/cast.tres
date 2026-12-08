@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="CharacterWardrobe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/character_wardrobe.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stride_order = PackedStringArray("people/keeper", "people/cashier", "people/stocker", "people/warehouse", "people/manager", "people/regular", "people/impatient", "people/bargain", "people/vip", "people/millionaire", "people/influencer", "people/bulk", "people/mischief", "people/confused", "people/golden", "people/robot", "outfits/classic", "outfits/baker", "outfits/garden", "outfits/courier", "outfits/berry", "outfits/midnight", "outfits/golden", "outfits/director")

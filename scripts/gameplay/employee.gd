@@ -14,6 +14,7 @@ var key := ""
 var product := ""
 var buyer: MarketShopper
 var turn := 0
+var round_wing := 0
 
 func setup(id: String, shop: ShopWorld) -> void:
 	role = id
@@ -57,21 +58,31 @@ func _physics_process(delta: float) -> void:
 			while store.take_unit(product, store.staff_bag, limit):
 				pass
 			avatar.display_goods(store.staff_bag)
+			avatar.gesture("pickup")
 			if store.staff_bag.is_empty():
 				_finish()
 			else:
 				_walk(Job.FILL, world.shelf_points[product])
 		Job.FILL:
+			avatar.gesture("fill")
+			var previous := store.staff_bag.size()
 			while store.put_unit(product, store.staff_bag):
 				pass
+			if previous > store.staff_bag.size() and not store.reduced_motion:
+				for fixture in world.fixtures:
+					if fixture.kind == ShopFixture.Kind.SHELF and fixture.product == product:
+						world._place_product(fixture,avatar)
+						break
 			_finish()
 		Job.DELIVER:
+			avatar.gesture("pickup")
 			store.bulk_delivery(product, 2 + store.staff[role] + store.upgrades.get("efficiency", 0))
 			_finish()
 		Job.INSPECT:
 			store.boost_time = 3.0 + 3.0 * store.staff[role]
 			_finish()
 		Job.SCAN:
+			avatar.gesture("scan",0.18)
 			if not world.serve(buyer, delta * efficiency,true):
 				_finish()
 
@@ -108,7 +119,8 @@ func _choose() -> void:
 				_assign(role + ":" + product, next, world.delivery_points[product])
 		"manager":
 			turn = (turn + 1) % 2
-			var stop := Vector2(335, 350 if turn == 0 else 585)
+			if turn == 0: round_wing = (round_wing+1) % store.wings
+			var stop := Vector2(680*round_wing+322,130 if turn==0 else 585)
 			_assign("inspection", Job.INSPECT, stop)
 
 func _assign(task: String, next: Job, destination: Vector2) -> void:

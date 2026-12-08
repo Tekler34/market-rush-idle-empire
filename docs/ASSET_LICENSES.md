@@ -1,3 +1,7 @@
+# Five-department additions
+
+The produce deck, freezer well and entrance lamp derive from the previously supplied environment pack. The soft light mask is generated artwork. The opening postcard image is a capture of the running game using those same sources. [File inventory and provenance](ASSET_VALIDATION.md)
+
 # Additional supplied assets · v0.4.5-beta
 
 The user supplied Market Rush Asset Pack v1.0 and the RGBA file named *Renkli Market Ürünleri Sprite Sheet.png* for project integration. The preview uses the supplied art, extracted product cutouts and documented derivatives. The bakery combines the empty rack and the original illustrated crest. The dairy cabinet reuses its own metal and lip textures. Window fronts, coping and the four rectified ground faces sample the supplied architecture.

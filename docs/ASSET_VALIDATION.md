@@ -1,3 +1,21 @@
+# Expanded department assets · v0.4.6-beta
+
+The premium tree contains 124 decoded images totaling 3,529,113 encoded bytes. The 119 existing manifest records remain covered by the previous preview suite. The five additional runtime images were independently decoded and their native dimensions inspected. The four sprite additions have alpha values spanning 0 to 255. [Gallery of integrated assets](PREMIUM_ASSET_INTEGRATION.md)
+
+| Additional asset | Size | Source and use |
+| --- | ---: | --- |
+| shelves/produce_empty.png | 227 × 188 | Supplied produce stand with an empty sloping deck assembled from the supplied wooden shelf. |
+| refrigerators/freezer_empty.png | 166 × 168 | Supplied blue chest with its two wells lined from the empty metal surface of the dairy cabinet. |
+| decorations/porch_light.png | 27 × 42 | Alpha-masked facade lamp, mounted at the entrance. |
+| floors/penumbra.png | 96 × 96 | Soft reusable alpha mask for contact shadows and lighting. |
+| cards/opening.webp | 442 × 481 | RGB crop of the running first wing for the opening half of the comparison postcard. |
+
+[Department artwork script](../tools/department_art.py) reconstructs the two cabinets and entrance lamp. Fixture tests exercise each product's stock count from empty through full, including reservations, collection and restocking. Five-stage route tests cover the physical footprints used by staff and customers. Existing art, audio and localized gameplay data are shared across departments. The separately planned character pack was unavailable for this build. Its loader and animation fallbacks were exercised with a test SpriteFrames resource.
+
+## First-store asset inventory
+
+
+
 # Supplied artwork validation · v0.4.5-beta
 
 | Input or output | Result |

@@ -3,6 +3,7 @@ extends Node2D
 
 var subject := ""
 var textures: Dictionary[String,Texture2D] = {}
+var moment: Texture2D
 var store: StoreLedger
 const MINT := Color("#376654")
 const PAPER := Color("#fff4d8")
@@ -17,6 +18,17 @@ static func render(parent: Node,s: StoreLedger,topic: String) -> Image:
 	var card := MarketStory.new()
 	card.store = s
 	card.subject = topic
+	var host := parent
+	while host and not host.has_node("ShopView"): host = host.get_parent()
+	if host:
+		var shop_view := host.get_node("ShopView") as SubViewport
+		var mode := shop_view.render_target_update_mode
+		shop_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		var snapshot := shop_view.get_texture().get_image()
+		shop_view.render_target_update_mode = mode
+		if snapshot and not snapshot.is_empty(): card.moment = ImageTexture.create_from_image(snapshot)
+	if not card.moment: card.moment = preload("res://assets/premium/cards/opening.webp")
 	view.add_child(card)
 	parent.add_child(view)
 	await RenderingServer.frame_post_draw
@@ -41,29 +53,15 @@ func _draw() -> void:
 	draw_rect(Rect2(92,736,896,602),Color("#e7e7c9"))
 	if subject == "compare":
 		for side in range(2):
-			var wing := 0 if side == 0 else store.wings-1
 			var left := 106+side*437
-			var finish := "" if side == 0 or store.style.values.theme == "classic" else "interiors/%s/" % store.style.values.theme
-			picture("art/%sfloor_%d.webp" % [finish,wing],Rect2(left,764,421,458))
-			var product: String = ShopRules.WINGS[wing][0]
-			var fixture: String = {"bread":"bakery","fruit":"produce","vegetables":"produce","juice":"shelf","frozen":"freezer"}.get(product,"shelf")
-			picture("art/fixtures/"+fixture+".tres",Rect2(left+190,890,182,174))
-			if side == 1 and store.stock.has(product):
-				for i in range(mini(3,int(store.stock[product]))):
-					picture("art/goods/"+product+".tres",Rect2(left+208+39*i,953,40,40))
-			picture("art/fixtures/register.tres",Rect2(left+169,1037,180,160))
-			var person := "people/keeper" if side == 0 else "outfits/"+String(store.style.values.outfit)
-			if side == 1 and not store.staff.is_empty(): person = "people/"+String(store.staff.keys()[0])
-			picture("art/"+person+".tres",Rect2(left+53,976,124,124))
+			var frame := preload("res://assets/premium/cards/opening.webp") if side == 0 else moment
+			draw_texture_rect(frame,Rect2(left,764,421,458),false)
 			var label := tr("before") if side == 0 else tr("after")
 			draw_string(ThemeDB.fallback_font,Vector2(left,1300),label,HORIZONTAL_ALIGNMENT_CENTER,421,46,MINT)
 	else:
-		var dir := "" if store.style.values.theme == "classic" else "interiors/%s/" % store.style.values.theme
-		picture("art/%sfloor_%d.webp" % [dir,store.wings-1],Rect2(93,737,894,600))
-		picture("art/fixtures/bakery.tres",Rect2(118,835,270,270))
-		picture("art/fixtures/register.tres",Rect2(678,978,265,265))
-		for i in range(mini(3,store.stock.size())):
-			picture("art/goods/"+String(store.stock.keys()[i])+".tres",Rect2(155+i*61,938,62,62))
+		# Crop uniformly to fill the postcard window with the actual shop at share time.
+		var height := moment.get_width()*600.0/894.0
+		draw_texture_rect_region(moment,Rect2(93,737,894,600),Rect2(0,(moment.get_height()-height)*0.5,moment.get_width(),height))
 		var art: String = {"team":"people/cashier","rare":"people/"+(store.book.last_rare if store.book.last_rare!="" else "golden"),"rush":"badges/events","revenue":"badges/revenue","wing":"badges/expansions"}.get(subject,"outfits/"+String(store.style.values.outfit))
 		if subject.begins_with("stamp/"): art = "badges/"+subject.trim_prefix("stamp/").get_slice("_",0)
 		picture("art/"+art+".tres",Rect2(356,837,368,368))

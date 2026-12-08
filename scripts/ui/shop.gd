@@ -2,6 +2,8 @@ extends Control
 
 @onready var world: ShopWorld = $ShopView/Store
 var sheet := Control.new()
+var camera_button := Button.new()
+var wing_picker := HBoxContainer.new()
 var stick := FloorStick.new()
 var display_font := SystemFont.new()
 var body_font := SystemFont.new()
@@ -71,6 +73,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	world.ledger.changed.connect(_refresh)
 	stick.moved.connect(_steer)
+	stick.zoomed.connect(_zoom_camera)
 	language.pressed.connect(_toggle_language)
 	shop_services()
 	world.ledger.book.rotate_day(Time.get_date_string_from_system())
@@ -166,6 +169,18 @@ func _build() -> void:
 	_place(sheet, shop_image, 20, 276, 680, 740)
 	_place(sheet, stick, 20, 276, 680, 740)
 	stick.mouse_filter = Control.MOUSE_FILTER_STOP
+	var camera_controls := Control.new()
+	_place(sheet,camera_controls,32,948,656,65)
+	MarketFront.make_button(camera_controls,camera_button,Rect2(492,0,164,56),"#fff2ce",Color("#234f3d"),18)
+	camera_button.pressed.connect(_toggle_camera)
+	camera_controls.add_child(wing_picker)
+	wing_picker.add_theme_constant_override("separation",5)
+	for i in range(5):
+		var select := Button.new()
+		MarketFront.make_button(wing_picker,select,Rect2(0,0,58,56),"#e1edda",Color("#234f3d"),22)
+		select.custom_minimum_size = Vector2(58,56)
+		select.text = str(i+1)
+		select.pressed.connect(_map_visit.bind(i))
 	var ledger_bar := _panel(sheet, 23, 1032, 674, 91, "#fffaeb", 22)
 	var icons := ["basket", "queue", "receipt"]
 	for i in range(3):
@@ -327,6 +342,26 @@ func _layout() -> void:
 	front.position = sheet.position
 	front.frame_background(size)
 
+func _toggle_camera() -> void:
+	world.room.overview = not world.room.overview
+	stick.release()
+	_camera_controls()
+
+func _map_visit(wing: int) -> void:
+	world.room.overview = false
+	_visit_wing(wing)
+	_camera_controls()
+
+func _zoom_camera(factor: float) -> void:
+	world.room.zoom_by(factor)
+	_camera_controls()
+
+func _camera_controls() -> void:
+	camera_button.text = tr("view_follow" if world.room.overview else "view_overview")
+	wing_picker.visible = world.room.overview
+	for i in range(wing_picker.get_child_count()):
+		wing_picker.get_child(i).visible = i < world.ledger.wings
+
 func _steer(direction: Vector2) -> void:
 	world.keeper.stick = direction
 
@@ -354,6 +389,7 @@ func _display_cash(value: int) -> void:
 	balance.text = formatted
 
 func _refresh() -> void:
+	_camera_controls()
 	var ledger := world.ledger
 	if ledger.money != cash_display:
 		var start := cash_display if cash_display >= 0 else ledger.money

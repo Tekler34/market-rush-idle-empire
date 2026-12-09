@@ -5,7 +5,7 @@ const CELL := 12
 var grid := AStarGrid2D.new()
 
 func bake(fixtures: Array[ShopFixture], wings := 1) -> void:
-	var area := DepartmentLayout.bounds(wings)
+	var area := DepartmentLayout.bounds(wings).merge(DepartmentLayout.APRON)
 	var low := Vector2i((area.position/CELL).floor())
 	var high := Vector2i((area.end/CELL).ceil())
 	grid.region = Rect2i(low,high-low)
@@ -20,7 +20,7 @@ func bake(fixtures: Array[ShopFixture], wings := 1) -> void:
 			var cell := Vector2i(x, y)
 			var point := grid.get_point_position(cell)
 			var wing := DepartmentLayout.department(point)
-			var solid := wing < 0 or wing >= wings
+			var solid := (wing < 0 or wing >= wings) and not DepartmentLayout.APRON.has_point(point)
 			for wall in blockers:
 				if wall.has_point(point):
 					solid = true

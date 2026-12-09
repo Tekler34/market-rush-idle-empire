@@ -1,3 +1,11 @@
+# v0.4.10-beta · Building, forecourt and UI corrections
+
+Replaced the miniature facade with a continuous building around the actual sales floor. The entrance slides open for actors, front bays fade when necessary and new departments remove the former exterior. A dedicated northern service court, landscaped sidewalks, marked car park and cart corral now follow the purchased geometry. Hiring cards wrap to their content and the mission banner wraps within its allocated width in both languages. Development and review remain on `feature/premium-asset-integration`.
+
+The baseline comprised 3,205 counted assertions plus the playable shift. The final 13 suites reported **3,813 passed assertions and zero failures**, including 548 in the new environment suite. The existing UI/map suite performs 60 extra boundary assertions against the split entrance. Both baseline and final shift tests made their first sale after 10.77 simulated seconds. Source changes cover the district and facade, layout walls, shopper routing, localized UI layout, export metadata, atlas builder, capture and tests. Schema 4 and the economy tables retain their prior values.
+
+The Android debug package is `org.marketrush.idleempire`, version 0.4.10, code 10, arm64-v8a and x86_64. The build output, installed APK and Windows Desktop copy matched SHA-256 `8ee366f2484dabd3a3e2f7e261ecce40a7ab0b119374a74777c2e29cba61ee03` (87,417,782 bytes). The APK was delivered locally. Owner visual approval is pending. [Screenshots, video, profiling and limitations](VISUAL_QA.md) · [Implementation](ENVIRONMENT_ARCHITECTURE.md)
+
 # v0.4.9-beta · Full-screen market and two-axis expansion
 
 The owner review build is on feature/premium-asset-integration. The Godot world now fills the portrait surface. A shared department map drives the five shop floors, barriers, reservations' destinations, staff paths, checkout lanes and camera. Four illustrated buttons open the existing management systems. Source changes span scripts/ui, scripts/gameplay, scripts/ai and the lane-position helpers in scripts/economy/rules.gd. Inventory, merchandise prices, employment costs, personality probabilities, population caps, Black Friday rules and schema 4 remain compatible.

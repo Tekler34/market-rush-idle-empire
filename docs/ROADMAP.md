@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.4.10-beta review
+
+Review the facade during normal follow play, its cutaway when a shopper passes behind it, and the loading/parking layout at the five-department stage. The next decision is owner visual approval. A dedicated management-menu art pack, bespoke storefront corner/door art and physical-device performance validation remain open. [Visual review](VISUAL_QA.md)
+
 | Milestone | Status | Outcome |
 | --- | --- | --- |
 | 1 · Prototype | Delivered | Portable store scene, original art, touch and keyboard movement, bread and milk, reservations and paid checkout |

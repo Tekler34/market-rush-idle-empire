@@ -31,9 +31,11 @@ static func button(node: Button, id: String) -> void:
 		var surface := skin("buttons/"+id+"_"+frame,39).duplicate() as StyleBoxTexture
 		surface.content_margin_top = 7
 		surface.content_margin_bottom = 7
+		if state == "disabled": surface.modulate_color = Color("#495e68")
 		node.add_theme_stylebox_override(state,surface)
 	for state: String in ["font_color","font_disabled_color","font_pressed_color","font_hover_color","font_hover_pressed_color"]:
 		node.add_theme_color_override(state,Color.WHITE)
+	node.add_theme_color_override("font_disabled_color",Color("#fff5db"))
 	node.add_theme_color_override("font_outline_color",Color("#293f35"))
 	node.add_theme_constant_override("outline_size",4)
 	node.add_theme_font_size_override("font_size",24)

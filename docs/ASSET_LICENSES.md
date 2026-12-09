@@ -1,5 +1,9 @@
 # Customer artwork · v0.4.8-beta
 
+## Owner-supplied environment pack v6 and delivery truck
+
+The owner supplied the concept and 12 prototype cutouts for Market Rush. The archive contains no separate license grant for redistribution as a standalone asset pack. The runtime uses selected remasked and rectified derivatives, original modular elevations and existing project props. The citrus truck was created for this project with OpenAI image generation. The brief specified a compact cream and green delivery vehicle, an original orange-fruit emblem, high-angle cartoon perspective and a transparent background. Its runtime master is preserved in the shared atlas. [Source validation and reproducible import](ASSET_VALIDATION.md)
+
 ## Owner-supplied UI pack v5
 
 The interface component PNGs were supplied in Market_Rush_Asset_Pack_v5.0.zip for this project. The README describes original vector approximations. The project uses the supplied images under assets/premium/ui. No additional source-art license was included in the archive.

@@ -28,7 +28,7 @@ var thought := ""
 var waiting_point := Vector2.ZERO
 var home := 0
 var door := Vector2.ZERO
-const DOOR := Vector2(187, 663)
+const DOOR := DepartmentLayout.ENTRY
 const HEAD := Vector2(510, 603)
 
 func setup(index: int, store: StoreLedger, map: ShopAisles, fronts: Dictionary[String, Vector2]) -> void:
@@ -64,7 +64,7 @@ func enter(first: bool, visitor := "") -> void:
 			create_tween().tween_property(self,"scale",Vector2.ONE,0.32).set_trans(Tween.TRANS_BACK)
 	home = 0 if first else rng.randi_range(0, ledger.wings - 1)
 	if event_guest: home = int(ledger.book.event.get("wing",home))
-	door = DOOR + DepartmentLayout.origin(home)
+	door = DOOR
 	position = door
 	favorite = "bread" if first else _preference()
 	var price := int(ledger.catalog.products[favorite].sale)
@@ -211,6 +211,8 @@ func _physics_process(delta: float) -> void:
 		movement = (position - previous) / delta
 		if position.distance_squared_to(route[waypoint]) < 0.1:
 			waypoint += 1
+			# The watchdog measures stalled travel between points, including long cross-store routes.
+			travel_limit = 10.0
 			if waypoint == route.size():
 				_arrive()
 	avatar.animate(delta, movement, state == State.BROWSING or state == State.PAYING)

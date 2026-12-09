@@ -5,6 +5,9 @@ extends RefCounted
 const GRID := [Vector2i(0,0), Vector2i(1,0), Vector2i(0,-1), Vector2i(1,-1), Vector2i(2,-1)]
 const CELL := Vector2(680,824)
 
+const APRON := Rect2(109,800,156,64)
+const ENTRY := Vector2(187,832)
+
 static func origin(index: int) -> Vector2:
 	return Vector2(GRID[index]) * CELL
 
@@ -30,7 +33,14 @@ static func walls(count: int) -> Array[Rect2]:
 		if not adjacent(i, Vector2i.RIGHT, count):
 			result.append(Rect2(at+Vector2(656,0),Vector2(24,CELL.y)))
 		if not adjacent(i, Vector2i.DOWN, count):
-			result.append(Rect2(at+Vector2(0,800),Vector2(680,24)))
+			if i == 0:
+				result.append(Rect2(0,800,109,24))
+				result.append(Rect2(265,800,415,24))
+				result.append(Rect2(109,824,8,40))
+				result.append(Rect2(257,824,8,40))
+				result.append(Rect2(109,855,156,9))
+			else:
+				result.append(Rect2(at+Vector2(0,800),Vector2(680,24)))
 		if adjacent(i, Vector2i.UP, count):
 			# Both service banks share a five-panel-wide central cross aisle.
 			result.append(Rect2(at,Vector2(170,76)))

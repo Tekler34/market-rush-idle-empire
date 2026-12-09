@@ -1,0 +1,27 @@
+# The Market Rush building and its street
+
+## Layout
+
+The purchased indices still refer to the same five DepartmentLayout grid cells. Each cell is 680 × 824 ground units. The bounding rectangle of the final L-shaped block measures 2,040 × 1,648 (1.238 width/depth). The exterior rebuilds from the union of the purchased cells after each purchase and at startup. A department side with a purchased neighbor emits zero facade bays. A facade run ends at the exact next corner. ShopWorld separately rebuilds its collision bodies and aisle grid from the same department topology.
+
+PremiumRoom owns the ground pass. MarketDistrict owns the outdoor set and facade instances under Actors so they can sort against moving characters. A rebuild removes the previous set from the tree before inserting the next. The permanent main entrance spans x=109…265 on the initial south wall at y=824. The physical apron extends to y=864. Customers enter and leave at (187,832). Their chosen department still determines their shopping list and checkout lane. The route watchdog resets when a customer reaches a waypoint. A stationary customer still times out, while a moving customer can traverse a long cross-store route.
+
+## Facades, receiving and the forecourt
+
+Each MarketFacadeBay has a ground start/end pair and an upright elevation axis derived from the inverse camera basis. The bays draw glass or plaster, masonry piers and coping. Street-facing bays carry a projecting striped fabric canopy. The entrance bay carries the brand sign and two separately animated sliding leaves. Rear clerestories, department nameplates and lamps share the wall transform. The dock occupies the north face of the west receiving bank. It moves to department 2 when that bank expands north.
+
+Store departments keep their existing fixtures, fixtures' ground collision, checkout approaches and real stock displays. A recessed timber receiving strip and a separate shelf floor band distinguish deliveries from shopping. Fixture quantity plates appear on approach or at a tutorial target. The overview retains its department pins.
+
+The forecourt groups the shopping carts beside the public entry, provides a striped crossing, transfer aisle, wheel stops and planted traffic islands. Paved sidewalks extend around the perimeter. The truck, pallets, cars, planters, benches, trees and lamps draw outside the active floor. Vehicles are static. The truck and rear shutter identify receiving, while the existing interactive receiving stations remain inside the warehouse strip.
+
+## Camera, visibility and saves
+
+The gameplay follow and overview cameras keep their existing projected basis. A foreground bay checks the projected ground line against the horizontal position and height of visible walkers. It fades to 25% opacity when it would hide a walker. The entrance sensor operates independently from that visibility test. Reduced motion snaps to the target opacity and door opening. The opaque road, sidewalk and grass textures repeat. Upright art shares an atlas where feasible. Rebuilding occurs on stage changes. CanvasItem handles visibility culling for individual props and bays.
+
+Schema 4 already stores department purchases and inventory independently of transient actor positions. The world rebuilds from those purchases on restore. Paused, unpaid shopping remains under the existing save rules. The change introduces no persisted environment state.
+
+## Reproduction
+
+Run the twelve established suites and `godot --headless --fixed-fps 60 --script res://tests/environment.gd`. Set `MARKET_CAPTURE_DIR` and run the graphical `tools/environment_capture.gd` for the stage and detail gallery. The detail captures temporarily point the real view at the exterior so the service court and parking layout can be inspected. Use `-- --profile` for five-stage timing or `-- --profile --low` for the low preset. Set `MARKET_FILM_DIR` and run `tools/ui_map_film.gd` with `--fixed-fps 48 -- --forecourt` to record numbered live frames at 24 fps. These tools use isolated demonstration progress.
+
+[Owner review gallery and QA](VISUAL_QA.md) · [Source art validation](ASSET_VALIDATION.md)

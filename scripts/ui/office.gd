@@ -150,32 +150,44 @@ func refresh(force := false) -> void:
 				_setting(key,tr("on") if ledger.book.get(key) else tr("off"))
 
 func _card(title: String, body: String, icon := "") -> Button:
-	var card := Panel.new()
+	var card := PanelContainer.new()
 	rows.add_child(card)
-	card.custom_minimum_size = Vector2(0, 151)
-	card.add_theme_stylebox_override("panel", PremiumUI.skin("panels/card"))
-	var name_label := Label.new()
-	var inset := 18
+	card.custom_minimum_size.y = 151
+	var skin := PremiumUI.skin("panels/card").duplicate() as StyleBoxTexture
+	skin.content_margin_left = 16
+	skin.content_margin_right = 16
+	skin.content_margin_top = 15
+	skin.content_margin_bottom = 15
+	card.add_theme_stylebox_override("panel",skin)
+	var row := HBoxContainer.new()
+	card.add_child(row)
+	row.add_theme_constant_override("separation",12)
 	if not icon.is_empty():
 		var image := TextureRect.new()
-		image.texture = load(icon) as Texture2D
+		image.texture = load(icon)
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		image.position = Vector2(8, 14)
-		image.size = Vector2(91, 119)
-		card.add_child(image)
-		inset = 109
-	_label(card, name_label, Rect2(inset, 8, 420 - inset, 49), 26)
-	name_label.add_theme_color_override("font_color",Color("#fff3d7"))
-	name_label.text = title
-	var description := Label.new()
-	_label(card, description, Rect2(inset, 55, 420-inset, 93), 20)
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.add_theme_color_override("font_color",Color("#e7eddb"))
-	description.text = body
+		image.custom_minimum_size.x = 78
+		row.add_child(image)
+	var copy := VBoxContainer.new()
+	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(copy)
+	for i in range(2):
+		var label := Label.new()
+		label.text = title if i == 0 else body
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_color_override("font_color",Color("#fff4dc") if i==0 else Color("#ebeedf"))
+		label.add_theme_font_size_override("font_size",25 if i==0 else 20)
+		copy.add_child(label)
 	var action := Button.new()
-	_button(card, action, Rect2(431, 34, 181, 79), "#edd395")
+	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	action.custom_minimum_size = Vector2(174,79)
+	action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(action)
 	PremiumUI.button(action,"market" if tab=="staff" else "upgrade")
+	action.add_theme_font_size_override("font_size",21)
+	action.set_meta("details",copy)
 	return action
 
 func _offer(id: String) -> void:
@@ -283,10 +295,9 @@ func _volume(channel: String) -> void:
 	var b := _card(tr(channel),"")
 	b.text = "%d%%" % int(ledger.style.values[channel])
 	var slider := HSlider.new()
-	var panel := b.get_parent()
+	var panel := b.get_meta("details") as VBoxContainer
 	panel.add_child(slider)
-	slider.position = Vector2(18,63)
-	slider.size = Vector2(381,70)
+	slider.custom_minimum_size.y = 46
 	slider.step = 5
 	slider.value = ledger.style.values[channel]
 	b.disabled = true

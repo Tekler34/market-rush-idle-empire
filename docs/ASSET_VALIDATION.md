@@ -1,3 +1,19 @@
+# Environment pack v6 · v0.4.10-beta
+
+The supplied attachment SHA-256 was `7312efd49dd0d0c1ea50026a32c1c760f4e5f98b5bfcdd5f96cf97b11804006b`. Reviewed the manifest, README, integration guide, 1,247 × 1,261 concept at native resolution and all 12 PNG cutouts. All declared dimensions matched, ranging from 30 × 81 to 424 × 239. Each had opaque and transparent pixels. Alpha extrema alone did not establish a usable silhouette.
+
+| Source | Decision following inspection |
+| --- | --- |
+| Sign, glass entry, left and right awnings | The crops include neighboring building and stock pixels. Perspective-rectified the sign and fabric. Built independent window bays and sliding leaves to show the real shop through the glass. |
+| Flower box, tree, bollard, bench | Rejected the isolated crops with baked paving, other objects or perspective-specific silhouettes. Used the existing premium props in planted beds, along the footway and by the entrance. |
+| Blue and yellow cars | Both package contours truncate parts of the vehicle. Recovered silhouettes from their original concept pixels, feathered the outlines and inspected on a contrasting matte. Only these two parked cars are used. |
+| Parking and sidewalk references | Rejected the complete ground patches with baked markings or objects. Sampled clean material, normalized the asphalt tone, and created periodic asphalt and paver tiles. Parking markings and paths follow world coordinates. |
+| Loading dock | Built a shutter from an isolated surface sample. The original citrus delivery van was generated specifically for this milestone and has a transparent background. Existing pallet and carton illustrations supply the load. |
+
+The shared 512 × 675 atlas contains elevations, material samples, vehicles and signage. Region gutters limit bleeding. Three opaque ground textures repeat independently. `tools/import_environment_pack.py` reconstructs these from the source ZIP, using the checked-in delivery van atlas region or a supplied RGBA master. The reduced concept thumbnail appears only in the labeled review comparison under docs.
+
+The source lacks continuous orthographic facade elevations, freestanding corner returns, clean animated door artwork, unoccluded vehicle turnarounds and a seamless landscaped verge. The current facade is an assembled interpretation. Original approval of the concept does not establish approval of these runtime materials.
+
 # Customer pack v4 · v0.4.8-beta
 
 ## v5 UI pack

@@ -1,5 +1,9 @@
 # Market Rush: Idle Empire
 
+## v0.4.10-beta · Supermarket and forecourt
+
+The main entrance now belongs to the building. Customers use its sliding glass doors to reach every department. New purchases rebuild the street frontage, receiving court and paths around the purchased floor. The local Android preview is ready for owner review. [Gameplay video](docs/visual/environment-0410/gameplay.mp4) · [Environment gallery and device results](docs/VISUAL_QA.md) · [Architecture](docs/ENVIRONMENT_ARCHITECTURE.md)
+
 ## v0.4.9-beta · Full-screen market
 
 The playable market fills the portrait display. Four illustrated controls open the market, team, upgrades and missions. Tap the map to see each purchased department, then choose a department number to visit it. Pinch the floor or use the zoom controls for local detail.

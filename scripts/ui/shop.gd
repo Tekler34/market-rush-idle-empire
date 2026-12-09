@@ -259,6 +259,8 @@ func _build() -> void:
 	sheet.add_child(ticker)
 	ticker.mouse_filter = Control.MOUSE_FILTER_PASS
 	ticker.position = Vector2(46,255)
+	ticker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ticker.custom_minimum_size.y = 56
 	ticker.size = Vector2(628,56)
 	ticker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ticker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -613,6 +615,7 @@ func _returned() -> void:
 func _message(key: String,detail: String) -> void:
 	celebration = ""
 	ticker.text = tr(key)+detail
+	ticker.size.y = 56
 	ticker.show()
 	toast_time = 2.8
 	if not world.ledger.reduced_motion:

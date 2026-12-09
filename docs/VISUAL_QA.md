@@ -1,3 +1,48 @@
+# v0.4.10-beta · Owner visual review
+
+The leftmost image in the first comparison is the supplied illustration. All gameplay images are Godot viewport captures or Android screen captures. The reference has denser merchandise, more landscaping and more detailed corner and roof finishes than the running game. The playing floor retains its real stock, navigable aisles and existing population limits. Owner approval is pending.
+
+[Concept and opening scene comparison](visual/environment-0410/review.webp) · [Previous and current expanded buildings](visual/environment-0410/overview-comparison.webp) · [First and final storefront passes](visual/environment-0410/refinement.webp)
+
+## Scene gallery
+
+| Subject | Actual captures |
+| --- | --- |
+| Building and entry | [Opening](visual/environment-0410/opening.webp) · [Facade](visual/environment-0410/storefront.webp) · [Door open](visual/environment-0410/glass-entrance.webp) |
+| Exterior inspection camera | [Parking](visual/environment-0410/parking.webp) · [Receiving court](visual/environment-0410/delivery.webp) · [Landscaping](visual/environment-0410/landscaping.webp) |
+| Purchased footprint | [1](visual/environment-0410/stage-1.webp) · [2](visual/environment-0410/stage-2.webp) · [3](visual/environment-0410/stage-3.webp) · [4](visual/environment-0410/stage-4.webp) · [5](visual/environment-0410/stage-5.webp) |
+| Management text and prices | [Turkish hiring](visual/environment-0410/hiring-tr.webp) · [English hiring](visual/environment-0410/hiring-en.webp) · [Turkish training](visual/environment-0410/staff-tr.webp) · [English training](visual/environment-0410/staff-en.webp) |
+| Mission notice | [Turkish](visual/environment-0410/notification-tr.webp) · [English](visual/environment-0410/notification-en.webp) |
+| Android | [Follow camera](visual/environment-0410/android-play.webp) · [Overview](visual/environment-0410/android-overview.webp) · [Employees](visual/environment-0410/android-staff.webp) · [Reopened game](visual/environment-0410/android-restart.webp) |
+
+The desktop gallery is 1080 × 1920. The gameplay recording contains 551 live viewport frames at 24 fps, 540 × 960, lasting 22.96 seconds. The evidence harness moves the player and seeds demonstration funds, purchases the departments through game rules and runs the actual shoppers and employees. The last sequence recorded one new receipt. [Gameplay video](visual/environment-0410/gameplay.mp4)
+
+## Visual passes and regression findings
+
+1. At phone size the first storefront had a thin stripe in place of an awning and violet asphalt. Increased the canopy depth and valance, gave the entrance a larger letterboard and remapped the pavement sample to neutral asphalt. Separated the exterior inspection camera from the player-follow update for genuine close views.
+2. The western walk and parking approach looked bare. Added edged planting beds, street trees, wheel stops, a transfer aisle, cart-corral rails, contact shadows and wall piers. Softened the change between receiving and the main tile floor. Rechecked every stage for exterior props inside purchased departments.
+3. Tested long Turkish mission copy, hiring prices, training cards and disabled actions. The first disabled text treatment was too dark on the supplied button. Changed it to bright cream over a shaded backing and added a minimum 4.5:1 contrast test against the brightest tinted backing. Reviewed the corrected Turkish hiring capture at phone size.
+
+The five-department checkout regression initially exposed a ten-second total route timeout. The shopper now resets its stalled-travel watchdog on waypoint progress. The department test runs the actual cashier and stocker at the far end of the building. A save fixture with inconsistent XP and sales was corrected to satisfy the existing save validator.
+
+## Measurements and limits
+
+Godot 4.5.1 Compatibility, Windows, RTX 4060 Ti. Each desktop stage included four employees, the Friday event and the stage's capped customer count. The sample used 30 warm-up frames and 180 measured frames in the overview. Texture memory is the viewport process's engine-reported texture memory. Timing includes the configured frame cap.
+
+| Stage | Customers | Standard median / p95 (ms) | Low median / p95 (ms) | Standard median world draw calls |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 5 | 16.66 / 16.83 | 33.33 / 33.84 | 170 |
+| 2 | 7 | 16.66 / 17.04 | 33.34 / 33.87 | 252 |
+| 3 | 9 | 16.66 / 16.96 | 33.34 / 33.91 | 326 |
+| 4 | 11 | 16.66 / 17.01 | 33.33 / 33.99 | 355 |
+| 5 | 13 | 16.67 / 17.09 | 33.31 / 34.20 | 427 |
+
+[Standard profiler data](visual/environment-0410/desktop-profile.csv) · [Low profiler data](visual/environment-0410/desktop-profile-low.csv)
+
+Installed the final debug APK on the API 37 x86_64 emulator, host graphics, 2 GiB guest RAM, 720 × 1280. With airplane mode active, resumed the five-department save, collected offline earnings, moved by touch, opened the overview and team, sent the application to the background, force-stopped and cold-reopened it. The final lifecycle test preserved the four staff records, language, upgrades, five departments, 2,315 sales, 2,315 XP and 114,811 coins. Android SurfaceFlinger reported 62 overview presentation intervals, median 16.31 ms and p95 27.34 ms. Total PSS was 199,080 KiB. This short emulator sample does not measure physical-device FPS. Physical Android, iOS and SwiftShader rendering were not retested in this pass. The emulator used host graphics.
+
+The rear loading shutter and delivery truck are decorative. The employee's actual task still ends at the corresponding indoor receiving fixture. Overview detail is necessarily smaller than the reference illustration and the complete facade does not fit at follow zoom in the final stage. The next review decision is the visual treatment of the building and street.
+
 # v0.4.9-beta visual review
 
 The baseline captures are from the v0.4.8 code before the world or interface was modified. The new desktop captures come from running Godot with isolated game state and real purchases, actors and checkout. The first five department views are also available at 1080 × 2400. [1080 × 1920 gallery](visual/ui-map-049/after/) · [1080 × 2400 gallery](visual/ui-map-049/tall/) · [Android screenshots](visual/ui-map-049/android/)

@@ -32,6 +32,14 @@ func run() -> void:
 	store.language = "tr"
 	game.call("_settings_changed")
 	await film(1)
+	if "--forecourt" in OS.get_cmdline_user_args():
+		world.keeper.position = Vector2(187,720)
+		world.keeper.stick = (PremiumRoom.VIEW*Vector2.DOWN).normalized()
+		await film(1.3)
+		world.keeper.stick = Vector2.ZERO
+		await film(1.2)
+		world.keeper.position = Vector2(160,105)
+		await film(1.8)
 	world.keeper.stick = Vector2.RIGHT
 	await film(0.9)
 	world.keeper.stick = Vector2.ZERO

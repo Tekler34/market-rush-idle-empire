@@ -145,7 +145,7 @@ func run() -> void:
 	shopper.home = 4
 	shopper.favorite = "frozen"
 	shopper.wanted = 1
-	shopper.door = MarketShopper.DOOR+DepartmentLayout.origin(4)
+	shopper.door = MarketShopper.DOOR
 	shopper.position = shopper.door
 	shopper.patience = 150
 	s.tickets[shopper.ticket_id].budget = 1000

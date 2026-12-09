@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CharacterWardrobe" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="CharacterWardrobe" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/character_wardrobe.gd" id="1"]
 
@@ -10,7 +10,18 @@
 [ext_resource type="Resource" path="res://resources/characters/manager.tres" id="manager"]
 [ext_resource type="Resource" path="res://resources/characters/robot.tres" id="robot"]
 
+[ext_resource type="Resource" path="res://resources/characters/customers/regular.tres" id="regular"]
+[ext_resource type="Resource" path="res://resources/characters/customers/impatient.tres" id="impatient"]
+[ext_resource type="Resource" path="res://resources/characters/customers/bargain.tres" id="bargain"]
+[ext_resource type="Resource" path="res://resources/characters/customers/vip.tres" id="vip"]
+[ext_resource type="Resource" path="res://resources/characters/customers/millionaire.tres" id="millionaire"]
+[ext_resource type="Resource" path="res://resources/characters/customers/influencer.tres" id="influencer"]
+[ext_resource type="Resource" path="res://resources/characters/customers/bulk.tres" id="bulk"]
+[ext_resource type="Resource" path="res://resources/characters/customers/mischief.tres" id="mischief"]
+[ext_resource type="Resource" path="res://resources/characters/customers/confused.tres" id="confused"]
+[ext_resource type="Resource" path="res://resources/characters/customers/golden.tres" id="golden"]
+
 [resource]
 script = ExtResource("1")
 stride_order = PackedStringArray("people/keeper", "people/cashier", "people/stocker", "people/warehouse", "people/manager", "people/regular", "people/impatient", "people/bargain", "people/vip", "people/millionaire", "people/influencer", "people/bulk", "people/mischief", "people/confused", "people/golden", "people/robot", "outfits/classic", "outfits/baker", "outfits/garden", "outfits/courier", "outfits/berry", "outfits/midnight", "outfits/golden", "outfits/director")
-packs = Dictionary[String, ExtResource("look")]({"people/keeper": ExtResource("player"), "outfits/classic": ExtResource("player"), "people/cashier": ExtResource("cashier"), "people/stocker": ExtResource("stocker"), "people/warehouse": ExtResource("warehouse"), "people/manager": ExtResource("manager"), "people/robot": ExtResource("robot")})
+packs = Dictionary[String, ExtResource("look")]({"people/keeper": ExtResource("player"), "outfits/classic": ExtResource("player"), "people/cashier": ExtResource("cashier"), "people/stocker": ExtResource("stocker"), "people/warehouse": ExtResource("warehouse"), "people/manager": ExtResource("manager"), "people/robot": ExtResource("robot"), "people/regular": ExtResource("regular"), "people/impatient": ExtResource("impatient"), "people/bargain": ExtResource("bargain"), "people/vip": ExtResource("vip"), "people/millionaire": ExtResource("millionaire"), "people/influencer": ExtResource("influencer"), "people/bulk": ExtResource("bulk"), "people/mischief": ExtResource("mischief"), "people/confused": ExtResource("confused"), "people/golden": ExtResource("golden")})

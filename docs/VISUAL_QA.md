@@ -1,3 +1,25 @@
+# Customer art approval · v0.4.8-beta
+
+![Previous and current customer artwork in the shop](visual/customers-048/comparison.jpg)
+
+The comparison uses a single pooled shopper in the running shop, dressed in each existing personality in turn. The two crops for each type share the same camera, position and floor. The first uses the previous portrait, the second uses the v4 look. A separate pass drove all eight projected directions on the shop floor. The runtime hold around octant boundaries reduces changes of facing during small path corrections. [Eighty directional views](visual/customers-048/directions.jpg)
+
+| Customer | Customer |
+| --- | --- |
+| [Regular](visual/customers-048/regular.png) | [Influencer](visual/customers-048/influencer.png) |
+| [Impatient](visual/customers-048/impatient.png) | [Bulk shopper](visual/customers-048/bulk.png) |
+| [Bargain hunter](visual/customers-048/bargain.png) | [Mischievous](visual/customers-048/mischief.png) |
+| [VIP](visual/customers-048/vip.png) | [Confused](visual/customers-048/confused.png) |
+| [Millionaire](visual/customers-048/millionaire.png) | [Golden](visual/customers-048/golden.png) |
+
+The 11.75-second gameplay video follows one continuous visit from the entrance through the bakery and checkout. The unsaved QA shift supplies bread and hires a cashier. The normal reservation, collection, queue and payment systems produced one receipt. The 141 frames were sampled from the actual 720 × 1280 framebuffer. At this scale the customer headings read clearly, especially the hats and backpacks. Shoe heights stay stable across the cycle. The supplied walk moves the body as a unit and still has limited leg articulation when viewed closely. [Watch the visit](visual/customers-048/visit.mp4) · [Capture driver](../tools/customer_capture.gd)
+
+## Android and frame measurements
+
+An Android API 37 x86_64 emulator with host GPU rendering, 2 GB configured RAM and a 720 × 1280 viewport accepted an in-place upgrade from 0.4.7 to 0.4.8. With airplane mode enabled, Continue opened the existing five-wing, four-employee save. Claiming the overnight reward brought sales from 959 to 1,690. A touch drag and a background, force-stop and relaunch exercise retained all five wings and 1,690 sales. [Offline resume](visual/customers-048/android/resume.png) · [Live shift](visual/customers-048/android/shift.png) · [Reopened shop](visual/customers-048/android/reopened.png)
+
+The Android sample had 62 SurfaceFlinger presentation intervals, median 16.53 ms and P95 19.90 ms. App PSS was 192,665 kB. In a separate Windows Godot 4.5.1 Compatibility run on an RTX 4060 Ti, the fully expanded Black Friday scene with 13 shoppers and four employees measured 16.66 ms median and 17.40 ms P95 across 240 frames. Physical Android and iOS performance remain unverified for this build.
+
 # Character approval · v0.4.7-beta
 
 ![Six characters in the same store positions](visual/characters-047/cast-comparison.jpg)

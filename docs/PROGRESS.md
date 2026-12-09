@@ -1,3 +1,15 @@
+# v0.4.8-beta · Ten customer looks
+
+All ten existing personalities now load their v4 look through the cast registry when a shopper enters the store. Projected movement selects one of eight headings. Idle and moving poses share a ground anchor. Turning preserves walk phase, and reduced motion freezes the selected heading. Current saves keep the same personality IDs and schema. The approved future interface and two-dimensional store expansion requirements are in the [roadmap](ROADMAP.md).
+
+All 10 previous suites passed on the v0.4.7 baseline. All 11 suites passed after integration. In addition to the 2,461 previously counted checks, 369 customer checks passed, for 2,830 counted assertions plus the successful playable shift. The earlier character suite explicitly exercises its legacy customer renderer when testing the old portrait. The new suite loads the ten packs through pooled shopper entry and tests their real direction mapping, feet, reduced motion, visit caps, expansion purchases and save round-trip. The five-wing test exercises cross-store automation; the renderer suite exercises a full Black Friday store.
+
+The standard cap progresses through 5, 7, 9, 11 and 13 customers. Black Friday uses the current store cap. The existing 4.8-second base interval, traffic upgrades, reputation factor and 1.45 rush demand multiplier continue to drive arrivals. Comparison with commit `0e4b64e` confirmed no changes in AI, spawn code, event rules, economy, goods data, save logic or store scene.
+
+The local debug APK `build/market-rush-v0.4.8-beta.apk` is 86,818,624 bytes. Package `org.marketrush.idleempire`, version 0.4.8 (8), arm64-v8a and x86_64. SHA-256 `cc63a38a2139e85afb5c09b57a2fd32a9c17b1ba49a567117c545839b04f480b`. The desktop copy matched this hash. [Gameplay video and Android verification](VISUAL_QA.md) · [Source validation and limitations](ASSET_VALIDATION.md)
+
+Changes include the ten mobile atlases and look resources, cast mapping, look and avatar scripts, version metadata, import and capture tools, automated customer tests and approval gallery. The release stops at customer visual approval.
+
 # v0.4.7-beta · Character approval build
 
 Integrated the supplied player, four employee roles and event robot through the existing roster and SpriteFrames. Classic uses the new keeper. Earned outfits and customers continue through their previous renderer. Work, cargo, reservations, expansion and savings use the existing game model. Direction is measured after projection into the store view. The original source has no complete forward or diagonal walking cycles. [Clip coverage and provenance](ASSET_VALIDATION.md) · [Six-character comparison, video and device results](VISUAL_QA.md)

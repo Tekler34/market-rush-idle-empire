@@ -1,3 +1,13 @@
+# Customer pack v4 · v0.4.8-beta
+
+The supplied file was named `Market_Rush_Asset_Pack_v4.zip`. Its manifest identifies version 4.0. SHA-256 is `ac6e4c460364466b31bc3ce9ea88b8bd0701c3a834a874a5fe88bab4ab9e0bfa`. ZIP integrity, both Markdown documents and all 410 PNGs were checked. Each of the 400 individual frames is 256 × 256 RGBA with transparent exterior and opaque interior pixels. Each exactly matched its assigned cell in its 2048 × 1280 sheet. All silhouettes fit inside their cell boundaries.
+
+The eight illustrated directions resolve for all ten existing actors. The importer maps `bargain_hunter → bargain`, `bulk_shopper → bulk` and `mischievous → mischief`; the remaining seven IDs match directly. The 80 static poses were compared side by side. Walking consists of four timed samples per heading produced by tilting and bobbing the illustrated pose. In all 80 cycles samples two and four are identical. They reference the same atlas cell twice to retain their timing. No missing images or unexpected within-heading duplicates were found.
+
+Source shoe boundaries varied by up to several pixels between idle and walking. We aligned the lower opaque silhouette (alpha above 80) at row boundary 240 before filtering to half resolution. All 320 distinct runtime cells have a measured shoe boundary at 120. The 224 reference height and (0.50, 0.94) pivot remain the registration coordinates. The ten 1024 × 512 lossless WebP atlases total 3,708,602 encoded bytes, or 20 MiB of uncompressed RGBA texels before renderer overhead. Original scale is restored during playback. The customer renderer omits the staff renderer's extra vertical bob.
+
+The package README identifies the art as original AI-generated work supplied by the owner. To reproduce the extraction and validation, run `python tools/import_customer_pack.py PATH_TO_V4_ZIP` with Pillow. This reads source files directly from the archive and writes only runtime atlases and Godot resources. [Importer](../tools/import_customer_pack.py) · [All eighty headings on the store floor](visual/customers-048/directions.jpg)
+
 # Character pack v3.0 · v0.4.7-beta
 
 The supplied ZIP contained 147 files. The manifest is named `asset_manifest.json`. Reading the ZIP CRCs, both Markdown files and the full manifest succeeded. All 108 listed 256 × 256 RGBA frames and 36 horizontal sheets decoded. Each frame contained fully opaque and fully transparent pixels. Each premultiplied RGBA frame matched its corresponding sheet region pixel for pixel. Every listed image was present. ZIP SHA-256 is `ffc62967f794abae4a57aee0daf7e0109b94ac6eb2f2239fde442634c5bd929d`.

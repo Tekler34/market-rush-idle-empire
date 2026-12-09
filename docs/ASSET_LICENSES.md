@@ -1,3 +1,7 @@
+# Customer artwork · v0.4.8-beta
+
+The owner supplied Market Rush Asset Pack v4.0. Its README identifies the ten original customer designs as AI-generated and the walk cycles as procedural. Runtime files are derived from the supplied frames. A separate commercial license statement was not included in the archive. [Manifest and derivative details](ASSET_VALIDATION.md)
+
 # Character integration · v0.4.7-beta
 
 The project owner supplied Market Rush Asset Pack v3.0 for character integration. Its manifest describes the artwork as extracted and normalized from an AI-generated sheet. Runtime atlases use selected source frames with alpha cleanup. The six roster entries retain the pack's original character designs. The archive includes no separate publisher license or third-party attribution. [Source checks and per-clip decisions](ASSET_VALIDATION.md)

@@ -59,7 +59,7 @@ func apply_pack(look: MarketCharacterLook) -> void:
 		animated.centered = false
 		animated.frame_changed.connect(_align_pack)
 	animated.sprite_frames = pack.frames
-	animated.scale = Vector2.ONE*89.6/pack.source_height
+	animated.scale = Vector2.ONE*89.6/(pack.source_height*pack.texture_density)
 	external_state = ""
 	_play_pack("idle","front")
 
@@ -126,7 +126,9 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 		var direction := external_direction
 		if speed > 3:
 			if absf(travel.x) > 3: facing = signf(travel.x)
-			if travel.x > 0 and travel.y < -travel.x*0.55 and travel.y > -travel.x*1.8 and pack.frames.has_animation("walk_back_right"):
+			if pack.eight_directions:
+				direction = pack.projected_heading(travel,external_direction)
+			elif travel.x > 0 and travel.y < -travel.x*0.55 and travel.y > -travel.x*1.8 and pack.frames.has_animation("walk_back_right"):
 				direction = "back_right"
 			elif absf(travel.x) > absf(travel.y):
 				direction = "right" if travel.x > 0 else "left"
@@ -134,7 +136,7 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 				direction = "back" if travel.y < 0 else "front"
 		if speed <= 3 and not working and gesture_time <= 0:
 			# A stationary carrier keeps a neutral front grip under the real inventory.
-			direction = "front" if carrying else direction
+			direction = "front" if carrying and not pack.eight_directions else direction
 		_play_pack(pose,direction)
 		if speed > 3 and not calm:
 			animated.speed_scale = clampf(speed/175.0,0.65,1.75)
@@ -158,7 +160,7 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 		var pulse := 0.0 if calm else sin(steps)
 		var in_task := pose in ["scan","fill","work","pickup"]
 		animated.rotation = (0.042*pulse + 0.045) * facing if in_task and not calm else 0.0
-		animated.position.y = -absf(pulse)*1.8 if moving and not calm else 0.0
+		animated.position.y = -absf(pulse)*1.8 if moving and not calm and not pack.eight_directions else 0.0
 		_update_parcels(-animated.position.y,animated.rotation,external_direction.begins_with("back"),animated)
 		return
 	var gait := moving and not calm and gesture_time <= 0

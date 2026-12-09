@@ -1,5 +1,11 @@
 # Customer pack v4 · v0.4.8-beta
 
+## v5 UI pack
+
+The supplied archive contained 44 manifest-listed PNGs. Pillow decoded all 44 as RGBA. All matched their declared dimensions and had both transparent pixels and a visible bounding box. Widths ranged from 80 to 640 pixels. The imported 41 images matched their source bytes. Three decorative files represented gems, energy and a campaign and were excluded.
+
+Reviewed the four button families at normal, pressed and disabled states, the panel margins, progress textures and joystick layers. Inspected actual 1080-pixel captures at phone size. The source README describes the assets as vector approximations. Detailed custom-painted replacements for the simple menu glyphs would be needed for the richer treatment of the earlier illustration references. No separate newly approved v5 concept image was found in the ZIP or the supplied project attachments.
+
 The supplied file was named `Market_Rush_Asset_Pack_v4.zip`. Its manifest identifies version 4.0. SHA-256 is `ac6e4c460364466b31bc3ce9ea88b8bd0701c3a834a874a5fe88bab4ab9e0bfa`. ZIP integrity, both Markdown documents and all 410 PNGs were checked. Each of the 400 individual frames is 256 × 256 RGBA with transparent exterior and opaque interior pixels. Each exactly matched its assigned cell in its 2048 × 1280 sheet. All silhouettes fit inside their cell boundaries.
 
 The eight illustrated directions resolve for all ten existing actors. The importer maps `bargain_hunter → bargain`, `bulk_shopper → bulk` and `mischievous → mischief`; the remaining seven IDs match directly. The 80 static poses were compared side by side. Walking consists of four timed samples per heading produced by tilting and bobbing the illustrated pose. In all 80 cycles samples two and four are identical. They reference the same atlas cell twice to retain their timing. No missing images or unexpected within-heading duplicates were found.

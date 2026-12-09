@@ -83,6 +83,7 @@ func release() -> void:
 func _draw() -> void:
 	if finger == -1 or secondary != -1:
 		return
-	draw_circle(origin, RADIUS, Color("#28584e57"), true, -1, true)
-	draw_arc(origin, RADIUS, 0, TAU, 48, Color("#fff4d9ce"), 3, true)
-	draw_circle(origin + knob, 23, Color("#fff1d1e6"), true, -1, true)
+	var base := preload("res://assets/premium/ui/controls/joystick_base.png")
+	var thumb := preload("res://assets/premium/ui/controls/joystick_knob.png")
+	draw_texture_rect(base,Rect2(origin-Vector2.ONE*RADIUS,Vector2.ONE*RADIUS*2),false)
+	draw_texture_rect(thumb,Rect2(origin+knob-Vector2(25,25),Vector2(50,50)),false)

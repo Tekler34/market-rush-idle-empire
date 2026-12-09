@@ -17,12 +17,12 @@ func update_moment(s: StoreLedger,feet: Vector2,fraction: float) -> void:
 	if not visible: return
 	var elapsed := float(ShiftEvents.DATA[id][1])-float(e.left)+fraction
 	frozen = s.reduced_motion
-	var target := Vector2(334+680*int(e.wing),342)
+	var target := DepartmentLayout.origin(int(e.wing)) + Vector2(334,342)
 	if id == "chicken":
 		target += Vector2(sin(elapsed*0.8)*68,cos(elapsed*0.6)*57)
 	elif id == "outage": target += Vector2(-130,-197)
 	elif id == "delivery": target += Vector2(-140,180)
-	elif id == "robot": target.y = 140
+	elif id == "robot": target.y -= 202
 	if id == "robot":
 		if not assistant_avatar:
 			assistant_avatar = ShopAvatar.new()

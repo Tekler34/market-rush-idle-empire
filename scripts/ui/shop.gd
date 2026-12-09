@@ -2,6 +2,19 @@ extends Control
 
 @onready var world: ShopWorld = $ShopView/Store
 var sheet := Control.new()
+var world_image := TextureRect.new()
+var dock := Control.new()
+var camera_controls := Control.new()
+var activity := Control.new()
+var reward_badge := TextureRect.new()
+var mission_expanded := false
+var reward_details: Label
+var mission_box := Panel.new()
+var journal_link := Button.new()
+var event_button := Button.new()
+var active_mission := ""
+var mission_tween: Tween
+var mission_target := -1.0
 var camera_button := Button.new()
 var wing_picker := HBoxContainer.new()
 var stick := FloorStick.new()
@@ -121,88 +134,115 @@ func _icon(parent: Control, id: String, x: int, y: int, side: int) -> void:
 	_place(parent, image, x, y, side, side)
 
 func _build() -> void:
-	var mast := _panel(sheet,20,17,680,112,"#174c3b",25)
-	_icon(mast,"res://assets/art/badges/expansions.tres",8,9,87)
-	store_name = _text(mast,98,13,250,46,31,"#fff5db",true)
-	level_label = _text(mast,99,60,153,27,16,"#ffe1a0",true)
-	reputation_label = _text(mast,253,60,87,27,18,"#ffe1a0",true)
-	reputation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	world_image.texture = $ShopView.get_texture()
+	world_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_place(sheet,world_image,0,0,720,1280)
+	_place(sheet,stick,0,0,720,1280)
+	stick.mouse_filter = Control.MOUSE_FILTER_STOP
+	var level := _panel(sheet,12,12,323,88,"#204a33",24)
+	level.add_theme_stylebox_override("panel",PremiumUI.skin("panels/level"))
+	_icon(level,"res://assets/art/badges/expansions.tres",8,8,65)
+	store_name = _text(level,76,5,237,32,22,"#fff7df",true)
+	level_label = _text(level,77,36,231,28,19,"#fff0c6",true)
+	var rep := _panel(sheet,538,108,162,47,"#254b34",20)
+	rep.add_theme_stylebox_override("panel",PremiumUI.skin("panels/reputation",20))
+	reputation_label = _text(rep,0,0,162,47,24,"#ffda72",true)
+	reputation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	xp_bar.show_percentage = false
-	xp_bar.add_theme_stylebox_override("background",ShopTheme.box("#486e58",4))
-	xp_bar.add_theme_stylebox_override("fill",ShopTheme.box("#ffcc59",4))
-	_place(mast,xp_bar,99,94,236,6)
-	var wallet := _panel(mast,356,19,136,74,"#ffdfa1",23)
-	_icon(wallet,"coin",7,16,40)
-	balance = _text(wallet,40,5,88,64,26,"#674923",true)
+	PremiumUI.meter(xp_bar)
+	_place(level,xp_bar,78,68,213,7)
+	var wallet := _panel(sheet,348,14,202,74,"#254b34",22)
+	wallet.add_theme_stylebox_override("panel",PremiumUI.skin("panels/currency",31))
+	_icon(wallet,PremiumUI.ROOT+"icons/coin.png",8,8,57)
+	balance = _text(wallet,65,4,127,62,29,"#fff6ca",true)
 	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	MarketFront.make_button(mast,language,Rect2(503,20,75,72),"#dcebd1",Color("#234f3d"),23)
+	MarketFront.make_button(sheet,language,Rect2(560,17,66,67),"#fff4d8",Color("#264930"),20)
 	var gear := Button.new()
-	MarketFront.make_button(mast,gear,Rect2(585,20,75,72),"#dcebd1",Color("#234f3d"),20)
-	gear.icon = preload("res://assets/ui/settings.svg")
+	MarketFront.make_button(sheet,gear,Rect2(635,17,67,67),"#fff4d8",Color("#264930"),20)
+	gear.icon = preload("res://assets/premium/ui/icons/settings.png")
 	gear.expand_icon = true
 	gear.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gear.add_theme_constant_override("icon_max_width",45)
-	gear.tooltip_text = tr("tab_settings")
+	gear.add_theme_constant_override("icon_max_width",50)
 	gear.pressed.connect(_open_office.bind("settings"))
-	var order := _panel(sheet, 21, 139, 678, 118, "#346558", 24)
-	var patch := _panel(order, 17, 19, 70, 71, "#497b67", 19)
-	_icon(patch, "res://assets/art/badges/sales.tres", 2, 2, 67)
-	order_icon = patch.get_child(0) as TextureRect
-	mission_title = _text(order, 104, 10, 415, 34, 21, "#d5e8c7", true)
-	mission = _text(order, 104, 42, 562, 42, 24, "#fff5dc", true)
-	progress = _text(order, 538, 10, 115, 32, 20, "#f4dfae")
+	_place(sheet,mission_box,12,109,510,116)
+	mission_box.add_theme_stylebox_override("panel",PremiumUI.skin("panels/mission"))
+	_icon(mission_box,PremiumUI.ROOT+"icons/missions.png",9,16,54)
+	order_icon = mission_box.get_child(0)
+	mission_title = _text(mission_box,69,8,296,25,18,"#ffe49b",true)
+	progress = _text(mission_box,366,8,125,25,18,"#fff0c6",true)
 	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	mission = _text(mission_box,69,33,426,66,22,"#fff9e6",true)
+	mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bar.show_percentage = false
-	bar.add_theme_stylebox_override("background", ShopTheme.box("#527e69", 4))
-	bar.add_theme_stylebox_override("fill", ShopTheme.box("#ebc77b", 4))
-	_place(order, bar, 105, 91, 545, 7)
-	var journal_link := Button.new()
-	_place(order,journal_link,0,0,678,118)
+	PremiumUI.meter(bar)
+	_place(mission_box,bar,71,101,410,7)
+	reward_details = _text(mission_box,69,115,425,46,21,"#ffe19a",true)
+	reward_details.hide()
+	_place(mission_box,journal_link,0,0,510,116)
 	journal_link.mouse_filter = Control.MOUSE_FILTER_STOP
-	journal_link.flat = true
 	for state: String in ["normal","hover","pressed","focus"]:
 		journal_link.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	journal_link.pressed.connect(_open_journal.bind("missions"))
-	var shop_image := TextureRect.new()
-	shop_image.texture = $ShopView.get_texture()
-	shop_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_place(sheet, shop_image, 20, 276, 680, 740)
-	_place(sheet, stick, 20, 276, 680, 740)
-	stick.mouse_filter = Control.MOUSE_FILTER_STOP
-	var camera_controls := Control.new()
-	_place(sheet,camera_controls,32,948,656,65)
-	MarketFront.make_button(camera_controls,camera_button,Rect2(492,0,164,56),"#fff2ce",Color("#234f3d"),18)
+	journal_link.pressed.connect(_toggle_mission)
+	reward_details.mouse_filter = Control.MOUSE_FILTER_STOP
+	reward_details.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed: _open_journal("missions"))
+	mission_box.move_child(reward_details,-1)
+	_place(sheet,camera_controls,12,0,696,66)
+	MarketFront.make_button(camera_controls,camera_button,Rect2(485,0,207,64),"#fff2d2",Color("#304d3e"),18)
+	camera_button.icon = preload("res://assets/premium/ui/icons/map.png")
+	camera_button.expand_icon = true
+	camera_button.add_theme_constant_override("icon_max_width",42)
 	camera_button.pressed.connect(_toggle_camera)
 	camera_controls.add_child(wing_picker)
-	wing_picker.add_theme_constant_override("separation",5)
+	wing_picker.add_theme_constant_override("separation",6)
 	for i in range(5):
 		var select := Button.new()
-		MarketFront.make_button(wing_picker,select,Rect2(0,0,58,56),"#e1edda",Color("#234f3d"),22)
-		select.custom_minimum_size = Vector2(58,56)
+		MarketFront.make_button(wing_picker,select,Rect2(0,0,58,60),"#fff2d2",Color("#234f3d"),23)
+		select.custom_minimum_size = Vector2(58,60)
 		select.text = str(i+1)
 		select.pressed.connect(_map_visit.bind(i))
-	var ledger_bar := _panel(sheet, 23, 1032, 674, 91, "#fffaeb", 22)
-	var icons := ["basket", "queue", "receipt"]
+	for i in range(2):
+		var zoom := Button.new()
+		MarketFront.make_button(camera_controls,zoom,Rect2(627,-143+i*67,64,62),"#fff1d5",Color("#2d4c36"),22)
+		zoom.icon = load(PremiumUI.ROOT+"icons/"+("plus" if i == 0 else "minus")+".png")
+		zoom.expand_icon = true
+		zoom.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		zoom.pressed.connect(_zoom_camera.bind(1.2 if i == 0 else 1.0/1.2))
+	_place(sheet,activity,12,0,480,57)
 	for i in range(3):
-		var left := 12 + i * 221
-		if i > 0:
-			_panel(ledger_bar, left - 8, 20, 2, 50, "#e4e1cf", 1)
-		_icon(ledger_bar, icons[i], left + 7, 19, 50)
-		if i == 0: bag_icon = ledger_bar.get_child(-1) as TextureRect
-		stats_labels.append(_text(ledger_bar, left + 66, 10, 127, 32, 20, "#647970"))
-		stats_values.append(_text(ledger_bar, left + 65, 38, 140, 43, 30, "#305749", true))
+		var left := 121*i
+		var chip := _panel(activity,left,2,117,53,"#fff1d7",19)
+		_icon(chip,["basket","queue","receipt"][i],4,7,36)
+		if i == 0: bag_icon = chip.get_child(-1)
+		stats_labels.append(_text(chip,40,0,72,23,15,"#4d6652"))
+		stats_values.append(_text(chip,40,20,72,30,21,"#244f3b",true))
 	carrying = stats_values[0]
 	queued = stats_values[1]
 	sold = stats_values[2]
-	var dock := _panel(sheet,20,1140,680,101,"#254f3f",22)
-	var pins := ["expansions","employees","upgrades","sales"]
+	_place(sheet,dock,10,0,700,119)
 	for i in range(4):
 		var button := Button.new()
-		MarketFront.make_button(dock,button,Rect2(7+166*i,7,163,86),"#fff0cc" if i == 0 else "#d8e7cc",Color("#294e3e"),20)
-		button.icon = load("res://assets/art/badges/%s.tres" % pins[i]) as Texture2D
-		button.add_theme_constant_override("icon_max_width",44)
+		_place(dock,button,175*i,0,172,119)
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
+		var key := String(PremiumUI.NAV_KEYS[i])
+		PremiumUI.button(button,key)
+		button.add_theme_font_override("font",display_font)
+		button.icon = load(PremiumUI.ROOT+"icons/"+key+".png") as Texture2D
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width",59)
+		button.add_theme_constant_override("v_separation",1)
 		button.pressed.connect(_visit_tab.bind(i))
 		navigation.append(button)
+	reward_badge.texture = preload("res://assets/premium/ui/icons/gift.png")
+	reward_badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_place(navigation[3],reward_badge,127,8,33,33)
+	MarketFront.make_button(sheet,event_button,Rect2(542,167,157,64),"#fff0c2",Color("#4a4d32"),20)
+	event_button.icon = preload("res://assets/premium/ui/icons/event.png")
+	event_button.expand_icon = true
+	event_button.add_theme_constant_override("icon_max_width",44)
+	event_button.pressed.connect(func() -> void: _message("e_"+event_visible," · "+tr("do_"+event_visible)))
 	sheet.add_child(office)
 	office.position = Vector2(20, 25)
 	office.setup(world.ledger)
@@ -218,7 +258,7 @@ func _build() -> void:
 	journal.message.connect(_message)
 	sheet.add_child(ticker)
 	ticker.mouse_filter = Control.MOUSE_FILTER_PASS
-	ticker.position = Vector2(46,285)
+	ticker.position = Vector2(46,255)
 	ticker.size = Vector2(628,56)
 	ticker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ticker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -227,6 +267,12 @@ func _build() -> void:
 	ticker.add_theme_stylebox_override("normal",ShopTheme.box("#865837",16))
 	ticker.hide()
 	ticker.gui_input.connect(_read_celebration)
+
+func _toggle_mission() -> void:
+	mission_expanded = not mission_expanded
+	reward_details.visible = mission_expanded
+	mission_box.size.y = 171 if mission_expanded else 116
+	journal_link.size.y = mission_box.size.y
 
 func _visit_tab(index: int) -> void:
 	match index:
@@ -263,18 +309,22 @@ func _open_office(page := "staff") -> void:
 	audio.play("open")
 	stick.release()
 	for child in sheet.get_children():
-		if child != office:
+		if child != office and child != world_image:
 			child.hide()
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	office.open(page)
+	PremiumUI.enter(office,world.ledger.reduced_motion)
 
 func _close_office() -> void:
+	if office.visible or journal.visible: audio.play("press")
 	if at_front:
 		_show_front()
 		return
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	for child in sheet.get_children():
 		child.visible = child != office and child != journal and child != ticker
+	event_button.visible = not event_visible.is_empty()
+	activity.visible = not world.room.overview
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	journal.image = null
 	journal._clear()
@@ -282,7 +332,7 @@ func _close_office() -> void:
 func _visit_wing(index: int) -> void:
 	if at_front: return
 	if index >= 0 and index < world.ledger.wings:
-		world.keeper.position = Vector2(680 * index + 335, 546)
+		world.keeper.position = DepartmentLayout.origin(index) + Vector2(335,546)
 		world.keeper.velocity = Vector2.ZERO
 		_close_office()
 		world.welcome(index)
@@ -295,6 +345,8 @@ func _mark_dirty() -> void:
 	dirty = true
 
 func _on_investment(kind: String, _id: String) -> void:
+	if kind == "wing" and office.visible and office.tab == "wing":
+		_reveal_purchase.call_deferred(world.ledger.wings-1)
 	audio.play("expansion" if kind == "wing" else ("hire" if kind == "staff" else "upgrade"),true)
 	world.keeper.avatar.gesture("celebrate",0.65)
 	_mark_dirty()
@@ -303,6 +355,11 @@ func _on_investment(kind: String, _id: String) -> void:
 		_message("card_"+topic,"   ›")
 		celebration = topic
 	save_now()
+
+func _reveal_purchase(index: int) -> void:
+	_visit_wing(index)
+	world.room.overview = false
+	_camera_controls()
 
 func save_now() -> void:
 	if saves and not saves.read_only:
@@ -335,11 +392,23 @@ func _layout() -> void:
 			var screen_area := Rect2(inv * Vector2(safe.position), Vector2.ZERO)
 			screen_area.end = inv * Vector2(safe.end)
 			area = area.intersection(screen_area)
-	var factor := minf(area.size.x / sheet.size.x, area.size.y / sheet.size.y)
+	var factor := minf(area.size.x / 720.0, area.size.y / 1240.0)
 	sheet.scale = Vector2.ONE * factor
-	sheet.position = area.position + (area.size - sheet.size * factor) * 0.5
+	sheet.size = Vector2(720,area.size.y/factor)
+	sheet.position = Vector2(area.get_center().x-360*factor,area.position.y)
+	world_image.position = -sheet.position/factor
+	world_image.size = size/factor
+	stick.position = world_image.position
+	stick.size = world_image.size
+	$ShopView.size = Vector2i(world_image.size.ceil())
+	dock.position.y = sheet.size.y-126
+	camera_controls.position.y = dock.position.y-76
+	activity.position.y = camera_controls.position.y+4
+	office.position.y = (sheet.size.y-office.size.y)*0.5
+	journal.position.y = (sheet.size.y-journal.size.y)*0.5
+	for overlay: Control in [office,journal]: overlay.set_meta("rest_y",overlay.position.y)
 	front.scale = sheet.scale
-	front.position = sheet.position
+	front.position = sheet.position + Vector2(0,(sheet.size.y-1250)*factor/2)
 	front.frame_background(size)
 
 func _toggle_camera() -> void:
@@ -359,8 +428,34 @@ func _zoom_camera(factor: float) -> void:
 func _camera_controls() -> void:
 	camera_button.text = tr("view_follow" if world.room.overview else "view_overview")
 	wing_picker.visible = world.room.overview
+	activity.visible = not world.room.overview and not office.visible and not journal.visible
 	for i in range(wing_picker.get_child_count()):
 		wing_picker.get_child(i).visible = i < world.ledger.wings
+
+func _input(event: InputEvent) -> void:
+	# The GUI mouse focus can follow only one pointer. Route native floor touches
+	# together, retaining each finger until release even if it crosses the HUD.
+	if not is_node_ready() or not stick.is_visible_in_tree(): return
+	if event is InputEventMagnifyGesture and stick.secondary >= 0:
+		_zoom_camera(event.factor)
+		get_viewport().set_input_as_handled()
+		return
+	if not (event is InputEventScreenTouch or event is InputEventScreenDrag): return
+	var index: int = event.index
+	var owned := index == stick.finger or index == stick.secondary
+	if not owned:
+		if not (event is InputEventScreenTouch and event.pressed): return
+		if stick.secondary >= 0: return
+		var screen_point: Vector2 = event.position
+		if not stick.get_global_rect().has_point(screen_point): return
+		for control: Node in sheet.find_children("*","BaseButton",true,false):
+			var button := control as BaseButton
+			if button.is_visible_in_tree() and button.get_global_rect().has_point(screen_point): return
+		if ticker.visible and ticker.get_global_rect().has_point(screen_point): return
+	# Godot reports input in viewport coordinates. Convert to the responsive floor.
+	var local := event.xformed_by(stick.get_global_transform_with_canvas().affine_inverse())
+	stick._gui_input(local)
+	get_viewport().set_input_as_handled()
 
 func _steer(direction: Vector2) -> void:
 	world.keeper.stick = direction
@@ -415,26 +510,9 @@ func _refresh() -> void:
 	if at_front: front.localize(returning)
 	Engine.max_fps = 30 if ledger.style.values.quality == "low" else 60
 	store_name.text = tr("stage_%d" % (ledger.wings - 1))
-	store_name.add_theme_font_size_override("font_size",22 if store_name.text.length()>16 else (26 if store_name.text.length()>12 else 31))
+	store_name.add_theme_font_size_override("font_size",17 if store_name.text.length()>18 else (20 if store_name.text.length()>12 else 24))
 	language.text = "EN" if TranslationServer.get_locale().begins_with("tr") else "TR"
-	mission_title.text = tr("first") if ledger.sales == 0 else tr("goal")
-	mission.text = tr(world.guide)
-	if ledger.sales == 0:
-		var step := ["pickup", "restock", "serve"].find(world.guide) + 1
-		progress.text = "%d / 3" % step
-		bar.value = 100.0 * (step - 1) / 3.0
-	else:
-		progress.text = "%d / 10" % mini(10, ledger.sales)
-		bar.value = 10 * mini(10, ledger.sales)
-		if ledger.sales >= 10:
-			mission_title.text = tr("office_level") % ledger.level()
-			var idx := ledger.level()
-			if idx < ShopRules.LEVEL_XP.size():
-				var goal: int = ShopRules.LEVEL_XP[idx]
-				var base: int = ShopRules.LEVEL_XP[idx - 1]
-				mission.text = tr("next_level") % (idx + 1)
-				progress.text = "%d / %d" % [ledger.xp, goal]
-				bar.value = 100.0 * (ledger.xp - base) / (goal - base)
+	_update_mission()
 	var next_art := "res://assets/ui/basket.svg" if ledger.carried.is_empty() else String(ledger.catalog.products[ledger.carried.back()].icon)
 	if bag_art != next_art:
 		bag_art = next_art
@@ -456,26 +534,52 @@ func _refresh() -> void:
 		if active == "delivery": art_path = ledger.catalog.products.fruit.crate
 		elif active == "outage": art_path = ledger.catalog.products.electronics.icon
 		order_icon.texture = load(art_path) as Texture2D
-	if not book.event.is_empty():
-		mission_title.text = tr("e_"+String(book.event.id)) + "   ·   %ds" % int(book.event.left)
-		mission.text = tr("do_"+String(book.event.id))
-		progress.text = ""
-		bar.value = 100.0 * float(book.event.left)/float(ShiftEvents.DATA[book.event.id][1])
-	elif book.skip and ledger.sales == 0:
-		mission_title.text = tr("j_missions")+"   ›"
-		mission.text = tr("m_receipt")
-	elif not book.skip:
-		if book.counts.move == 0:
-			mission.text = tr("m_move")
-		elif ledger.sales > 0:
-			for id: String in ["collect","tools","team","newwing"]:
-				if book.progress(id) < int(ShiftBook.MISSIONS[id][2]):
-					mission_title.text = tr("j_missions") + "   ›"
-					mission.text = tr("guide_"+id)
-					progress.text = "%d / 8" % (4 + ["collect","tools","team","newwing"].find(id))
-					bar.value = 100.0*(4 + ["collect","tools","team","newwing"].find(id))/8.0
-					break
+	event_button.visible = not active.is_empty() and not office.visible and not journal.visible
+	if not active.is_empty():
+		event_button.text = "%ds" % int(book.event.left)
+		event_button.tooltip_text = tr("e_"+active)
 	journal.refresh()
+
+func _update_mission() -> void:
+	var book := world.ledger.book
+	var selected := ""
+	var ready := false
+	var claimable := ""
+	for id: String in ShiftBook.MISSIONS:
+		if book.claimed(id): continue
+		if book.progress(id) >= int(ShiftBook.MISSIONS[id][2]):
+			ready = true
+			if claimable.is_empty(): claimable = id
+		elif selected.is_empty() and (not book.skip or ShiftBook.MISSIONS[id][0] != "tutorial"):
+			selected = id
+	if selected.is_empty(): selected = claimable
+	for id: String in book.badges:
+		if not book.claimed(id): ready = true
+	reward_badge.visible = ready
+	if selected.is_empty():
+		mission_title.text = tr("j_missions")
+		mission.text = tr("collected")
+		progress.text = ""
+		bar.value = 100
+		reward_details.text = tr("collected")
+		return
+	var row: Array = ShiftBook.MISSIONS[selected]
+	var goal := int(row[2])
+	var value := mini(book.progress(selected),goal)
+	var complete := value >= goal
+	mission_title.text = tr("claim") if complete else tr("j_missions")
+	mission.text = tr("m_"+selected)
+	progress.text = "%d / %d" % [value,goal]
+	reward_details.text = (tr("one_coin") if row[3] == 1 else tr("coins_reward") % int(row[3])) + "   ›   " + tr("nav_journal")
+	var target := 100.0*value/goal
+	if target != mission_target or selected != active_mission:
+		if mission_tween: mission_tween.kill()
+		if world.ledger.reduced_motion or selected != active_mission: bar.value = target
+		else:
+			mission_tween = create_tween()
+			mission_tween.tween_property(bar,"value",target,0.18)
+		mission_target = target
+		active_mission = selected
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
@@ -494,9 +598,10 @@ func _notification(what: int) -> void:
 func _open_journal(tab: String) -> void:
 	audio.play("open")
 	stick.release()
-	for child in sheet.get_children(): child.hide()
+	for child in sheet.get_children(): child.visible = child == world_image
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	journal.open(tab)
+	PremiumUI.enter(journal,world.ledger.reduced_motion)
 
 func _returned() -> void:
 	var s := world.ledger

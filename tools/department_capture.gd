@@ -29,7 +29,7 @@ func stock_licenses() -> void:
 	store.changed.emit()
 
 func visit(index: int) -> void:
-	world.keeper.position = Vector2(680*index+309,374)
+	world.keeper.position = DepartmentLayout.origin(index) + Vector2(309,374)
 	await step(182)
 
 func measure(mode: String) -> void:
@@ -97,7 +97,7 @@ func run() -> void:
 	await photograph("checkouts")
 	ShiftEvents.finish(store,false)
 	assert(ShiftEvents.begin(store,"friday",4))
-	world.keeper.position = Vector2(3000,380)
+	world.keeper.position = DepartmentLayout.origin(4) + Vector2(280,380)
 	await step(65)
 	await photograph("black-friday")
 	game.call("_toggle_camera")

@@ -1,5 +1,11 @@
 # Architecture
 
+## v0.4.9 world and control layers
+
+DepartmentLayout maps the five permanent purchase indices into physical cells. Both wall colliders and the navigation bake consume its boundary rectangles. PremiumRoom fits projected cell corners to the viewport. PremiumUI provides localized HUD component skins, sheet motion and status meters. The store ledger remains the sole owner of prices, inventory, staff and reward state.
+
+[Map geometry](MAP_EXPANSION_ARCHITECTURE.md) · [Camera and input](CAMERA_ARCHITECTURE.md) · [UI components](UI_DESIGN_SYSTEM.md)
+
 ## Presentation and save schema 4
 
 The exported entry point is `scenes/main/start.tscn`. It inherits the shop scene and enables the storefront. The menu suspends world simulation until the player enters. The shop scene remains directly instantiable for tests. Pending offline receipts survive the menu and restore path.

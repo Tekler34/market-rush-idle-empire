@@ -25,13 +25,13 @@ var confirmation := ""
 
 func setup(store: StoreLedger) -> void:
 	ledger = store
-	add_theme_stylebox_override("panel", ShopTheme.box("#f7f1df", 24))
+	add_theme_stylebox_override("panel", PremiumUI.skin("panels/light_dialog",37))
 	size = Vector2(680, 1190)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var fascia := Panel.new()
 	add_child(fascia)
 	fascia.size = Vector2(680, 146)
-	fascia.add_theme_stylebox_override("panel", ShopTheme.box("#346558", 23))
+	fascia.add_theme_stylebox_override("panel", PremiumUI.skin("panels/dialog"))
 	ShopTheme.canopy(fascia,141)
 	pin = ShopTheme.emblem(fascia,Rect2(10,10,111,110))
 	_label(self, heading, Rect2(130, 10, 300, 65), 34)
@@ -117,6 +117,11 @@ func refresh(force := false) -> void:
 			for id: String in ShopRules.UPGRADES:
 				_offer(id)
 		"wing":
+			var plan := DepartmentPlan.new()
+			plan.purchased = ledger.wings
+			plan.custom_minimum_size.y = 180
+			plan.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rows.add_child(plan)
 			_offer("east")
 			for index in range(ledger.wings):
 				var btn := _card(tr("stage_%d" % index), tr("wing_open"))
@@ -135,7 +140,7 @@ func refresh(force := false) -> void:
 			var studio := _card(tr("wardrobe"),tr("dress_desc"),"res://assets/art/outfits/baker.tres")
 			studio.text = tr("choose_style")
 			studio.pressed.connect(open.bind("customize"))
-			var quality := _card(tr("quality"),tr(String(ledger.style.values.quality)))
+			var quality := _card(tr("quality"),tr("quality_low" if ledger.style.values.quality=="low" else String(ledger.style.values.quality)))
 			quality.text = tr("choose_style")
 			quality.pressed.connect(_quality)
 			for channel: String in ["master","music","effects"]: _volume(channel)
@@ -148,7 +153,7 @@ func _card(title: String, body: String, icon := "") -> Button:
 	var card := Panel.new()
 	rows.add_child(card)
 	card.custom_minimum_size = Vector2(0, 151)
-	card.add_theme_stylebox_override("panel", ShopTheme.box("#fffbed", 20))
+	card.add_theme_stylebox_override("panel", PremiumUI.skin("panels/card"))
 	var name_label := Label.new()
 	var inset := 18
 	if not icon.is_empty():
@@ -161,13 +166,16 @@ func _card(title: String, body: String, icon := "") -> Button:
 		card.add_child(image)
 		inset = 109
 	_label(card, name_label, Rect2(inset, 8, 420 - inset, 49), 26)
+	name_label.add_theme_color_override("font_color",Color("#fff3d7"))
 	name_label.text = title
 	var description := Label.new()
 	_label(card, description, Rect2(inset, 55, 420-inset, 93), 20)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.add_theme_color_override("font_color",Color("#e7eddb"))
 	description.text = body
 	var action := Button.new()
 	_button(card, action, Rect2(431, 34, 181, 79), "#edd395")
+	PremiumUI.button(action,"market" if tab=="staff" else "upgrade")
 	return action
 
 func _offer(id: String) -> void:

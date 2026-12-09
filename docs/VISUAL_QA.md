@@ -1,3 +1,24 @@
+# v0.4.9-beta visual review
+
+The baseline captures are from the v0.4.8 code before the world or interface was modified. The new desktop captures come from running Godot with isolated game state and real purchases, actors and checkout. The first five department views are also available at 1080 × 2400. [1080 × 1920 gallery](visual/ui-map-049/after/) · [1080 × 2400 gallery](visual/ui-map-049/tall/) · [Android screenshots](visual/ui-map-049/android/)
+
+| Review | Observation and change | Evidence |
+| --- | --- | --- |
+| Opening composition | Removed the embedded world rectangle. During the first implementation the reputation stars collided with the level label, the instruction ended in an ellipsis and menu icons touched their upper edges. Added a separate reputation capsule, space for two mission lines and menu padding. | [Baseline and final](visual/ui-map-049/compare-stage-1.webp) · [First iteration](visual/ui-map-049/pass1/stage-1.webp) |
+| Map and camera | The five departments share a compact physical footprint. Removed redundant street furniture on interior joins and limited follow drift near the exterior. The overview marks the purchased departments, while local zoom keeps individual shelf items visible. | [Overview comparison](visual/ui-map-049/compare-overview.webp) · [Expansion preview](visual/ui-map-049/after/expansion-preview.webp) |
+| Management and accessibility | Added textured sheet surfaces and actions. A second pass replaced low-contrast disabled-button numerals on the offline receipt with dark read-only values. Split the low graphics preset from the empty-stock translation. | [Team comparison](visual/ui-map-049/compare-staff.webp) · [Offline receipt](visual/ui-map-049/after/offline.webp) |
+| Input | The first real Android two-pointer check exposed a difference between direct joystick tests and native dispatch. Enabled Android scale recognition, routed floor touch ownership at the root and added viewport-level regression checks. | [Pinch start](visual/ui-map-049/android/pinch-before.webp) · [Pinch result](visual/ui-map-049/android/pinch-after.webp) |
+
+The film contains 448 real rendered frames at 24 fps, 540 × 960. The keeper moves, the office opens, departments are purchased along both axes, overview and zoom change and the closing sequence records an additional paid receipt. [Gameplay video](visual/ui-map-049/gameplay.mp4)
+
+## Performance and compatibility
+
+Godot Compatibility on Windows with an RTX 4060 Ti sampled 180 frames per stage after warmup at 1080 × 1920. All four employees and the existing customer cap were active during a Black Friday event. Median frame times were 16.66–16.67 ms, with p95 between 16.80 and 17.25 ms. World draw calls ranged from 99 to 158 and reported texture memory from 121.5 to 128.4 MB. [Stage-by-stage measurements](visual/ui-map-049/desktop-profile.csv)
+
+Android API 37, x86_64, 2 GB guest RAM, host GLES, five departments and four employees. In a 62-interval SurfaceFlinger sample under the standard preset, median presentation interval was 16.63 ms and p95 18.33 ms. Total PSS was 204,429 KiB. A low-preset sample measured 33.48 ms median, 35.59 ms p95 and 203,370 KiB PSS. These are short emulator samples. Native-resolution capture also exercised 1080 × 2400. Touch navigation, live automation, offline receipt, airplane mode, backgrounding and force-stop restoration were exercised. The final APK also bought four expansions through their confirmation buttons using an isolated funded one-department QA save. Each purchase persisted the expected department count. The emulator’s prior slots were restored byte for byte afterward. [Purchase preview](visual/ui-map-049/android/purchase-preview.webp) · [Fifth purchased department](visual/ui-map-049/android/bought-5.webp) · [Product licenses](visual/ui-map-049/android/product-licenses.webp) · [Cosmetics](visual/ui-map-049/android/customization.webp) · [Statistics](visual/ui-map-049/android/statistics.webp)
+
+The same APK on a software-only SwiftShader API 37 emulator failed to link GLES fragment shaders. Logcat reported active uniforms exceeding GL_MAX_FRAGMENT_UNIFORM_VECTORS (261). Physical Android performance, iOS notch and gesture behavior, iOS export/signing, haptics and sustained thermal behavior still require devices. Player and employee directional limits from pack v3 still apply. Customer art and eight headings use pack v4. A separate full-resolution approved v5 mockup was not available for direct comparison.
+
 # Customer art approval · v0.4.8-beta
 
 ![Previous and current customer artwork in the shop](visual/customers-048/comparison.jpg)

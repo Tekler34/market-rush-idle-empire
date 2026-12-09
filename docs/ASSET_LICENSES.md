@@ -1,5 +1,9 @@
 # Customer artwork · v0.4.8-beta
 
+## Owner-supplied UI pack v5
+
+The interface component PNGs were supplied in Market_Rush_Asset_Pack_v5.0.zip for this project. The README describes original vector approximations. The project uses the supplied images under assets/premium/ui. No additional source-art license was included in the archive.
+
 The owner supplied Market Rush Asset Pack v4.0. Its README identifies the ten original customer designs as AI-generated and the walk cycles as procedural. Runtime files are derived from the supplied frames. A separate commercial license statement was not included in the archive. [Manifest and derivative details](ASSET_VALIDATION.md)
 
 # Character integration · v0.4.7-beta

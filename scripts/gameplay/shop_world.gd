@@ -25,9 +25,9 @@ var decoration := Sprite2D.new()
 var decor_id := ""
 var interior := ""
 var built_wings := 0
-var end_wall: StaticBody2D
-var back_wall: StaticBody2D
-var front_wall: StaticBody2D
+var staged_objects: Array[CanvasItem] = []
+var walls_for_stage := 0
+var boundary_walls: Array[StaticBody2D] = []
 var served_frames: Dictionary[int, int] = {}
 var target: ShopFixture
 var work_delay := 0.0
@@ -70,10 +70,6 @@ func _ready() -> void:
 	decoration.scale = Vector2.ONE*0.27
 	room.mount(decoration,ornament_ground)
 	built_wings = 1
-	_wall(Rect2(0, 80, 26, 596))
-	end_wall = _wall(Rect2(654, 80, 26, 596))
-	back_wall = _wall(Rect2(0, 0, 680, 80))
-	front_wall = _wall(Rect2(0, 676, 680, 64))
 	_apply_investment("", "")
 	_new_shopper()
 	ledger.investment.connect(_apply_investment)
@@ -174,7 +170,7 @@ func _physics_process(delta: float) -> void:
 		event_clock -= 1.0
 		ledger.book.add("playtime")
 		if int(ledger.book.counts.playtime) % 30 == 0: ledger.book.rotate_day(Time.get_date_string_from_system())
-		ShiftEvents.tick(ledger,event_rng,floori(keeper.position.x/680.0))
+		ShiftEvents.tick(ledger,event_rng,maxi(0,DepartmentLayout.department(keeper.position)))
 		if ledger.book.event.get("id","") == "chicken" and int(ledger.book.counts.playtime)-last_cluck >= 5:
 			last_cluck = int(ledger.book.counts.playtime)
 			sound_cue.emit("cluck")
@@ -212,7 +208,7 @@ func _physics_process(delta: float) -> void:
 		if not fixture.in_reach(keeper.position, REACH):
 			continue
 		if fixture.kind == ShopFixture.Kind.TILL:
-			_ring_up(delta, floori(fixture.position.x / 680.0))
+			_ring_up(delta, fixture.lane)
 		elif work_delay <= 0:
 			var moved := false
 			if fixture.kind == ShopFixture.Kind.DELIVERY:
@@ -279,6 +275,12 @@ func _apply_investment(kind: String, _id: String) -> void:
 	if kind in ["", "wing", "product"]:
 		_build_floor()
 		aisles.bake(fixtures, ledger.wings)
+		if kind == "wing" and not ledger.reduced_motion:
+			room.reveal(ledger.wings-1)
+			for item in staged_objects:
+				item.modulate.a = 0.15
+				create_tween().tween_property(item,"modulate:a",1.0,0.42)
+		staged_objects.clear()
 		if not kind.is_empty():
 			keeper.position = aisles.clear_position(keeper.position)
 			for shopper in pool:
@@ -297,10 +299,11 @@ func _apply_investment(kind: String, _id: String) -> void:
 
 func _build_floor() -> void:
 	while built_wings < ledger.wings:
-		var east := 680 * built_wings
+		var start := DepartmentLayout.origin(built_wings)
+		var start_index := actors.get_child_count()
 		room.furnish(actors,built_wings)
 		var ground := Node2D.new()
-		ground.position = Vector2(east+610,646)
+		ground.position = start + Vector2(610,646)
 		actors.add_child(ground)
 		var ornament := Sprite2D.new()
 		ornament.texture = decoration.texture
@@ -310,14 +313,17 @@ func _build_floor() -> void:
 		room.mount(ornament,ground)
 		floor_displays.append(ornament)
 		_fixture(ShopFixture.Kind.TILL, "", ShopRules.lane_head(built_wings)-ShopFixture.APPROACH)
+		for i in range(start_index,actors.get_child_count()):
+			staged_objects.append(actors.get_child(i) as CanvasItem)
 		built_wings += 1
-	var width := 680 * built_wings
-	end_wall.position.x = width - 13
-	for wall in [back_wall, front_wall]:
-		wall.position.x = width * 0.5
-		var collider := wall.get_child(0) as CollisionShape2D
-		var rect := collider.shape as RectangleShape2D
-		rect.size.x = width
+	if boundary_walls.is_empty() or walls_for_stage != built_wings:
+		for wall in boundary_walls:
+			remove_child(wall)
+			wall.queue_free()
+		boundary_walls.clear()
+		for bounds in DepartmentLayout.walls(built_wings):
+			boundary_walls.append(_wall(bounds))
+		walls_for_stage = built_wings
 	for id: String in ledger.stock:
 		if shelf_points.has(id):
 			continue
@@ -326,13 +332,13 @@ func _build_floor() -> void:
 		var y: int = 158 + 134*slot if ShopRules.WINGS[wing].size()==3 else 207+180*slot
 		var island_x := 442 if wing in [1,4] else 512
 		if slot == 1: island_x += 26
-		_fixture(ShopFixture.Kind.DELIVERY, id, Vector2(680 * wing + 123, y))
-		_fixture(ShopFixture.Kind.SHELF, id, Vector2(680 * wing + island_x, y))
+		_fixture(ShopFixture.Kind.DELIVERY, id, DepartmentLayout.origin(wing) + Vector2(123,y))
+		_fixture(ShopFixture.Kind.SHELF, id, DepartmentLayout.origin(wing) + Vector2(island_x,y))
 
 func welcome(index: int) -> void:
 	var ribbon := Node2D.new()
 	var upright := PremiumRoom.VIEW.affine_inverse()
-	ribbon.transform = Transform2D(upright.x,upright.y,Vector2(index*680+332,217))
+	ribbon.transform = Transform2D(upright.x,upright.y,DepartmentLayout.origin(index) + Vector2(332,217))
 	ribbon.z_index = 3000
 	add_child(ribbon)
 	if not ledger.reduced_motion:

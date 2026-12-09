@@ -152,7 +152,7 @@ m_basket,Sell 20 items today.,Bugün 20 ürün sat.
 guide_collect,Tap here to collect your first reward.,İlk ödülünü almak için buraya dokun.
 guide_tools,Office → Upgrades · Choose an upgrade.,Ofis → Geliştirmeler · Bir geliştirme seç.
 guide_team,Office → Team · Hire a cashier.,Ofis → Ekip · Bir kasiyer işe al.
-guide_newwing,Office → Expansion · Open the east wing.,Ofis → Genişleme · Doğu kanadını aç.
+guide_newwing,Office → Expansion · Open the next department.,Ofis → Genişleme · Sıradaki bölümü aç.
 stat_sales,Customers served,Hizmet verilen müşteri
 stat_units,Products sold,Satılan ürün
 stat_revenue,Sales revenue,Satış geliri
@@ -252,16 +252,17 @@ quip_millionaire,One of each!,Hepsinden birer tane!
 minutes_count,%d min,%d dk
 front_continue,Continue,Devam et
 front_play,Open the market,Dükkânı aç
-nav_store,Store,Mağaza
-nav_team,Team,Ekip
+nav_store,Market,Market
+nav_team,Team,Çalışanlar
 nav_tools,Upgrades,Geliştir
-nav_journal,Journal,Günlük
+nav_journal,Missions,Görevler
 wardrobe,Market studio,Mağaza atölyesi
 dress_desc,Outfits and shop interiors,Kıyafetler ve mağaza dekoru
 choose_style,Choose,Seç
 selected_style,Selected,Seçili
 stamp_need,%d stamps,%d rozet
 quality,Visual quality,Görsel kalite
+quality_low,Low,Düşük
 standard,Standard,Standart
 high,High,Yüksek
 master,Master volume,Genel ses

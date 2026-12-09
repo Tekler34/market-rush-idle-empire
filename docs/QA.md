@@ -1,5 +1,12 @@
 # QA
 
+## v0.4.9 regression entry points
+
+Run the eleven existing suites and `godot --headless --fixed-fps 60 --script res://tests/ui_map.gd`. Use the graphical renderer for tests/render.gd. Repeat tools/route_benchmark.gd at fixed 60 Hz when changing department geometry. Capture with tools/ui_map_capture.gd and a temporary MARKET_CAPTURE_DIR. Use --tall for the taller layout and --profile without fixed FPS for frame timings. The film driver writes numbered JPEG frames to MARKET_FILM_DIR at a fixed 48 Hz for encoding at 24 fps.
+
+[Actual release results](PROGRESS.md) · [Visual and device checks](VISUAL_QA.md)
+
+
 ## Milestone 4 beta
 
 Run the seven suites listed in the README. The studio test writes an isolated checksummed version 3 save with an outstanding overnight receipt, migrates it and reopens the version 4 save. It exercises locked and earned cosmetics, mixer gains, quality, scene navigation, localization, animation transitions and atlas loading. The graphical suite checks all seven 1080 × 1920 stories, distinct images, painted pixels and PNG decoding.

@@ -64,7 +64,7 @@ func enter(first: bool, visitor := "") -> void:
 			create_tween().tween_property(self,"scale",Vector2.ONE,0.32).set_trans(Tween.TRANS_BACK)
 	home = 0 if first else rng.randi_range(0, ledger.wings - 1)
 	if event_guest: home = int(ledger.book.event.get("wing",home))
-	door = DOOR + Vector2(680 * home, 0)
+	door = DOOR + DepartmentLayout.origin(home)
 	position = door
 	favorite = "bread" if first else _preference()
 	var price := int(ledger.catalog.products[favorite].sale)
@@ -73,7 +73,7 @@ func enter(first: bool, visitor := "") -> void:
 	ledger.tickets[ticket_id].guest = event_guest
 	queue_slot = -1
 	avatar.display_goods(ledger.tickets[ticket_id].basket)
-	_walk(State.ENTERING, waiting_point + Vector2(680 * home, 0))
+	_walk(State.ENTERING, waiting_point + DepartmentLayout.origin(home))
 	set_physics_process(true)
 
 func _preference() -> String:

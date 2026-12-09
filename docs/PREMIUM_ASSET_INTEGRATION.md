@@ -1,5 +1,9 @@
 # Five connected departments · v0.4.6-beta
 
+## v5 controls and full-screen game
+
+The owner-supplied v5 art lives under assets/premium/ui. Godot Button, Panel and ProgressBar controls use the imported state textures. FloorStick samples separate base and knob textures. Game-world artwork and characters use the v1–v4 registries. Reported prices, event timers and rewards come from the live store. [Source inspection](ASSET_VALIDATION.md) · [Playable evidence](visual/ui-map-049/after/)
+
 From Play or Continue, walk across each purchased boundary or tap the map, then the number of an open department. Drag to walk in the view direction and pinch the floor to adjust local zoom. The overview fits the whole property. Tapping a department visits it through the existing store navigation. Follow mode keeps individual shoppers and product units readable.
 
 ![Five stages in purchase order](visual/expansion-046/five-stages.jpg)

@@ -24,10 +24,10 @@ func setup(s: StoreLedger,persistence: ShopSave) -> void:
 	store = s
 	saves = persistence
 	size = Vector2(680,1190)
-	add_theme_stylebox_override("panel",ShopTheme.box("#f9f3df",24))
+	add_theme_stylebox_override("panel",PremiumUI.skin("panels/light_dialog",37))
 	var head := Panel.new()
 	head.size = Vector2(680,165)
-	head.add_theme_stylebox_override("panel",ShopTheme.box("#305d51",24))
+	head.add_theme_stylebox_override("panel",PremiumUI.skin("panels/dialog"))
 	add_child(head)
 	ShopTheme.canopy(head,161)
 	pin = ShopTheme.emblem(head,Rect2(8,13,117,122))
@@ -148,7 +148,7 @@ func _row(name_text: String,body: String,icon: String,metal := "") -> Button:
 	if metal != "":
 		plate.border_width_left = 9
 		plate.border_color = Color(metal)
-	panel.add_theme_stylebox_override("panel",plate)
+	panel.add_theme_stylebox_override("panel",plate if metal != "" else PremiumUI.skin("panels/light_dialog",37))
 	rows.add_child(panel)
 	var pad := MarginContainer.new()
 	for side: String in ["left","right","top","bottom"]: pad.add_theme_constant_override("margin_"+side,14)
@@ -179,6 +179,7 @@ func _row(name_text: String,body: String,icon: String,metal := "") -> Button:
 		copy.add_child(detail)
 	var b := Button.new()
 	_action(b)
+	PremiumUI.button(b,"missions")
 	b.custom_minimum_size.x = 137
 	line.add_child(b)
 	return b
@@ -250,9 +251,13 @@ func _offline() -> void:
 	for key: String in ["customers","items","revenue","costs","net"]:
 		var b := _row(tr("off_"+key),"","coin" if key == "net" else "")
 		b.disabled = true
+		b.add_theme_stylebox_override("disabled",StyleBoxEmpty.new())
+		b.add_theme_constant_override("outline_size",0)
+		b.add_theme_color_override("font_disabled_color",Color("#244934"))
 		b.text = str(int(data[key]))
 	var claim_button := Button.new()
 	_action(claim_button)
+	PremiumUI.button(claim_button,"market")
 	claim_button.text = tr("claim_net") % int(data.net)
 	rows.add_child(claim_button)
 	claim_button.pressed.connect(func() -> void:

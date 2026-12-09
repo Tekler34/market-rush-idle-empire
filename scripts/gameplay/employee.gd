@@ -120,7 +120,7 @@ func _choose() -> void:
 		"manager":
 			turn = (turn + 1) % 2
 			if turn == 0: round_wing = (round_wing+1) % store.wings
-			var stop := Vector2(680*round_wing+322,130 if turn==0 else 585)
+			var stop := DepartmentLayout.origin(round_wing) + Vector2(322,130 if turn==0 else 585)
 			_assign("inspection", Job.INSPECT, stop)
 
 func _assign(task: String, next: Job, destination: Vector2) -> void:

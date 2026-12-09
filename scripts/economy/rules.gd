@@ -16,7 +16,7 @@ const FLOAT_CASH := 16
 static func lane_head(wing: int) -> Vector2:
 	# The last two lanes meet on the same front concourse.
 	var local_x := 108 if wing == 4 else (594 if wing == 3 else 510)
-	return Vector2(wing*680+local_x,603)
+	return DepartmentLayout.origin(wing) + Vector2(local_x,603)
 
 static func queue_spot(wing: int, slot: int) -> Vector2:
 	var direction := 1 if wing == 4 else -1

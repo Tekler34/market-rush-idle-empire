@@ -80,11 +80,11 @@ func run() -> void:
 		for id: String in ShopRules.WINGS[stage]:
 			if not s.stock.has(id): check(s.buy("product",id,0),"license "+id)
 		check(world.room.sections==stage+1 and world.built_wings==s.wings,"built stage")
-		var marker := Vector2(stage*680+330,360)
+		var marker := DepartmentLayout.origin(stage) + Vector2(330,360)
 		world.room.track(world.get_viewport(),marker,0.02,true)
 		var projection := world.get_viewport().canvas_transform
 		check(projection.x.normalized().is_equal_approx(PremiumRoom.VIEW.x.normalized()),"continuous perspective")
-		check(Rect2(Vector2.ZERO,Vector2(680,740)).has_point(projection*marker),"camera bounds")
+		check(world.get_viewport().get_visible_rect().has_point(projection*marker),"camera bounds")
 	for fixture in world.fixtures:
 		var body := fixture.get_child(0) as CollisionShape2D
 		check(body!=null and body.position==ShopFixture.FOOTPRINT.get_center(),"foot anchor")
@@ -113,8 +113,8 @@ func run() -> void:
 			check(not world.aisles.route(world.shelf_points[ShopRules.WINGS[wing][0]],point).is_empty(),"reachable queue %s/%s"%[wing,index])
 	game._toggle_camera()
 	world.room.track(world.get_viewport(),world.keeper.position,0.02,true)
-	for pos: Vector2 in [Vector2(0,70),Vector2(3400,70),Vector2(3400,678),Vector2(0,678)]:
-		check(Rect2(Vector2.ZERO,Vector2(680,740)).has_point(world.get_viewport().canvas_transform*pos),"map fits")
+	for pos: Vector2 in [Vector2(0,70),Vector2(2040,-824),Vector2(2040,0),Vector2(0,824)]:
+		check(world.get_viewport().get_visible_rect().has_point(world.get_viewport().canvas_transform*pos),"map fits")
 	game._zoom_camera(1.25)
 	check(not world.room.overview and world.room.magnification>1,"zoom resumes follow")
 	var pad: FloorStick = game.stick
@@ -139,13 +139,13 @@ func run() -> void:
 	for i in range(4800):
 		if s.stock.frozen>0: break
 		await physics_frame
-	check(s.stock.frozen>0 and world.workers.stocker.position.x>2700,"restock fifth wing")
+	check(s.stock.frozen>0 and DepartmentLayout.department(world.workers.stocker.position)==4,"restock fifth wing")
 	var shopper := world.pool[0]
 	shopper.enter(false,"regular")
 	shopper.home = 4
 	shopper.favorite = "frozen"
 	shopper.wanted = 1
-	shopper.door = MarketShopper.DOOR+Vector2(2720,0)
+	shopper.door = MarketShopper.DOOR+DepartmentLayout.origin(4)
 	shopper.position = shopper.door
 	shopper.patience = 150
 	s.tickets[shopper.ticket_id].budget = 1000

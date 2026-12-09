@@ -1,5 +1,13 @@
 # Market Rush: Idle Empire
 
+## v0.4.9-beta · Full-screen market
+
+The playable market fills the portrait display. Four illustrated controls open the market, team, upgrades and missions. Tap the map to see each purchased department, then choose a department number to visit it. Pinch the floor or use the zoom controls for local detail.
+
+[Opening comparison](docs/visual/ui-map-049/compare-stage-1.webp) · [Five-department comparison](docs/visual/ui-map-049/compare-overview.webp) · [Gameplay video](docs/visual/ui-map-049/gameplay.mp4) · [QA and Android delivery](docs/PROGRESS.md)
+
+Run the additional layout regression with `godot --headless --fixed-fps 60 --script res://tests/ui_map.gd`. The established-store benchmark runs with `godot --headless --fixed-fps 60 --script res://tools/route_benchmark.gd`.
+
 **v0.4.8-beta** introduces eight illustrated headings for all ten existing customers. [Customer comparison and checkout video](docs/VISUAL_QA.md)
 
 **v0.4.7-beta** adds the v3 keeper, four staff uniforms and the event robot to the playable shop. [Character comparison and gameplay recording](docs/VISUAL_QA.md)

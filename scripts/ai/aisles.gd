@@ -5,16 +5,26 @@ const CELL := 12
 var grid := AStarGrid2D.new()
 
 func bake(fixtures: Array[ShopFixture], wings := 1) -> void:
-	grid.region = Rect2i(0, 0, ceili(680.0 * wings / CELL), 58)
+	var area := DepartmentLayout.bounds(wings)
+	var low := Vector2i((area.position/CELL).floor())
+	var high := Vector2i((area.end/CELL).ceil())
+	grid.region = Rect2i(low,high-low)
 	grid.cell_size = Vector2(CELL, CELL)
 	grid.offset = Vector2(CELL / 2.0, CELL / 2.0)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	for x in range(grid.region.size.x):
-		for y in range(grid.region.size.y):
+	var blockers := DepartmentLayout.walls(wings)
+	for i in range(blockers.size()): blockers[i] = blockers[i].grow(14)
+	for x in range(grid.region.position.x,grid.region.end.x):
+		for y in range(grid.region.position.y,grid.region.end.y):
 			var cell := Vector2i(x, y)
 			var point := grid.get_point_position(cell)
-			var solid := not Rect2(37, 88, 680 * wings - 74, 590).has_point(point)
+			var wing := DepartmentLayout.department(point)
+			var solid := wing < 0 or wing >= wings
+			for wall in blockers:
+				if wall.has_point(point):
+					solid = true
+					break
 			if not solid:
 				for fixture in fixtures:
 					var bounds := ShopFixture.FOOTPRINT.grow(16)

@@ -1,3 +1,32 @@
+# v0.4.9-beta · Full-screen market and two-axis expansion
+
+The owner review build is on feature/premium-asset-integration. The Godot world now fills the portrait surface. A shared department map drives the five shop floors, barriers, reservations' destinations, staff paths, checkout lanes and camera. Four illustrated buttons open the existing management systems. Source changes span scripts/ui, scripts/gameplay, scripts/ai and the lane-position helpers in scripts/economy/rules.gd. Inventory, merchandise prices, employment costs, personality probabilities, population caps, Black Friday rules and schema 4 remain compatible.
+
+## Regression and pacing
+
+Godot 4.5.1 ran all eleven baseline suites successfully before implementation. The final twelve suites completed with zero failures. Model and localization passed 940, management 181, retention 239, personality visits 35, studio 131, premium preview 441, departments 292, characters 175, customer art 369, rendered cards 30 and UI/map 372. This totals **3,205 counted checks**, plus the playable shift runner. That runner completed its first receipt in 10.77 simulated seconds. Existing department tests now assert the physical destination and projected map bounds of the redesigned floor.
+
+| Fixed-seed simulation | v0.4.8 | v0.4.9 |
+| --- | ---: | ---: |
+| First sale / carry upgrade (seconds) | 10.23 / 71.15 | 10.23 / 71.15 |
+| Cashier / stocker (seconds) | 186.63 / 186.65 | 186.63 / 186.65 |
+| First expansion (seconds) | 509.15 | 509.15 |
+| Receipts / wallet at first expansion | 111 / 26 | 111 / 26 |
+| Five-department automated receipts over 450 seconds | 44 | 55 |
+| Gross receipts during that run | 1,463 | 1,974 |
+| Available shelf units at end | 74 | 79 |
+| One-hour offline estimate from each ending inventory | 4,258 | 4,158 |
+
+The early-game run used seed 17, full pace and rewards. The established-store benchmark used the same script, inventory, seed and four employees in both revisions. The shorter connections produced 11 more completed receipts in this sample. The offline estimates used the two resulting store states, which had different inventory and cash. No prices or reward formulas were tuned.
+
+## Android delivery
+
+The debug APK is 87,135,264 bytes, package org.marketrush.idleempire, version 0.4.9 (9), x86_64 and arm64-v8a. The build, installed base APK and Desktop copy matched SHA-256 `7dbcfe59164a32b77eb29412e229cddaecd01e6c90f88ba548eb9b731aeaf770`. Windows resolved the destination to `C:\Users\PC\Desktop\market-rush-v0.4.9-beta.apk`. Distribution is local.
+
+Installed over the v0.4.8 QA shop with five departments, eleven products and four employees. The entire saved ledger compared equal immediately after the update. On the final restart the game retained cash, merchandise, department count, employees, upgrades, language, cosmetics and 1,932 receipts. The graphics-enabled emulator remained usable in airplane mode. Host GPU measurements, software rendering limitations, evidence and remaining physical-device checks are in [visual QA](VISUAL_QA.md).
+
+The next step is owner visual approval. [Gameplay](visual/ui-map-049/gameplay.mp4) · [Store overview](visual/ui-map-049/after/overview.webp) · [Tall phone](visual/ui-map-049/android/tall-follow.webp)
+
 # v0.4.8-beta · Ten customer looks
 
 All ten existing personalities now load their v4 look through the cast registry when a shopper enters the store. Projected movement selects one of eight headings. Idle and moving poses share a ground anchor. Turning preserves walk phase, and reduced motion freezes the selected heading. Current saves keep the same personality IDs and schema. The approved future interface and two-dimensional store expansion requirements are in the [roadmap](ROADMAP.md).

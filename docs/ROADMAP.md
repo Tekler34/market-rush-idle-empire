@@ -10,11 +10,8 @@
 
 Before store release, validate sustained physical Android performance, audio and haptics, verify iOS export, safe areas and sharing on macOS with Xcode, and track the GLES SwiftShader issue. The beta measurements and reproduction steps are in [QA](QA.md).
 
-## Owner-approved redesign backlog
+## Owner visual review · v0.4.9-beta
 
-* Make the playable store responsive and full-screen across portrait aspect ratios. Reduce unused margins and keep controls inside device safe areas.
-* Design a modern premium mobile interface with larger illustrated menu buttons and enough room to use them one-handed.
-* Expand horizontally and vertically around a balanced, approximately square supermarket footprint. Use realistic department layouts, receiving routes and checkout queues.
-* Reframe the camera for this floor plan so the player can read nearby stock and navigate between departments.
+Full-screen rendering, floating HUD, four illustrated menus and two-axis physical expansion are available on the feature branch. The fifth stage measures 2,040 × 1,648 world units. Review the two camera modes and the department routes on a phone using the local debug APK. The owner approval gate is open. Physical Android and iOS validation and store-release work remain outstanding.
 
-These are future design requirements. The customer roster stays at ten personalities with the established traffic and Black Friday limits.
+[Comparison](visual/ui-map-049/compare-overview.webp) · [Build and test record](PROGRESS.md)

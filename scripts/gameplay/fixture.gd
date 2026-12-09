@@ -30,7 +30,7 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	blocker.position = FOOTPRINT.get_center()
 	add_child(blocker)
 	add_child(visual)
-	lane = floori(at.x/680.0)
+	lane = DepartmentLayout.department(at)
 	_build_art(ledger)
 	plate.position = Vector2(-62,-18)
 	plate.size = Vector2(162, 29)

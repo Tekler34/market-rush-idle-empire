@@ -1,5 +1,9 @@
 # Customer artwork · v0.4.8-beta
 
+## Management pack v7 and equipment illustrations
+
+The owner supplied the concept, four staff portraits, button and panel textures, and source icon artwork for integration. The production folder is `assets/premium/management/`. The team cleaned the crops and produced surface variants and a slider thumb. Eight original equipment illustrations were generated for this project and cleaned for transparency. Keep the owner-supplied provenance with the package and verify commercial rights before publication.
+
 ## Owner-supplied environment pack v6 and delivery truck
 
 The owner supplied the concept and 12 prototype cutouts for Market Rush. The archive contains no separate license grant for redistribution as a standalone asset pack. The runtime uses selected remasked and rectified derivatives, original modular elevations and existing project props. The citrus truck was created for this project with OpenAI image generation. The brief specified a compact cream and green delivery vehicle, an original orange-fruit emblem, high-angle cartoon perspective and a transparent background. Its runtime master is preserved in the shared atlas. [Source validation and reproducible import](ASSET_VALIDATION.md)

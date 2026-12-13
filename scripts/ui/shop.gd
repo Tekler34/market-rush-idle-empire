@@ -140,6 +140,7 @@ func _build() -> void:
 	_place(sheet,stick,0,0,720,1280)
 	stick.mouse_filter = Control.MOUSE_FILTER_STOP
 	var level := _panel(sheet,12,12,323,88,"#204a33",24)
+	level.set_meta("management_hud",true)
 	level.add_theme_stylebox_override("panel",PremiumUI.skin("panels/level"))
 	_icon(level,"res://assets/art/badges/expansions.tres",8,8,65)
 	store_name = _text(level,76,5,237,32,22,"#fff7df",true)
@@ -152,6 +153,7 @@ func _build() -> void:
 	PremiumUI.meter(xp_bar)
 	_place(level,xp_bar,78,68,213,7)
 	var wallet := _panel(sheet,348,14,202,74,"#254b34",22)
+	wallet.set_meta("management_hud",true)
 	wallet.add_theme_stylebox_override("panel",PremiumUI.skin("panels/currency",31))
 	_icon(wallet,PremiumUI.ROOT+"icons/coin.png",8,8,57)
 	balance = _text(wallet,65,4,127,62,29,"#fff6ca",true)
@@ -159,6 +161,7 @@ func _build() -> void:
 	MarketFront.make_button(sheet,language,Rect2(560,17,66,67),"#fff4d8",Color("#264930"),20)
 	var gear := Button.new()
 	MarketFront.make_button(sheet,gear,Rect2(635,17,67,67),"#fff4d8",Color("#264930"),20)
+	gear.set_meta("management_hud",true)
 	gear.icon = preload("res://assets/premium/ui/icons/settings.png")
 	gear.expand_icon = true
 	gear.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -307,13 +310,17 @@ func _enter_shop() -> void:
 		world.process_mode = Node.PROCESS_MODE_DISABLED
 		_open_journal("offline")
 
+func _management_backdrop(include_controls: bool) -> void:
+	for overlay: ManagementSheet in [office,journal]:
+		if overlay.closing: overlay.closing.kill()
+	for child in sheet.get_children():
+		child.visible = child == world_image or (include_controls and not at_front and (child==dock or child.has_meta("management_hud")))
+
 func _open_office(page := "staff") -> void:
 	audio.play("open")
 	stick.release()
-	for child in sheet.get_children():
-		if child != office and child != world_image:
-			child.hide()
-	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_management_backdrop(true)
+	$ShopView.render_target_update_mode = SubViewport.UPDATE_ONCE
 	office.open(page)
 	PremiumUI.enter(office,world.ledger.reduced_motion)
 
@@ -406,8 +413,10 @@ func _layout() -> void:
 	dock.position.y = sheet.size.y-126
 	camera_controls.position.y = dock.position.y-76
 	activity.position.y = camera_controls.position.y+4
-	office.position.y = (sheet.size.y-office.size.y)*0.5
-	journal.position.y = (sheet.size.y-journal.size.y)*0.5
+	var top := clampf(sheet.size.y*0.14,158,224)
+	for overlay: ManagementSheet in [office,journal]:
+		overlay.position = Vector2(16,top)
+		overlay.size = Vector2(688,sheet.size.y-top-139)
 	for overlay: Control in [office,journal]: overlay.set_meta("rest_y",overlay.position.y)
 	front.scale = sheet.scale
 	front.position = sheet.position + Vector2(0,(sheet.size.y-1250)*factor/2)
@@ -600,8 +609,8 @@ func _notification(what: int) -> void:
 func _open_journal(tab: String) -> void:
 	audio.play("open")
 	stick.release()
-	for child in sheet.get_children(): child.visible = child == world_image
-	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_management_backdrop(tab!="offline")
+	$ShopView.render_target_update_mode = SubViewport.UPDATE_ONCE
 	journal.open(tab)
 	PremiumUI.enter(journal,world.ledger.reduced_motion)
 

@@ -1,3 +1,28 @@
+# v0.4.11-beta · Management review
+
+[Concept, v0.4.10 and v0.4.11 hiring screen](visual/management-0411/comparison.webp) · [Three implementation captures](visual/management-0411/refinement.webp)
+
+First pass revealed price digits wrapping vertically and the shop disappearing behind the sheet. The next pass kept prices together, restored the world backdrop and increased portrait and text size. The final pass moved the rank onto the portrait, strengthened selected surfaces and slider contrast, shortened the Turkish license state and increased receipt padding.
+
+| Screen | Turkish | English |
+|---|---|---|
+| Hiring | [TR](visual/management-0411/tr-hiring.webp) | [EN](visual/management-0411/en-hiring.webp) |
+| Training | [TR](visual/management-0411/tr-training.webp) | [EN](visual/management-0411/en-training.webp) |
+| Equipment | [TR](visual/management-0411/tr-upgrade.webp) | [EN](visual/management-0411/en-upgrade.webp) |
+| Expansion | [TR](visual/management-0411/tr-wing.webp) | [EN](visual/management-0411/en-wing.webp) |
+| Licenses | [TR](visual/management-0411/tr-product.webp) | [EN](visual/management-0411/en-product.webp) |
+| Missions | [TR](visual/management-0411/tr-missions.webp) | [EN](visual/management-0411/en-missions.webp) |
+| Achievements | [TR](visual/management-0411/tr-badges.webp) | [EN](visual/management-0411/en-badges.webp) |
+| Settings | [TR](visual/management-0411/tr-settings.webp) | [EN](visual/management-0411/en-settings.webp) |
+| Welcome back | [TR](visual/management-0411/tr-offline.webp) | [EN](visual/management-0411/en-offline.webp) |
+| Cosmetics | [TR](visual/management-0411/tr-customize.webp) | [EN](visual/management-0411/en-customize.webp) |
+
+The gallery uses the running Godot scene at 1080 × 1920. [Tall training](visual/management-0411/tall-tr-training.webp) and [tall receipt](visual/management-0411/tall-tr-offline.webp) show 1080 × 2400. Layout checks covered 720 × 1280, 1080 × 1920, 1080 × 2400, 1179 × 2556 and 1440 × 3200.
+
+**Android smoke test.** Preview45 emulator, Android 37, x86_64, host graphics, 2 GiB RAM, 720 × 1280, airplane mode. Installed the debug APK over an existing five-department save. Claimed 18,174 net coins for 430 minutes away. One process exited with Android LOW_MEMORY. After a cold launch the training purchase for 570 coins advanced the cashier from rank 1 to 2. Tested upgrades, badges, product scrolling, settings and force-stop/restart. The store retained five wings and the cashier's new rank. The foreground Settings sample measured median 17.12 ms, p95 35.36 ms over 63 intervals and PSS 220,623 KiB. Physical Android and iOS checks and owner visual approval remain open.
+
+[Android receipt](visual/management-0411/android-return.webp) · [Purchase confirmation](visual/management-0411/android-confirm.webp) · [Trained cashier](visual/management-0411/android-trained.webp) · [Android settings](visual/management-0411/android-settings.webp)
+
 # v0.4.10-beta · Owner visual review
 
 The leftmost image in the first comparison is the supplied illustration. All gameplay images are Godot viewport captures or Android screen captures. The reference has denser merchandise, more landscaping and more detailed corner and roof finishes than the running game. The playing floor retains its real stock, navigable aisles and existing population limits. Owner approval is pending.

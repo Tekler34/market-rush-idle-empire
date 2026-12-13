@@ -83,7 +83,7 @@ stage_2,Supermarket,Süpermarket
 stage_3,Hypermarket,Hipermarket
 stage_4,Market Empire,Market İmparatorluğu
 item_stride,Walking shoes,Yürüyüş ayakkabısı
-benefit_stride,Walk %d → %d px/s,Yürüme %d → %d px/sn
+benefit_stride,Walking speed %d%% → %d%%,Yürüme hızı %%%d → %%%d
 item_carry,Carry basket,Taşıma sepeti
 benefit_carry,Carry %d → %d units,Taşıma %d → %d ürün
 item_shelf,Shelf racks,Raf düzeni
@@ -293,3 +293,33 @@ dept_3,Drinks & coffee,İçecek ve kahve
 dept_4,Cold store & tech,Donuk gıda ve teknoloji
 view_overview,Store map,Mağaza haritası
 view_follow,Follow me,Beni takip et
+mg_training,Training,Eğitim
+mg_no_staff,No employees yet,Henüz çalışan yok
+mg_train_hint,Hire your first employee to start training.,Eğitime başlamak için ilk çalışanını işe al.
+mg_intro_staff,Hire and train your store team.,Mağaza ekibini kur ve eğit.
+mg_intro_upgrade,Compare the next equipment level.,Ekipmanın sonraki seviyesini karşılaştır.
+mg_intro_wing,Choose a department on the plan.,Planda bir reyon seç.
+mg_intro_product,"Check licenses, shelf stock and sale prices.","Lisansları, raf stoğunu ve fiyatları incele."
+mg_intro_settings,Adjust your play preferences.,Oyun tercihlerini düzenle.
+mg_intro_customize,Choose a look from your collection.,Koleksiyonundan bir görünüm seç.
+mg_stock,Shelf %d / %d · Sale %d coins,Raf %d / %d · Satış %d altın
+mg_rate_cashier,Base scan speed %d%% → %d%%,Temel tarama hızı %%%d → %%%d
+mg_rate_stocker,Restock load %d → %d items,Raf ikmali %d → %d ürün
+mg_rate_warehouse,Delivery %d → %d items,Teslimat %d → %d ürün
+mg_rate_manager,Team boost %d → %d sec,Ekip desteği %d → %d sn
+mg_expands,%d tills · up to %d customers,%d kasa · en çok %d müşteri
+mg_rank,Rank %d,Sv. %d
+mg_store_level,Store Lv. %d,Mağaza Sv. %d
+mg_employed,Employed,Ekipte
+mg_vacant,Vacant,Açık pozisyon
+mg_max,Max level,En üst seviye
+mg_funds,Save coins,Bakiye yetersiz
+mg_hire,Hire,İşe al
+mg_train,Level up,Yükselt
+mg_license,License,Lisans al
+mg_expand,Expand,Genişlet
+mg_built,Open,Açık
+mg_next,Next,Sıradaki
+mg_locked,Locked,Kilitli
+mg_rewards,Rewards,Ödüller
+mg_licensed,Licensed,Lisanslı

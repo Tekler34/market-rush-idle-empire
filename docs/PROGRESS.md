@@ -1,3 +1,13 @@
+# v0.4.11-beta · Illustrated management
+
+The Team sheet combines hiring and training with real ranks, costs, requirements and performance. Upgrades use eight equipment illustrations. Market shows the purchased department footprint and eleven product licenses. The journal presents mission progress, reward actions and achievement tiers. Settings, cosmetics and the welcome-back receipt share the new layout. Transactions continue through the existing model and saves retain schema 4.
+
+Changed files include `scripts/ui/{management_sheet,office,journal,department_plan,shop}.gd`, the management textures, shop localization, project/export versions, `tests/management_ui.gd` and `tools/management_capture.gd`. Actual captures and comparison images are in [visual QA](VISUAL_QA.md).
+
+Godot 4.5.1 baseline passed 3,813 checks and the playable shift. The final 14 suites passed 4,965 checks and completed the 244.2-second simulated shift with zero failures. First sale took 10.77 simulated seconds. The new UI suite passed 1,062 checks. The expanded desktop render measured median 16.66 ms and p95 17.13 ms over 240 frames with five departments, 13 customers, four staff and a Friday rush.
+
+Android debug package `org.marketrush.idleempire`, version 0.4.11 (11), 88,017,764 bytes. Build and Desktop SHA-256 both measured `a5548012fe8159419d9a5bcd48db8f51a91cac2bbd24f98b60b3e173806faeea`. Owner review and physical-device memory testing remain pending.
+
 # v0.4.10-beta · Building, forecourt and UI corrections
 
 Replaced the miniature facade with a continuous building around the actual sales floor. The entrance slides open for actors, front bays fade when necessary and new departments remove the former exterior. A dedicated northern service court, landscaped sidewalks, marked car park and cart corral now follow the purchased geometry. Hiring cards wrap to their content and the mission banner wraps within its allocated width in both languages. Development and review remain on `feature/premium-asset-integration`.

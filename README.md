@@ -1,5 +1,9 @@
 # Market Rush: Idle Empire
 
+## v0.4.11-beta · Management screens
+
+The team, training, equipment, expansion, licenses, journal, settings, cosmetics and return receipt use an illustrated management sheet. The build is available locally for owner review. See the [bilingual capture gallery and device findings](docs/VISUAL_QA.md). Run the additional regression suite with `godot --headless --fixed-fps 60 --script res://tests/management_ui.gd`.
+
 ## v0.4.10-beta · Supermarket and forecourt
 
 The main entrance now belongs to the building. Customers use its sliding glass doors to reach every department. New purchases rebuild the street frontage, receiving court and paths around the purchased floor. The local Android preview is ready for owner review. [Gameplay video](docs/visual/environment-0410/gameplay.mp4) · [Environment gallery and device results](docs/VISUAL_QA.md) · [Architecture](docs/ENVIRONMENT_ARCHITECTURE.md)

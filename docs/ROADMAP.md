@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.4.11-beta · Owner review
+
+Review hiring, training, upgrades, the department map and the return receipt in both languages. Confirm portrait detail, text density, button legibility and scrolling on a physical phone. The 2 GiB emulator recorded a low-memory termination during smoke testing. Reproduce under repeated open/background/return cycles and profile peak memory on target hardware before release.
+
 ## v0.4.10-beta review
 
 Review the facade during normal follow play, its cutaway when a shopper passes behind it, and the loading/parking layout at the five-department stage. The next decision is owner visual approval. A dedicated management-menu art pack, bespoke storefront corner/door art and physical-device performance validation remain open. [Visual review](VISUAL_QA.md)

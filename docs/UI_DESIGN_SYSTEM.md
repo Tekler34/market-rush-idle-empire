@@ -1,5 +1,11 @@
 # Market interface
 
+## Management sheet · v0.4.11-beta
+
+`management_sheet.gd` provides the shared illustrated header, scrollable body, sliced frame surfaces and close/action controls. Staff uses blue, equipment uses gold, Market uses green and the journal uses purple. Rank sits on the portrait, prices occupy one line, and the button label communicates availability. Purchase confirmation displays the actual transaction price. The journal and return receipt use model values. Motion follows the existing reduced-motion setting.
+
+`office.gd` builds staff, equipment, product, settings and cosmetic cards. `department_plan.gd` projects DepartmentLayout for department selection. `journal.gd` supplies mission, achievement and receipt views. Localized strings live in `localization/shop.csv`. The desktop capture harness uses seeded example shop balances and ordinary scenes; the Android gallery records touchscreen interactions with a restored shop.
+
 PremiumUI owns cached StyleBoxTexture surfaces, button state skins, entrance motion and the artwork path. Sliced corners retain their source dimensions. Buttons layer illustrated icons and localized text over green, blue, orange and purple surfaces. The selected management tab also has a distinct fill. Godot's keyboard focus remains visible. The type stack prefers Nunito, Segoe UI, Avenir Next and Roboto and falls back to the platform font.
 
 The four equal navigation targets measure 172 × 119 in the 720-unit portrait design. The level and wallet sit above a two-line mission prompt. Reputation has its own capsule. The mission expands for the reward and journal link. The gift badge checks real unclaimed rewards. The event control shows the real timer and opens its localized instruction. Zoom buttons and the store map share the lower-right camera area. Text and number formatting read from the ledger.

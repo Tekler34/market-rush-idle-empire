@@ -1,3 +1,11 @@
+# Management pack v7 · v0.4.11-beta
+
+Inspected the 941 × 1672 concept, README, integration guide and 17 manifest entries. PNG dimensions matched the manifest. Archive SHA-256 was `2e8e2abde544e71e06e34b56de677f0885794ce21916e57976005e997cdc6187`.
+
+Four 234 × 141 staff portraits were trimmed to remove the baked rank and finished with rounded corners. The small team, training, management and assignment crops had sliced edges or pieces of the original tabs. The runtime uses a cleaned crew medallion and live tab labels. The close and coin artwork were masked. Seven base surfaces supplied the header, sheet, card, price, action and two tabs. Tint variants and rounded edging keep the same corner scale across screen sizes. Eight new equipment illustrations and a separate slider thumb complete the set of 27 runtime PNGs.
+
+The portraits carry limited detail at larger scale. Higher-resolution transparent portrait masters and standalone category badges would support a closer match to the concept. Production art stays separate from interactive text and prices.
+
 # Environment pack v6 · v0.4.10-beta
 
 The supplied attachment SHA-256 was `7312efd49dd0d0c1ea50026a32c1c760f4e5f98b5bfcdd5f96cf97b11804006b`. Reviewed the manifest, README, integration guide, 1,247 × 1,261 concept at native resolution and all 12 PNG cutouts. All declared dimensions matched, ranging from 30 × 81 to 424 × 239. Each had opaque and transparent pixels. Alpha extrema alone did not establish a usable silhouette.

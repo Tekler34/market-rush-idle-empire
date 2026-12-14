@@ -30,6 +30,11 @@ func refresh() -> void:
 		music.stop()
 	elif not music.playing: music.play()
 
+func release_spares() -> void:
+	sounds.clear()
+	for voice in voices:
+		if not voice.playing: voice.stream = null
+
 func play(id: String, pulse := false) -> void:
 	if not store: return
 	var now := Time.get_ticks_msec()

@@ -2,46 +2,62 @@
 
 [ext_resource type="Script" path="res://scripts/gameplay/character_look.gd" id="look"]
 
-[ext_resource type="Texture2D" path="res://assets/premium/characters/stocker.png" id="art"]
+[ext_resource type="Texture2D" path="res://assets/premium/packed/stocker.png" id="art"]
 
 [sub_resource type="AtlasTexture" id="F0"]
 atlas = ExtResource("art")
-region = Rect2(0, 0, 256, 256)
+region = Rect2(0, 0, 118, 226)
+margin = Rect2(69, 16, 138, 30)
+metadata/source_rect = Rect2i(0, 0, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F1"]
 atlas = ExtResource("art")
-region = Rect2(256, 0, 256, 256)
+region = Rect2(118, 0, 121, 226)
+margin = Rect2(67, 16, 135, 30)
+metadata/source_rect = Rect2i(256, 0, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F2"]
 atlas = ExtResource("art")
-region = Rect2(512, 0, 256, 256)
+region = Rect2(239, 0, 128, 226)
+margin = Rect2(64, 16, 128, 30)
+metadata/source_rect = Rect2i(512, 0, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F3"]
 atlas = ExtResource("art")
-region = Rect2(768, 0, 256, 256)
+region = Rect2(367, 0, 121, 226)
+margin = Rect2(67, 16, 135, 30)
+metadata/source_rect = Rect2i(768, 0, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F4"]
 atlas = ExtResource("art")
-region = Rect2(0, 256, 256, 256)
+region = Rect2(0, 226, 109, 226)
+margin = Rect2(73, 16, 147, 30)
+metadata/source_rect = Rect2i(0, 256, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F5"]
 atlas = ExtResource("art")
-region = Rect2(256, 256, 256, 256)
+region = Rect2(109, 226, 104, 226)
+margin = Rect2(76, 16, 152, 30)
+metadata/source_rect = Rect2i(256, 256, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F6"]
 atlas = ExtResource("art")
-region = Rect2(512, 256, 256, 256)
+region = Rect2(213, 226, 111, 226)
+margin = Rect2(72, 16, 145, 30)
+metadata/source_rect = Rect2i(512, 256, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F7"]
 atlas = ExtResource("art")
-region = Rect2(768, 256, 256, 256)
+region = Rect2(324, 226, 122, 226)
+margin = Rect2(67, 16, 134, 30)
+metadata/source_rect = Rect2i(768, 256, 256, 256)
 filter_clip = true
 
 [sub_resource type="SpriteFrames" id="bank"]

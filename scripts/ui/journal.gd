@@ -8,7 +8,7 @@ var saves: ShopSave
 var page := ""
 var watchers: Array[Callable] = []
 var seen := -1
-var image: Image
+var image: ImageTexture
 var image_path := ""
 var page_generation := 0
 var last_date := ""
@@ -209,7 +209,7 @@ func _offline() -> void:
 	reward.add_child(stack)
 	var seal := TextureRect.new()
 	illustration(seal)
-	seal.texture = preload("res://assets/art/badges/offline.tres")
+	seal.texture = load("res://assets/art/badges/offline.tres")
 	seal.custom_minimum_size.y = 180
 	stack.add_child(seal)
 	var result := Label.new()
@@ -243,7 +243,9 @@ func _offline() -> void:
 	claim_button.text = tr("claim_net") % int(data.net)
 	rows.add_child(claim_button)
 	claim_button.pressed.connect(func() -> void:
-		if store.claim_offline(saves): dismissed.emit()
+		if store.claim_offline(saves):
+			# Keep the touch target in the tree until the release event finishes dispatching.
+			call_deferred("emit_signal",&"dismissed")
 		else: message.emit("save_failed",""))
 
 func refresh() -> void:
@@ -262,9 +264,9 @@ func preview(topic: String) -> void:
 	if not result:
 		message.emit("card_failed","")
 		return
-	image = result
+	image = ImageTexture.create_from_image(result)
 	var art := TextureRect.new()
-	art.texture = ImageTexture.create_from_image(image)
+	art.texture = image
 	art.custom_minimum_size = Vector2(370,675)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -278,7 +280,7 @@ func preview(topic: String) -> void:
 	_style(status,21,"#3e634e")
 	rows.add_child(status)
 	b.pressed.connect(func() -> void:
-		if image_path == "": image_path = CardExport.save_image(image)
+		if image_path == "": image_path = CardExport.save_image(image.get_image())
 		if image_path == "": status.text = tr("card_failed")
 		elif CardExport.share(image_path): status.text = tr("shared_card")
 		else: status.text = tr("saved_card") % image_path)

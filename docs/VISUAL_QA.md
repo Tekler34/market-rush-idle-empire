@@ -1,3 +1,19 @@
+# v0.4.14-beta · Full-resolution memory review
+
+The same seeded desktop scene was captured at 720 × 1280 with both revisions. The product view matched pixel for pixel. In the expanded overview, 389 of 921,600 RGB pixels differed, by at most four levels per channel. Atlas sampling coordinates changed. The [source-pixel test](ASSET_VALIDATION.md) independently verifies every visible frame pixel before rendering. Title version text and initial camera settling differ between the two revisions because the new floor first initializes at the real viewport size.
+
+| Desktop view | 0.4.13 | 0.4.14 |
+| --- | --- | --- |
+| Five departments | [Original PNG](visual/memory-0414/expanded-0413.png) | [Optimized PNG](visual/memory-0414/expanded-0414.png) |
+| Product cards | [Original PNG](visual/memory-0414/products-0413.png) | [Optimized PNG](visual/memory-0414/products-0414.png) |
+
+Android screenshots below come from the actual local beta on MarketRushQA. The expanded store uses a five-section QA save. [Memory results](MEMORY_OPTIMIZATION.md)
+
+- [Title](visual/memory-0414/android-menu.webp) · [Opening](visual/memory-0414/android-open.webp) · [Store plan](visual/memory-0414/android-market.webp)
+- [Pickup](visual/memory-0414/android-pickup.webp) · [Bread rack](visual/memory-0414/android-shelf.webp) · [Payment](visual/memory-0414/android-sale.webp) · [Restart](visual/memory-0414/android-recover.webp)
+- [Offline receipt](visual/memory-0414/android-offline.webp) · [Overview](visual/memory-0414/android-full.webp) · [Staffed store](visual/memory-0414/android-live.webp)
+- [Live staff](visual/memory-0414/android-team.webp) · [Upgrades](visual/memory-0414/android-upgrades.webp) · [Journal](visual/memory-0414/android-missions.webp)
+
 # v0.4.13-beta · The garden promenade
 
 [First sale on Android, 19.8 s](visual/promenade-0413/android.mp4) · [Opening comparison](visual/promenade-0413/compare-opening.webp) · [Fully expanded comparison](visual/promenade-0413/compare-stage-5.webp)

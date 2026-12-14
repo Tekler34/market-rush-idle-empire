@@ -1,5 +1,9 @@
 # QA
 
+## v0.4.14 memory regression
+
+Run the previous suites and `godot --headless --fixed-fps 60 --script res://tests/memory.gd`. The latter rebuilds original frame canvases, tests idle and active costumes under simulated memory warnings, checks event resource cleanup and exercises boot and viewport transitions. Run the graphical `tests/render.gd` suite for the 1080 × 1920 postcards. For the memory comparison procedure, Android build choice, actual CSVs and open hardware risks see [memory QA](MEMORY_OPTIMIZATION.md). Never run fixture injection on a player device.
+
 ## v0.4.9 regression entry points
 
 Run the eleven existing suites and `godot --headless --fixed-fps 60 --script res://tests/ui_map.gd`. Use the graphical renderer for tests/render.gd. Repeat tools/route_benchmark.gd at fixed 60 Hz when changing department geometry. Capture with tools/ui_map_capture.gd and a temporary MARKET_CAPTURE_DIR. Use --tall for the taller layout and --profile without fixed FPS for frame timings. The film driver writes numbered JPEG frames to MARKET_FILM_DIR at a fixed 48 Hz for encoding at 24 fps.

@@ -1,3 +1,11 @@
+# Lossless runtime art · v0.4.14-beta
+
+The original six staff, owner and assistant sheets and ten customer sheets are still present in Git. The Android and iOS presets exclude those source sheets. The existing SpriteFrames now address separate lossless PNGs under `assets/premium/packed/`. Each AtlasTexture retains a two-pixel transparent guard where available and restores the original canvas with its margin. The normalized pivot, source height, timing, animation names, pixel scale and filtering are unchanged.
+
+Run `godot --script res://tools/pack_cast.gd` in a graphical editor build, then `godot --headless --import`. The tool reuses the recorded source rectangle on subsequent passes. It also generates a six-cell decoration atlas and seven walking strips from the original cosmetic rows. Only the active cosmetic strip needs to be resident.
+
+`tests/memory.gd` reconstructed every unique pose on its original canvas. All 373 source frames matched at every visible RGBA pixel, including fractional alpha edges. All seven additional stride strips and all six decorative cells matched. Total character atlas area dropped from 9,175,040 to 4,901,887 texels (46.6%). The figure describes stored texture area. Android process memory was measured separately. [Device measurements and limitations](MEMORY_OPTIMIZATION.md)
+
 # Interior reference pack v8 · v0.4.12-beta
 
 Inspected the manifest, README, integration notes and 1,199 × 1,312 reference at source resolution. ZIP SHA-256 `5ee7acab881c8eedb4fae2ebeb6c8a666c171a80ae182c8719cea4a0bf08fe4a`. The manifest declares a concept reference pack. All twelve crops are rectangular, with baked pixels outside the intended fixture, stock or adjacent scene detail. Rejected all twelve for runtime use, including both gondolas, both checkouts, bakery, dairy, beverages, freezer, produce, pendant, receiving and floor. The full reference never appears in the playable scene.

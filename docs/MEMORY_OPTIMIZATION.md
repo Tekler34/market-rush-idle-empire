@@ -1,3 +1,59 @@
+# Working set and visual fidelity · 0.4.14-beta
+
+## What changed
+
+The title loads the save, language, preferences and music immediately. The world builds once when needed for play or the backdrop of the settings sheet. While only the poster is visible the world viewport is disabled and uses a 2 × 2 target. It returns to the full, original portrait resolution **before** drawing the playable shop. A five-wing restore builds the final perimeter once instead of allocating four additional streets on the way. No visible viewport scale, frame cap, shader quality, texture filter, crowd cap or animation timing was reduced.
+
+The [lossless atlas check](ASSET_VALIDATION.md) verifies all source frames. A non-classic outfit now uses a 512 × 128 strip in place of the old 2,048 × 896 stride sheet. Inactive shoppers release their costume after eight idle one-second ticks. A returning shopper can request the same look again. Event art, the robot and map-only images are bound to their active use. Application pause and the engine memory-warning notification trim inactive resources, including sounds and style caches. Live actors and displayed controls keep their references. Postcards sample the shop viewport directly, keep one full-size preview texture and read it back for saving on demand. A deferred dismissal keeps the offline claim button in the tree for the rest of its touch event.
+
+## Desktop rendering
+
+Godot 4.5.1, Windows, RTX 4060 Ti, Compatibility, 720 × 1280. Run the commands below in two separate processes, using different output folders for the two revisions. The original baseline used the same probe script in the v0.4.13 checkout. This is a fixed-step capture, so its frame durations are unsuitable for performance claims.
+
+```powershell
+$env:MARKET_CAPTURE_DIR = Join-Path $env:TEMP "market-memory"
+godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tools/memory_probe.gd
+```
+
+| Phase | 0.4.13 texture MiB | 0.4.14 texture MiB |
+| --- | ---: | ---: |
+| Title | 49.31 | 21.89 |
+| First shop | 45.62 | 33.73 |
+| Team | 48.61 | 36.38 |
+| Badges | 47.92 | 37.42 |
+| Back to floor | 47.91 | 35.73 |
+| Five departments | 64.34 | 45.28 |
+
+[Original renderer trace](visual/memory-0414/desktop-0413.csv) · [New renderer trace](visual/memory-0414/desktop-0414.csv). The title contained 106 nodes versus 379 before. Both open shops contained 379 nodes. Reported texture bytes include render targets and caches. Source-file pixel counts are a separate diagnostic.
+
+## Android process
+
+MarketRushQA, Android 17 API 37 x86_64, host GLES translation, airplane mode and a 720 × 1280 display override. The emulator was launched with a 1,536 MB request but the guest reported **2,013,508 KiB** of RAM. Treat this as a roughly 2 GiB emulator. The device reported zero graphics PSS for the host renderer, so total process PSS does not capture the entire cost of the host GPU. No physical-device measurements were made.
+
+Values below are total PSS in MiB from `adb shell dumpsys meminfo org.marketrush.idleempire`. The table includes the already-installed build, a repeat after reinstalling that same build, an intermediate debug-engine build, and the delivered beta. Compare the reinstalled 0.4.13 control with the local preview to reduce the effect of initial installation state. The first run had different code residency and swap. The intermediate debug run shows why the engine template matters.
+
+| Phase | 0.4.13 initial | 0.4.13 reinstalled | 0.4.14 debug trial | 0.4.14 delivered |
+| --- | ---: | ---: | ---: | ---: |
+| Title | 192.2 | 208.6 | 198.6 | 166.2 |
+| First shop | 196.0 | 200.2 | 202.4 | 168.9 |
+| Fifth panel cycle | 198.1 | 210.3 | 210.5 | 175.6 |
+| Title with expanded save | 205.9 | 219.6 | 200.9 | 164.4 |
+| Expanded overview | 201.8 | 213.1 | 207.5 | 171.1 |
+| Staffed play, mean of six samples | 202.5 | 214.3 | 210.7 | 172.2 |
+| Highest observed sample | 206.0 | 219.6 | 212.8 | 175.8 |
+
+[Initial](visual/memory-0414/android-0413-initial.csv) · [Reinstalled control](visual/memory-0414/android-0413-reinstalled.csv) · [Intermediate trial](visual/memory-0414/android-0414-debug.csv) · [Delivered preview](visual/memory-0414/android-0414-local.csv)
+
+1. Preserve both emulator save slots. Start the same unstaffed shop. Read the title, open the shop and cycle Team → Upgrades → Missions → Market five times. Go Home and return after cycle three.
+2. Restore the same separate fully expanded test fixture with four employees. Start again, claim the offline receipt, enter overview and return to follow. Sample six times at approximately four-second intervals. Elapsed offline time, baskets and event moments vary between runs. The release runtime lacks direct debug save access, so the test used a same-signed debug reader between installs to set up fixtures and verify restoration.
+3. Independently exercise pickup, fill and checkout in Turkish. Send the app Home, force-stop, reopen and verify the ledger. Restore the original slots byte for byte. Never replace saves on a player's phone to make a benchmark.
+
+The highest observed total PSS fell 19.9% relative to the reinstalled control and 14.7% relative to the initial run. Mean staffed-play PSS fell 19.6% relative to the reinstalled control. These are samples, not a bound on instantaneous peaks. The savings include the release engine and project changes. The debug trial alone did not consistently improve PSS. Recheck on a real constrained phone under long sessions and competing app pressure. A past low-memory exit and software GLES limitations remain open. The host emulator sometimes recompiled cached shaders during startup.
+
+## Local beta build
+
+The source Android preset remains a normal debuggable developer build. To reproduce the lighter preview, use the official [Godot 4.5.1 standard export templates](https://godotengine.org/download/archive/4.5.1-stable/) and extract `templates/android_release.apk` outside the project. Its SHA-256 in this run was `5c65ea869de294d14738371089b38d2ccf6a101e904e79a1df9f9db37b237711`. Temporarily select that file as the Android preset's custom **debug** template and use `godot --headless --export-debug Android build/market-rush-v0.4.14-beta.apk`. Restore the preset afterward. This selects the release engine while keeping the existing local debug signing identity for in-place beta upgrades. The APK manifest lacks the debuggable flag. APK signature schemes v2 and v3 verified. A production store submission needs a separate signing and publishing process.
+
 # Resource lifetime and memory checks · 0.4.12
 
 **Android low-memory risk remains open.** The previous build had an Android LOW_MEMORY exit. The latest Android run stayed alive during the sampled sessions. The matched menu test showed higher total PSS on the new build. Desktop renderer texture reductions alone cannot establish that Android memory pressure is fixed.

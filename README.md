@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.14-beta · Lower memory use
+
+The local Android preview uses the Godot 4.5.1 release runtime with the same local beta signature. The full-resolution game retains the existing visual presets, mechanics, population caps and schema-4 saves. Lossless character packing, deferred store setup, on-demand event art and direct viewport use for postcards reduce the working set. [Memory comparison and build procedure](docs/MEMORY_OPTIMIZATION.md) · [Pixel checks](docs/ASSET_VALIDATION.md) · [Gameplay evidence](docs/VISUAL_QA.md)
+
+Run `godot --headless --fixed-fps 60 --script res://tests/memory.gd` alongside the other suites. For a development build use the normal Android preset. Its debug engine has higher memory use than the local preview.
+
 ## v0.4.13-beta · Walk to a fixture
 
 Tap a crate, shelf or checkout to walk to its work spot. Tap the green action beside the queue for the suggested next stop. A drag or movement key takes over immediately. The first sale can be made by collecting bread, stocking its rack and serving the first customer. Each department has 26% more floor area. Visit the terrace in overview, check the team's live duties and see the lights turn on during the night discount.

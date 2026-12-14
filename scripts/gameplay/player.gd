@@ -10,7 +10,6 @@ var route := WalkRoute.new()
 
 func _ready() -> void:
 	add_child(avatar)
-	avatar.setup(0)
 
 func _physics_process(delta: float) -> void:
 	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")

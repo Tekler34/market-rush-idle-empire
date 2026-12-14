@@ -8,6 +8,7 @@ enum State { ENTERING, SELECTING, TO_SHELF, BROWSING, COLLECTING, SEARCHING, TO_
 var personality := "regular"
 var state := State.ENTERING
 var active := false
+var idle_ticks := 0
 var avatar := ShopAvatar.new()
 var ledger: StoreLedger
 var aisles: ShopAisles
@@ -36,10 +37,11 @@ func setup(index: int, store: StoreLedger, map: ShopAisles, fronts: Dictionary[S
 	shelf_points = fronts
 	waiting_point = Vector2(305 + (index % 2) * 79, 520 - floori((index % 5) / 2.0) * 94 + (index % 2) * 25)
 	add_child(avatar)
-	avatar.setup(1 + index % 5)
+	avatar.setup(1 + index % 5,"",true)
 	deactivate()
 
 func enter(first: bool, visitor := "") -> void:
+	idle_ticks = 0
 	active = true
 	visible = true
 	queue_redraw()
@@ -96,7 +98,13 @@ func deactivate() -> void:
 	visible = false
 	active = false
 	thought = ""
+	route.clear()
 	set_physics_process(false)
+
+func trim_idle_costume() -> void:
+	if active or not avatar.pack: return
+	idle_ticks += 1
+	if idle_ticks >= 8: avatar.release_spares(true)
 
 func _walk(next: State, destination: Vector2) -> void:
 	state = next

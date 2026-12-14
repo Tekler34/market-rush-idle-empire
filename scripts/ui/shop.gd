@@ -20,7 +20,7 @@ var mission_target := -1.0
 var camera_button := Button.new()
 var wing_picker := HBoxContainer.new()
 var stick := FloorStick.new()
-var display_font := SystemFont.new()
+var display_font := ManagementSheet.heavy_font() as SystemFont
 var body_font := SystemFont.new()
 var title: Label
 var balance: Label
@@ -68,6 +68,7 @@ var stats_values: Array[Label] = []
 
 func _enter_tree() -> void:
 	var session := get_node("ShopView/Store") as ShopWorld
+	session.defer_floor = start_at_menu
 	if not save_prefix.is_empty():
 		saves = ShopSave.new(save_prefix)
 		returning = saves.restore(session.ledger)
@@ -75,9 +76,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	get_viewport().disable_3d = true
-	display_font.font_names = PackedStringArray(["Nunito", "Segoe UI", "Avenir Next", "Roboto"])
-	display_font.font_weight = 800
-	body_font.font_names = display_font.font_names
+	body_font.font_names = PackedStringArray(["Nunito", "Segoe UI", "Avenir Next", "Roboto"])
 	body_font.font_weight = 600
 	if not TranslationServer.get_locale().begins_with("tr"):
 		TranslationServer.set_locale("en")
@@ -103,9 +102,9 @@ func _ready() -> void:
 	front.play.connect(_enter_shop)
 	front.language_changed.connect(_toggle_language)
 	front.settings.connect(_front_settings)
+	if start_at_menu: _show_front()
 	_layout()
 	_returned()
-	if start_at_menu: _show_front()
 	_refresh()
 
 func _place(parent: Control, child: Control, x: int, y: int, w: int, h: int) -> void:
@@ -352,19 +351,26 @@ func _show_front() -> void:
 	front.calm = world.ledger.reduced_motion
 	front.localize(returning)
 	front.show()
+	$ShopView.size = Vector2i(2,2)
 	sheet.hide()
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
-func _front_settings() -> void:
+func _prepare_floor() -> void:
 	front.hide()
+	_layout()
+	world.open_floor()
+	_refresh()
+
+func _front_settings() -> void:
+	_prepare_floor()
 	sheet.show()
 	_open_office("settings")
 
 func _enter_shop() -> void:
 	audio.play("press")
 	at_front = false
-	front.hide()
+	_prepare_floor()
 	sheet.show()
 	_close_office()
 	if not world.ledger.book.pending.is_empty():
@@ -481,7 +487,7 @@ func _layout() -> void:
 	world_image.size = size/factor
 	stick.position = world_image.position
 	stick.size = world_image.size
-	$ShopView.size = Vector2i(world_image.size.ceil())
+	$ShopView.size = Vector2i(2,2) if front.visible else Vector2i(world_image.size.ceil())
 	dock.position.y = sheet.size.y-134
 	camera_controls.position.y = dock.position.y-76
 	activity.position.y = camera_controls.position.y+4
@@ -676,7 +682,20 @@ func _update_mission() -> void:
 		mission_target = target
 		active_mission = selected
 
+func _trim_spares() -> void:
+	# Every visible widget/actor owns the resources it draws. Drop only spare references.
+	PremiumUI.skins.clear()
+	ManagementSheet.action_surfaces.clear()
+	audio.release_spares()
+	world.keeper.avatar.release_spares()
+	for customer in world.pool:
+		customer.avatar.release_spares(not customer.active)
+	for worker: MarketEmployee in world.workers.values():
+		worker.avatar.release_spares()
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_OS_MEMORY_WARNING and is_node_ready():
+		_trim_spares()
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
 		get_tree().paused = false
 		if suspended and is_node_ready(): _returned()
@@ -688,6 +707,7 @@ func _notification(what: int) -> void:
 				world.keeper.route.stop()
 				save_now()
 				if what == NOTIFICATION_APPLICATION_PAUSED:
+					_trim_spares()
 					suspended = true
 					get_tree().paused = true
 
@@ -706,7 +726,7 @@ func _returned() -> void:
 	s.book.rotate_day(Time.get_date_string_from_system())
 	if saves and s.prepare_offline(int(Time.get_unix_time_from_system()),saves):
 		world.process_mode = Node.PROCESS_MODE_DISABLED
-		_open_journal("offline")
+		if not at_front: _open_journal("offline")
 
 func _message(key: String,detail: String) -> void:
 	celebration = ""

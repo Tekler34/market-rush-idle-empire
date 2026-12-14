@@ -1,7 +1,7 @@
 class_name ShopAvatar
 extends Node2D
 
-var portrait := Sprite2D.new()
+var portrait: Sprite2D
 var parcel_sprites: Array[Sprite2D] = []
 var icons: Dictionary[String, Texture2D] = {}
 var costume := ""
@@ -11,6 +11,7 @@ var pose := "idle"
 var appearance: Texture2D
 var gait_sheet: Texture2D
 var gait_row := 0
+var outfit_strip := ""
 var last_tile := -1
 const WARDROBE: CharacterWardrobe = preload("res://resources/characters/cast.tres")
 var pack: MarketCharacterLook
@@ -27,23 +28,43 @@ var is_keeper := false
 var calm := false
 var carrying := false
 
-func setup(index: int, uniform := "") -> void:
+func setup(index: int, uniform := "", wait_for_dress := false) -> void:
+	portrait = Sprite2D.new()
 	is_keeper = index == 0
 	portrait.offset.y = -105
 	add_child(portrait)
-	dress(uniform if uniform != "" else ("keeper" if is_keeper else "regular"))
+	if not wait_for_dress: dress(uniform if uniform != "" else ("keeper" if is_keeper else "regular"))
 	portrait.scale = Vector2.ONE * 0.40
+
+func release_spares(inactive := false) -> void:
+	icons.clear()
+	poses.clear()
+	for parcel in parcel_sprites:
+		if inactive or not parcel.visible: parcel.texture = null
+	if portrait and portrait.texture != gait_sheet: gait_sheet = null
+	if not inactive or not portrait: return
+	# Pool the nodes, but let an unused personality's texture leave the resource cache.
+	costume = ""
+	pack = null
+	appearance = null
+	gait_sheet = null
+	portrait.texture = null
+	if animated and animated.sprite_frames:
+		animated.stop()
+		animated.sprite_frames = null
 
 func dress(id: String, group := "people") -> void:
 	var path := "res://assets/art/%s/%s.tres" % [group,id]
 	if path != costume:
 		variant = ""
+		gait_sheet = null
 		costume = path
 		appearance = null
 		portrait.region_enabled = false
 		portrait.texture = appearance
 		last_tile = -1
 		gait_row = maxi(0, WARDROBE.stride_order.find(group+"/"+id))
+		outfit_strip = id if group=="outfits" and id!="classic" and MarketPresentation.OUTFITS.has(id) else ""
 		apply_pack(WARDROBE.lookup(group+"/"+id))
 
 func apply_pack(look: MarketCharacterLook) -> void:
@@ -174,12 +195,13 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 	var gait := moving and not calm and gesture_time <= 0
 	var base_scale := 0.40
 	if gait:
-		var row := gait_row
+		var row := 0 if not outfit_strip.is_empty() else gait_row
 		if is_keeper and costume.ends_with("/classic.tres"): row = 24+maxi(0,DIRECTIONS.find(variant))
 		var tile := row*4+floori(steps*4/TAU)%4
 		if tile != last_tile:
 			if not gait_sheet:
-				gait_sheet = load("res://assets/art/stride.webp") as Texture2D
+				var path := "res://assets/art/stride.webp" if outfit_strip.is_empty() else "res://assets/premium/packed/stride_%s.png" % outfit_strip
+				gait_sheet = load(path) as Texture2D
 			portrait.texture = gait_sheet
 			portrait.region_enabled = true
 			portrait.region_rect = Rect2((tile%16)*128,(tile/16)*128,128,128)

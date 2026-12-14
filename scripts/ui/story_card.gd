@@ -4,6 +4,7 @@ extends Node2D
 var subject := ""
 var textures: Dictionary[String,Texture2D] = {}
 var moment: Texture2D
+var opening: Texture2D
 var store: StoreLedger
 const MINT := Color("#376654")
 const PAPER := Color("#fff4d8")
@@ -25,10 +26,13 @@ static func render(parent: Node,s: StoreLedger,topic: String) -> Image:
 		var mode := shop_view.render_target_update_mode
 		shop_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
-		var snapshot := shop_view.get_texture().get_image()
-		shop_view.render_target_update_mode = mode
-		if snapshot and not snapshot.is_empty(): card.moment = ImageTexture.create_from_image(snapshot)
-	if not card.moment: card.moment = preload("res://assets/premium/cards/opening.webp")
+		# Draw from the live render target. No full-size readback + re-upload of the shop.
+		card.moment = shop_view.get_texture()
+		if shop_view.render_target_update_mode == SubViewport.UPDATE_DISABLED:
+			shop_view.render_target_update_mode = mode
+	if not card.moment or topic == "compare":
+		card.opening = load("res://assets/premium/cards/opening.webp")
+		if not card.moment: card.moment = card.opening
 	view.add_child(card)
 	parent.add_child(view)
 	await RenderingServer.frame_post_draw
@@ -54,7 +58,7 @@ func _draw() -> void:
 	if subject == "compare":
 		for side in range(2):
 			var left := 106+side*437
-			var frame := preload("res://assets/premium/cards/opening.webp") if side == 0 else moment
+			var frame := opening if side == 0 else moment
 			draw_texture_rect(frame,Rect2(left,764,421,458),false)
 			var label := tr("before") if side == 0 else tr("after")
 			draw_string(ThemeDB.fallback_font,Vector2(left,1300),label,HORIZONTAL_ALIGNMENT_CENTER,421,46,MINT)

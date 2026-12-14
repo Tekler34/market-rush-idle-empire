@@ -1,3 +1,15 @@
+# v0.4.14-beta · Memory pass
+
+The renderer now avoids constructing a hidden shop on first launch. Actor packs retain all 373 logical frames with their original visible pixels. The active costume selects a small stride strip, inactive customers can relinquish their textures, event assets are temporary, and postcards use the existing viewport. Active resolution, quality settings, gameplay, costs, customer limits and schema 4 are unchanged.
+
+**Files.** Updated `project.godot`, Android/iOS version and source exclusions in `export_presets.cfg`, character resources, accessory atlas references and `assets/premium/packed/`. Changes cover shopper, avatar, player, room, world, event art, audio, department plan, journal, shop and postcard rendering. Added `tools/pack_cast.gd`, `tools/memory_probe.gd`, `tests/memory.gd`, the [QA gallery](VISUAL_QA.md) and [measurements](MEMORY_OPTIMIZATION.md).
+
+**Verification.** Godot 4.5.1 import and all 17 suites succeeded with 7,920 counted checks, including 788 new memory and art checks, plus the 246.3-second playable shift. The three-tap test reached a sale in 11.15 simulated seconds. The movement test reached one sale in 11.68 seconds, then recovered to ten in 64.5 more seconds. Seven postcard categories rendered at 1080 × 1920. On the QA emulator, both slots held 247 coins, one sale and Turkish after force-stop and restart. The original test slots were restored and verified. Relative to the reinstalled control, mean expanded play PSS fell from 214.3 to 172.2 MiB. The comparison includes the lighter engine template.
+
+**Delivery.** Local beta, Android package `org.marketrush.idleempire` 0.4.14 (14), arm64-v8a and x86_64, 85,090,657 bytes. The installed base, export and Desktop `market-rush-v0.4.14-beta.apk` matched SHA-256 `18d73027a38c344a993c546022c0f1881f4e2aba666a43df7f8656a039d398e0`. The signing certificate matches the 0.4.13 beta. No APK in source control.
+
+**Next.** Physical low-memory phone and iOS checks, sustained pressure, thermal testing and owner review remain pending. The AVD still logs shader cache recompilation on some starts. No merge or store publication.
+
 # v0.4.13-beta · Wider aisles and tap navigation
 
 [Before and after](visual/promenade-0413/compare-opening.webp) · [Android first sale](visual/promenade-0413/android.mp4) · [Gameplay gallery](VISUAL_QA.md) · [Department geometry](MAP_EXPANSION_ARCHITECTURE.md)

@@ -21,7 +21,7 @@ var room := PremiumRoom.new()
 signal sound_cue(id: String)
 var last_cluck := -10
 var floor_displays: Array[Sprite2D] = []
-var decoration := Sprite2D.new()
+var decoration: Sprite2D
 var decor_id := ""
 var interior := ""
 var built_wings := 0
@@ -40,25 +40,35 @@ var first_spawn := true
 var guide := "pickup"
 var event_clock := 0.0
 var event_rng := RandomNumberGenerator.new()
-var event_art := MarketMoment.new()
+var event_art: MarketMoment
+var defer_floor := false
 var initial_position := Vector2.ZERO
 
 func _ready() -> void:
 	base_customer_limit = customer_limit
 	room.z_index = -3000
 	add_child(room)
-	room.furnish(actors)
 	keeper.route.z_index = -2
 	add_child(keeper.route)
+	ledger.changed.connect(_update_guide)
+	if not defer_floor: open_floor()
+
+## Restoring the ledger and visiting the title screen require no actors or scenery.
+func open_floor() -> void:
+	if built_wings != 0: return
+	room.furnish(actors,0,ledger.wings)
+	keeper.avatar.setup(0)
 	keeper.avatar.scale = Vector2.ONE * 0.74
 	room.mount(keeper.avatar,keeper,true)
 	initial_position = keeper.position
+	event_art = MarketMoment.new()
 	actors.add_child(event_art)
 	event_art.transform = PremiumRoom.VIEW.affine_inverse()
 	if seed_override >= 0: event_rng.seed = seed_override
 	for i in range(2):
 		_product_pair(ShopRules.WINGS[0][i],0,i)
 	till = _fixture(ShopFixture.Kind.TILL, "", ShopRules.lane_head(0)-ShopFixture.APPROACH)
+	decoration = Sprite2D.new()
 	decoration.position = Vector2(618,692)
 	decoration.scale = Vector2.ONE*0.42
 	actors.add_child(decoration)
@@ -74,7 +84,6 @@ func _ready() -> void:
 	_apply_investment("", "")
 	_new_shopper()
 	ledger.investment.connect(_apply_investment)
-	ledger.changed.connect(_update_guide)
 	ledger.receipt.connect(_show_payment)
 	_update_guide()
 	room.track(get_viewport(),keeper.position,0.0,true)
@@ -119,6 +128,7 @@ func _place_product(fixture: ShopFixture, carrier: ShopAvatar) -> void:
 	flight.tween_callback(unit.queue_free)
 
 func _update_guide() -> void:
+	if built_wings == 0: return
 	var style := ledger.style.values
 	keeper.avatar.dress(String(style.outfit),"outfits")
 	if interior != style.theme:
@@ -198,6 +208,8 @@ func _physics_process(delta: float) -> void:
 	if event_clock >= 1.0:
 		event_clock -= 1.0
 		ledger.book.add("playtime")
+		for shopper in pool:
+			shopper.trim_idle_costume()
 		if int(ledger.book.counts.playtime) % 30 == 0: ledger.book.rotate_day(Time.get_date_string_from_system())
 		ShiftEvents.tick(ledger,event_rng,maxi(0,DepartmentLayout.department(keeper.position)))
 		if ledger.book.event.get("id","") == "chicken" and int(ledger.book.counts.playtime)-last_cluck >= 5:
@@ -364,7 +376,7 @@ func _build_floor() -> void:
 	while built_wings < ledger.wings:
 		var start := DepartmentLayout.origin(built_wings)
 		var start_index := actors.get_child_count()
-		room.furnish(actors,built_wings)
+		room.furnish(actors,built_wings,ledger.wings)
 		var ground := Node2D.new()
 		ground.position = start + Vector2(695,816)
 		actors.add_child(ground)
@@ -408,7 +420,7 @@ func welcome(index: int) -> void:
 		var count := 3 if ledger.style.values.quality == "low" else 7
 		for i in range(count):
 			var leaf := Sprite2D.new()
-			leaf.texture = preload("res://assets/art/badges/expansions.tres")
+			leaf.texture = load("res://assets/art/badges/expansions.tres")
 			leaf.position = Vector2(-80+32*i,-35)
 			leaf.scale = Vector2.ONE*0.12
 			leaf.z_index = 2
@@ -450,7 +462,7 @@ func _show_payment(amount: int) -> void:
 	tag.text = "+%d" % amount
 	if not ledger.reduced_motion:
 		var receipt := Sprite2D.new()
-		receipt.texture = preload("res://assets/art/decor/receipt.tres")
+		receipt.texture = load("res://assets/art/decor/receipt.tres")
 		receipt.z_index = 5
 		receipt.position = origin + Vector2(30,8)
 		receipt.scale = Vector2.ONE*0.19

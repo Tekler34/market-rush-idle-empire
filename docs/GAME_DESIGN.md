@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## Live shopping cues · 0.4.17-beta
+
+The product bubble follows the customer's actual reservation when a substitute is chosen. A worried apple indicates an affordable request with no available stock after a failed selection. A clock or an impatient face signals a wait. A successful pickup and payment, a rare visitor's departure and an abandoned visit have distinct reactions.
+
+After the first sale, an exclamation mark on a shelf means at most one quarter of capacity is unreserved. The displayed fraction still counts physical units. The tappable hint gives priority to tutorial steps, waiting checkouts, carried stock, then unmet demand and low availability. It skips loads already covered by a worker and checks whether supplies can be obtained. It only selects a route. Normal interactions at the destination still control spending and transfers.
+
 ## The neighborhood market
 
 The keeper wears a leaf-pin cap and tomato scarf. The storefront opens onto five progressively larger departments with bakery cases, glass dairy displays, produce bins and freezers. The painted interiors keep receiving on the left, sales stock on the right and a clear route to checkout.

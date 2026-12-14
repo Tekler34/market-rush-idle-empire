@@ -41,18 +41,15 @@ func pack_sheet(path: String, look: String, out: String) -> void:
 	var tex := load(path) as Texture2D
 	var source := tex.get_image()
 	source.convert(Image.FORMAT_RGBA8)
-	var data := FileAccess.get_file_as_string(look).replace(path,out)
+	var data := FileAccess.get_file_as_string(look).replace("\r\n","\n").replace(path,out)
 	var regex := RegEx.create_from_string("region = Rect2[(]([0-9]+), ([0-9]+), ([0-9]+), ([0-9]+)[)](?:\\nmargin = Rect2[(][^\\n]+\\nmetadata/source_rect = Rect2i[(]([0-9]+), ([0-9]+), ([0-9]+), ([0-9]+)[)])?")
 	var matches := regex.search_all(data)
 	assert(not matches.is_empty())
 	var frames: Array[Rect2i] = []
 	var crop: Array[Rect2i] = []
-	var width := 0
-	var height := 0
-	var row_height := 0
-	var x := 0
-	var columns := 8 if matches.size() == 32 else 4
-	var destinations: Array[Vector2i] = []
+	var tile_data: Array[PackedByteArray] = []
+	var slots: Array[int] = []
+	var indices: Array[int] = []
 	for i in range(matches.size()):
 		var m := matches[i]
 		var start := 5 if m.get_string(5) != "" else 1
@@ -64,23 +61,47 @@ func pack_sheet(path: String, look: String, out: String) -> void:
 		var content := visible.grow(2).intersection(Rect2i(Vector2i.ZERO,frame.size))
 		frames.append(frame)
 		crop.append(content)
-		if i % columns == 0:
-			height += row_height
-			row_height = 0
-			x = 0
-		destinations.append(Vector2i(x,height))
-		x += content.size.x
-		width = maxi(width,x)
-		row_height = maxi(row_height,content.size.y)
-	height += row_height
+		# Index identical poses once while retaining every frame, timing and pivot.
+		var data_bytes := source.get_region(Rect2i(content.position+frame.position,content.size)).get_data()
+		var slot := tile_data.find(data_bytes)
+		if slot < 0 or crop[indices[slot]].size != content.size:
+			slot = indices.size()
+			indices.append(i)
+			tile_data.append(data_bytes)
+		slots.append(slot)
+	var area := 2147483647
+	var width := 0
+	var height := 0
+	var destinations: Array[Vector2i] = []
+	for columns in range(1,indices.size()+1):
+		var row := 0
+		var cursor := Vector2i.ZERO
+		var span := 0
+		var places: Array[Vector2i] = []
+		for j in indices.size():
+			if j%columns==0:
+				cursor = Vector2i(0,cursor.y+row)
+				row = 0
+			places.append(cursor)
+			var size := crop[indices[j]].size
+			cursor.x += size.x
+			span = maxi(span,cursor.x)
+			row = maxi(row,size.y)
+		var depth := cursor.y+row
+		if maxi(span,depth)<=1024 and span*depth<area:
+			width = span
+			height = depth
+			area = width*height
+			destinations = places
+	assert(not destinations.is_empty())
 	var packed := Image.create(width,height,false,Image.FORMAT_RGBA8)
 	for i in range(matches.size()-1,-1,-1):
 		var rect := crop[i]
 		var original := frames[i]
 		var src := Rect2i(rect.position+original.position,rect.size)
-		packed.blit_rect(source,src,destinations[i])
+		packed.blit_rect(source,src,destinations[slots[i]])
 		var lines := "region = Rect2%s\nmargin = Rect2%s\nmetadata/source_rect = Rect2i%s" % [
-			fields(Rect2i(destinations[i],rect.size)),fields(Rect2i(rect.position,original.size-rect.size)),fields(original)]
+			fields(Rect2i(destinations[slots[i]],rect.size)),fields(Rect2i(rect.position,original.size-rect.size)),fields(original)]
 		data = data.left(matches[i].get_start())+lines+data.substr(matches[i].get_end())
 	assert(packed.save_png(out)==OK)
 	var writer := FileAccess.open(look,FileAccess.WRITE)

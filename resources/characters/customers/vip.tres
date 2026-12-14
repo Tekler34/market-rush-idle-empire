@@ -160,70 +160,70 @@ filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F5_2"]
 atlas = ExtResource("art")
-region = Rect2(576, 238, 94, 117)
+region = Rect2(388, 238, 94, 117)
 margin = Rect2(17, 8, 34, 11)
 metadata/source_rect = Rect2i(640, 256, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F5_3"]
 atlas = ExtResource("art")
-region = Rect2(670, 238, 92, 117)
+region = Rect2(576, 238, 92, 117)
 margin = Rect2(17, 8, 36, 11)
 metadata/source_rect = Rect2i(640, 384, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F6_0"]
 atlas = ExtResource("art")
-region = Rect2(0, 358, 93, 118)
+region = Rect2(668, 238, 93, 118)
 margin = Rect2(17, 7, 35, 10)
 metadata/source_rect = Rect2i(768, 0, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F6_1"]
 atlas = ExtResource("art")
-region = Rect2(93, 358, 94, 118)
+region = Rect2(0, 358, 94, 118)
 margin = Rect2(18, 7, 34, 10)
 metadata/source_rect = Rect2i(768, 128, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F6_2"]
 atlas = ExtResource("art")
-region = Rect2(187, 358, 93, 118)
+region = Rect2(94, 358, 93, 118)
 margin = Rect2(17, 7, 35, 10)
 metadata/source_rect = Rect2i(768, 256, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F6_3"]
 atlas = ExtResource("art")
-region = Rect2(280, 358, 91, 117)
+region = Rect2(187, 358, 91, 117)
 margin = Rect2(17, 8, 37, 11)
 metadata/source_rect = Rect2i(768, 384, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F7_0"]
 atlas = ExtResource("art")
-region = Rect2(371, 358, 101, 117)
+region = Rect2(278, 358, 101, 117)
 margin = Rect2(14, 8, 27, 11)
 metadata/source_rect = Rect2i(896, 0, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F7_1"]
 atlas = ExtResource("art")
-region = Rect2(472, 358, 103, 118)
+region = Rect2(379, 358, 103, 118)
 margin = Rect2(14, 8, 25, 10)
 metadata/source_rect = Rect2i(896, 128, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F7_2"]
 atlas = ExtResource("art")
-region = Rect2(575, 358, 101, 117)
+region = Rect2(482, 358, 101, 117)
 margin = Rect2(14, 8, 27, 11)
 metadata/source_rect = Rect2i(896, 256, 128, 128)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F7_3"]
 atlas = ExtResource("art")
-region = Rect2(676, 358, 100, 118)
+region = Rect2(583, 358, 100, 118)
 margin = Rect2(13, 7, 28, 10)
 metadata/source_rect = Rect2i(896, 384, 128, 128)
 filter_clip = true

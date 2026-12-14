@@ -1,5 +1,10 @@
 keys,en,tr
 hud_goal,Next goal,Sıradaki hedef
+hud_demand,%s · Waiting %d,%s · Bekleyen %d
+hud_low,%s · Low stock,%s · Az kaldı
+hud_taken,%s · All reserved,%s · Hepsi ayrıldı
+hud_out,%s · Empty shelf,%s · Raf boş
+hud_batch,%s · Restock,%s · Rafı doldur
 hud_map,Map,Harita
 hud_follow,Follow,Takip
 hud_rate,Reputation %d / 5,İtibar %d / 5

@@ -1,3 +1,9 @@
+# Shop reactions · v0.4.17-beta
+
+OpenAI image generation produced the original six apple expressions, clock, receipt and glint for Market Rush. The transparent 1254 × 1254 external source has SHA-256 `caf373d739279d2b9ff3b68a6a6bdbb1bf8f2772690394f21526109ebb42bac1`. The runtime [216 × 216 atlas](../assets/premium/hud/reactions.png) contains nine 72 px cells. The optional original source can be passed after `--` to `tools/pack_live.gd`. The checked-in PNG works offline.
+
+The district and character atlases repackage artwork already credited below. They preserve the source pixels and the same usage rights. No new music or external runtime dependency was added.
+
 # Gameplay illustrations · v0.4.16-beta
 
 OpenAI image generation produced an original transparent 1254 × 1254 sheet for the guide, reputation star, gear, shopping basket, queue, map, gift, guidance arrow and barcode scanner. The external source has SHA-256 `cc5c0d64784a1644422cdebb507b700e59ed36ad7cd4da4d37bd0747615b1f74`. The game uses the checked-in [nine-cell atlas](../assets/premium/hud/symbols.png). No external service is needed to play or export.

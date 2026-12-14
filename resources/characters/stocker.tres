@@ -34,28 +34,28 @@ filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F4"]
 atlas = ExtResource("art")
-region = Rect2(0, 226, 109, 226)
+region = Rect2(488, 0, 109, 226)
 margin = Rect2(73, 16, 147, 30)
 metadata/source_rect = Rect2i(0, 256, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F5"]
 atlas = ExtResource("art")
-region = Rect2(109, 226, 104, 226)
+region = Rect2(597, 0, 104, 226)
 margin = Rect2(76, 16, 152, 30)
 metadata/source_rect = Rect2i(256, 256, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F6"]
 atlas = ExtResource("art")
-region = Rect2(213, 226, 111, 226)
+region = Rect2(701, 0, 111, 226)
 margin = Rect2(72, 16, 145, 30)
 metadata/source_rect = Rect2i(512, 256, 256, 256)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="F7"]
 atlas = ExtResource("art")
-region = Rect2(324, 226, 122, 226)
+region = Rect2(812, 0, 122, 226)
 margin = Rect2(67, 16, 134, 30)
 metadata/source_rect = Rect2i(768, 256, 256, 256)
 filter_clip = true

@@ -1,3 +1,42 @@
+# Full-resolution reactions · 0.4.17-beta
+
+## Renderer and asset checks
+
+Same probe as 0.4.16 below, separate processes, 720 × 1280, seed 17, Windows RTX 4060 Ti, Godot 4.5.1 Compatibility. Values are MiB from `RENDER_TEXTURE_MEM_USED`. Compare against 06228e2. Simulation timing was fixed. Frame rate and device power use were not measured.
+
+| Scene | 0.4.16 | 0.4.17 |
+| --- | ---: | ---: |
+| Title | 17.02 | 17.02 |
+| Opening | 30.93 | 29.87 |
+| Team | 35.23 | 34.16 |
+| Achievements | 36.17 | 35.11 |
+| Returned | 33.64 | 32.57 |
+| Five departments | 43.26 | 41.72 |
+| Expanded products | 44.09 | 42.55 |
+
+Repacking the cast with repeated frames shared and tighter columns brought 4,901,887 texels down to 4,483,137. All 373 frame checks retained visible pixels and anchors. The district atlas shrank from 512 × 675 to 427 × 502 with two-pixel guards. All 12 source regions matched the previous RGBA data byte for byte. Fixed opening screenshots matched exactly in the bakery and milk regions. The keeper and van samples differed in 14 of 9,520 and 20 of 4,200 pixels respectively, by at most one channel step. No changes to active resolution, texture sampling, camera zoom, quality caps or customer counts.
+
+The new feedback uses a lazy 216 × 216 atlas, pooled speech and receipt records and two drawing layers. Godot static memory readings increased by roughly 306–344 KiB. The separate 1,000-tick Black Friday fixture in `tools/live_capture.gd` reached 50.86 MiB of textures with four employees, thirteen shoppers using all ten appearances and eleven stocked categories. At Low quality the maximum was two simultaneous bubbles, none in overview. Two cashier transactions occurred. This is a desktop stress fixture.
+
+## Android total process memory
+
+API 37, x86_64, host GPU, airplane mode, 720 × 1280, MemTotal 2,013,504 KiB. We used a separate disposable emulator for clean installs. Android's first fullscreen help obscured the initial trial. After dismissing the prompt, we measured both orders with fresh app data. Each cell is the median of three `dumpsys meminfo` TOTAL PSS readings in MiB, at least 450 ms apart. The same script waited eight seconds after launching the activity, tapped through to the store, opened Team and returned to the floor.
+
+| Screen | First 0.4.16 | Then 0.4.17 | Reverse 0.4.17 | Then 0.4.16 |
+| --- | ---: | ---: | ---: | ---: |
+| Title | 159.47 | 167.35 | 165.75 | 170.54 |
+| Opening | 164.87 | 167.53 | 166.11 | 175.03 |
+| Team | 170.53 | 175.89 | 174.57 | 180.23 |
+| Returned | 169.68 | 175.41 | 173.46 | 178.14 |
+
+Opening PSS rose 2.66 MiB in forward order and fell 8.92 MiB in reverse order. An additional detailed snapshot at each opening showed native heap dropping from 78,996 to 76,624 KiB and from 78,960 to 76,384 KiB respectively, while the Code category varied from 66,088 to 75,012 KiB across builds and order. Host graphics reported zero in the Android Graphics bucket. This test does not establish a consistent reduction in total process memory.
+
+An earlier update run on a different emulator with a live save (MemTotal 2,013,508 KiB) also gave different opening readings of 130.52 MiB on 0.4.16, 157.57 MiB after updating to 0.4.17 and 149.05 MiB after rebooting. On returning Home there were surface teardown messages, including error -19. No crash observed during the trim, resume and restoration checks. A trim request alone cannot reproduce the low-memory killer.
+
+## Physical Android sample
+
+Galaxy A36 (SM-A366B), API 37, 1080 × 2340, MemTotal 7,529,432 KiB. Activity launch reported 1,588 ms from `am start -W`. That measures activity startup only. Sample medians for the installed 0.4.17 process were 196.43 MiB PSS on the initial game floor, 198.92 after interaction and 225.20 later during play. There was no previous install to compare on this phone. A sustained run on a physical low-RAM device is still needed.
+
 # Full-resolution shop floor · 0.4.16-beta
 
 ## Paired render probe

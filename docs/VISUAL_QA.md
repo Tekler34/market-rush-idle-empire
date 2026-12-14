@@ -1,3 +1,24 @@
+# v0.4.17-beta · Customer requests and payments
+
+[Before and after on Android](visual/live-0417/compare.webp) · [Emulator video](visual/live-0417/android.mp4) · [Tall English layout](visual/live-0417/android-tall.webp)
+
+The comparison uses 0.4.16 on the left and 0.4.17 on the right. Both show live sessions, so visitors and elapsed time differ. The Android video is a silent recording of the game on an API 37 emulator at 720 × 1280, encoded at 540 × 960. It is separate from the physical phone test.
+
+![A request, a restock trip and a sale](visual/live-0417/sale.webp)
+
+In airplane mode the [Turkish hint](visual/live-0417/android-ask.webp) showed three waiting for milk. Tapping the hint took the keeper to receiving. [Four units in the basket](visual/live-0417/android-carry.webp) cost 16, reducing cash from 279 to 263. Restocking and processing three [sales at 9](visual/live-0417/android-sale.webp) brought cash to 290. Later the emulator accepted a critical trim request. The same process resumed from Home. After a subsequent force-stop and relaunch, [the store](visual/live-0417/android-resumed.webp) restored the later balance of 270 and four milk units. The tall 1080 × 2400 run also switched languages in both directions.
+
+## Refinement
+
+1. The first +5 tag overlapped the checkout number. A shopper passing the keeper lost the reaction cue. Shifted the receipt left of the lane and allowed a 44-unit lateral offset before suppressing a blocked bubble. Checked the [request](visual/live-0417/request.webp), [successful exit](visual/live-0417/happy.webp) and [waiting state](visual/live-0417/waiting.webp).
+2. Coins disappeared behind the mission strip. Separated the flight drawing from the speech layer and kept only the coin path above the HUD. Checked the trajectory on the graphical run and on Android. The harness now fails if background focus interrupts its first restock or sale.
+
+With a writable `MARKET_CAPTURE_DIR`, run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tools/live_capture.gd` in the foreground. It uses an isolated game, then a seeded [five-department rush](visual/live-0417/rush.webp) with four employees and thirteen shoppers. [Overview](visual/live-0417/overview.webp) hides reactions. The stress scene is a test fixture, not a customer cap change.
+
+## Galaxy A36
+
+Fresh install on SM-A366B, 1080 × 2340, Android API 37. The Turkish floor appeared and a touch at the checkout action led to the first sale. The balance changed from 228 to 233 and the tutorial advanced to a reward. Checked the positive reaction, stock warning, carrying and waiting queue. The owner also interacted with the game during the session. No repeatable tap benchmark is inferred from the session. Device screenshots remain local. See the [memory record](MEMORY_OPTIMIZATION.md). Owner visual approval is pending.
+
 # v0.4.16-beta · HUD review
 
 [Opening comparison](visual/hud-0416/compare-opening.webp) · [Expanded comparison](visual/hud-0416/compare-expanded.webp) · [Original-size opening](visual/hud-0416/opening.webp) · [Five departments](visual/hud-0416/expanded.webp)

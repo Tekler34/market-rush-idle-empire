@@ -15,6 +15,9 @@ var visual := Node2D.new()
 var display: StockDisplay
 var lane := 0
 var plate_text := ""
+var scarce := false
+static var urgent_plate: StyleBoxFlat
+static var normal_plate: StyleBoxFlat
 var category_sign: Label
 var lane_sign: Label
 var receiving_tray: Sprite2D
@@ -42,7 +45,10 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	lane = DepartmentLayout.department(at)
 	_build_art(ledger)
 	plate.size = Vector2(90,33)
-	plate.add_theme_stylebox_override("panel",ManagementSheet.slab("#163766","#ffda6b",15,4))
+	if not normal_plate:
+		normal_plate = ManagementSheet.slab("#163766","#ffda6b",15,4)
+		urgent_plate = ManagementSheet.slab("#a9361b","#ffe58a",15,4)
+	plate.add_theme_stylebox_override("panel",normal_plate)
 	visual.add_child(plate)
 	plate.scale = Vector2.ONE*0.82
 	caption.add_theme_font_override("font",ManagementSheet.heavy_font())
@@ -126,7 +132,11 @@ func _label_shelf(ledger: StoreLedger) -> void:
 		var font := category_sign.get_theme_font("font")
 		var width := font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,24).x
 		category_sign.add_theme_font_size_override("font_size",mini(24,floori(24.0*168/maxf(1,width))))
-	caption.text = "%d/%d" % [ledger.stock[product],ledger.capacity[product]]
+	var alert := ledger.sales>0 and ledger.available(product)*4<=ledger.capacity[product]
+	if scarce!=alert:
+		scarce = alert
+		plate.add_theme_stylebox_override("panel",urgent_plate if scarce else normal_plate)
+	caption.text = ("! " if scarce else "") + "%d/%d" % [ledger.stock[product],ledger.capacity[product]]
 	display.refresh(ledger.stock[product],ledger.capacity[product],calm)
 
 func refresh(ledger: StoreLedger) -> void:
@@ -148,7 +158,7 @@ func refresh(ledger: StoreLedger) -> void:
 		plate.size.x = maxf(61,text_width+20)
 		plate.position.x = -plate.size.x*plate.scale.x*0.5
 		if kind == Kind.SHELF:
-			plate.position = Vector2(22,-display.rack.texture.get_height()*display.scale.y+5)
+			plate.position = Vector2(73-plate.size.x*plate.scale.x,-display.rack.texture.get_height()*display.scale.y+5)
 		elif kind == Kind.TILL:
 			plate.position.y = -art.texture.get_height()*art.scale.y-4
 		else:

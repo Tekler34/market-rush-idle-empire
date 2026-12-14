@@ -196,12 +196,17 @@ func open_ticket(budget: int) -> int:
 func available(id: String) -> int:
 	return stock.get(id, 0) - holds.get(id, 0)
 
+func current_price(id: String) -> int:
+	var regular := int(catalog.products[id].sale)
+	if book.event.get("id","") == "night":
+		return maxi(int(catalog.products[id].purchase)+1,floori(regular*0.85))
+	return regular
+
 func reserve(ticket_id: int, id: String) -> bool:
 	var ticket := tickets.get(ticket_id) as Ticket
 	if not ticket or not ticket.hold.is_empty() or available(id) <= 0 or line.has(ticket_id):
 		return false
-	var price_now := int(catalog.products[id].sale)
-	if book.event.get("id","") == "night": price_now = maxi(int(catalog.products[id].purchase)+1,floori(price_now*0.85))
+	var price_now := current_price(id)
 	if ticket.total + price_now > ticket.budget:
 		return false
 	holds[id] += 1

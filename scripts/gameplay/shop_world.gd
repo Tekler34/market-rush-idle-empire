@@ -174,21 +174,35 @@ func station_for(kind: ShopFixture.Kind, product_id := "", lane_id := -1) -> Sho
 	return null
 
 # Suggest a real station only. This never buys, spends, collects or changes a task.
+## Only pick a destination. All stock and money still move through StoreLedger.
 func next_stop() -> ShopFixture:
+	requests.clear()
 	if target and not ledger.book.skip: return target
 	if not ledger.line.is_empty():
 		var buyer := ledger.tickets[ledger.line[0]] as StoreLedger.Ticket
 		return station_for(ShopFixture.Kind.TILL,"",buyer.lane)
-	for id: String in ledger.carried:
-		if ledger.stock[id] < ledger.capacity[id]: return station_for(ShopFixture.Kind.SHELF,id)
-	if ledger.carried.size() >= ledger.carry_limit(): return null
+	for shopper in pool:
+		var id := shopper.waiting_for()
+		if id!="": requests[id] = requests.get(id,0)+1
 	var best: ShopFixture
+	var most := -1
+	for id: String in ledger.carried:
+		var demand := int(requests.get(id,0))
+		if ledger.stock[id] < ledger.capacity[id] and demand>most:
+			best = station_for(ShopFixture.Kind.SHELF,id)
+			most = demand
+	if best or ledger.carried.size() >= ledger.carry_limit(): return best
 	var lowest := 1.0
 	for id: String in ledger.stock:
+		var incoming := ledger.staff_bag.count(id)
+		if ledger.stock[id]+incoming >= ledger.capacity[id]: continue
 		if ledger.returns[id]+ledger.depot[id] == 0 and ledger.money < int(ledger.catalog.products[id].purchase): continue
-		var fill := float(ledger.stock[id]+ledger.staff_bag.count(id))/ledger.capacity[id]
-		if fill < lowest:
+		var demand := maxi(0,int(requests.get(id,0))-incoming)
+		if incoming>0 and requests.has(id) and demand==0: continue
+		var fill := float(ledger.available(id)+incoming)/ledger.capacity[id]
+		if demand>most or (demand==most and fill<lowest):
 			lowest = fill
+			most = demand
 			best = station_for(ShopFixture.Kind.DELIVERY,id)
 	return best
 
@@ -200,6 +214,9 @@ func _has_basket() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if ledger.book.counts.move == 0 and keeper.position.distance_squared_to(initial_position) > 64: ledger.book.add("move")
+	if chime_in>0:
+		chime_in -= delta
+		if chime_in<=0: sound_cue.emit("coin")
 	event_clock += delta
 	if event_clock >= 1.0:
 		event_clock -= 1.0
@@ -324,6 +341,8 @@ func serve(shopper: MarketShopper, delta: float, automatic := false) -> bool:
 	return true
 
 var receipt_location := Vector2.ZERO
+var chime_in := 0.0
+var requests: Dictionary[String,int] = {}
 
 func _new_shopper() -> void:
 	var shopper := SHOPPER.instantiate() as MarketShopper
@@ -443,52 +462,6 @@ func welcome(index: int) -> void:
 		tween.tween_property(tag, "modulate:a", 0.0, 0.28)
 	tween.tween_callback(ribbon.queue_free)
 
-func _show_payment(amount: int) -> void:
+func _show_payment(_amount: int) -> void:
 	sound_cue.emit("register")
-	var chime := create_tween()
-	chime.tween_interval(0.13)
-	chime.tween_callback(sound_cue.emit.bind("coin"))
-	var effect := Node2D.new()
-	var upright := room.basis.affine_inverse()
-	effect.transform = Transform2D(upright.x,upright.y,receipt_location)
-	effect.z_index = 3000
-	add_child(effect)
-	var origin := Vector2(9,-92)
-	var tag := Label.new()
-	tag.text = "+%d" % amount
-	if not ledger.reduced_motion:
-		var receipt := Sprite2D.new()
-		receipt.texture = load("res://assets/art/decor/receipt.tres")
-		receipt.z_index = 5
-		receipt.position = origin + Vector2(30,8)
-		receipt.scale = Vector2.ONE*0.19
-		effect.add_child(receipt)
-		var flutter := create_tween()
-		flutter.tween_property(receipt,"position:y",receipt.position.y-19,0.22)
-		flutter.tween_property(receipt,"modulate:a",0.0,0.18)
-		flutter.tween_callback(receipt.queue_free)
-	tag.add_theme_color_override("font_color", Color("#ffe4a0"))
-	tag.add_theme_constant_override("outline_size", 7)
-	tag.add_theme_color_override("font_outline_color", Color("#386754"))
-	tag.add_theme_font_size_override("font_size", 31)
-	tag.position = origin
-	tag.z_index = 8
-	effect.add_child(tag)
-	var tween := create_tween().set_parallel()
-	if not ledger.reduced_motion:
-		for i in range(1 if ledger.style.values.quality == "low" else (5 if ledger.style.values.quality == "high" else 3)):
-			var coin := Sprite2D.new()
-			coin.texture = preload("res://assets/premium/district/coin.webp")
-			coin.scale = Vector2.ONE*0.12
-			coin.position = origin+Vector2(12,8)
-			coin.z_index = 7
-			effect.add_child(coin)
-			var spark := create_tween().set_parallel()
-			spark.tween_property(coin,"position",coin.position+Vector2((i-1)*27,-25-i*5),0.4)
-			spark.tween_property(coin,"modulate:a",0.0,0.25).set_delay(0.15)
-			spark.chain().tween_callback(coin.queue_free)
-		tag.scale = Vector2.ONE * 0.68
-		tween.tween_property(tag, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tween.tween_property(tag, "position:y", tag.position.y - 37, 0.85)
-	tween.tween_property(tag, "modulate:a", 0.0, 0.35).set_delay(0.55)
-	tween.chain().tween_callback(effect.queue_free)
+	if chime_in<=0: chime_in = 0.13

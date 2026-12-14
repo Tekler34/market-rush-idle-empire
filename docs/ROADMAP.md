@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.4.17-beta · Customer feedback review
+
+Review [the new stock hint and receipt timing](visual/live-0417/android.mp4) and [crowding at five departments](visual/live-0417/rush.webp). Before continuing, check longer sessions, background recovery and repeated menu visits on a physical 2–3 GB Android phone. Keep the next design pass, main merge and public distribution pending review.
+
 ## v0.4.16-beta · Gameplay screen review
 
 Review the [shop-floor comparison](visual/hud-0416/compare-opening.webp) and [offline Android walk-through](visual/hud-0416/android.mp4). Next, test sustained play and app switching on a physical budget Android phone, including a busy five-department store and repeated journal visits. Check the sign and timer spacing at extreme camera zoom and confirm iOS safe areas. Keep merge and release pending owner approval.

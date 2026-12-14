@@ -30,6 +30,14 @@ func refresh() -> void:
 		music.stop()
 	elif not music.playing: music.play()
 
+func _exit_tree() -> void:
+	music.stop()
+	music.stream = null
+	for voice in voices:
+		voice.stop()
+		voice.stream = null
+	sounds.clear()
+
 func release_spares() -> void:
 	sounds.clear()
 	for voice in voices:

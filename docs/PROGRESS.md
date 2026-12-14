@@ -1,3 +1,15 @@
+# v0.4.17-beta · Shop floor feedback and lossless packing
+
+Shoppers now show their product choice, impatience and reactions to purchases or stockouts. The stock hint can guide the player to a real destination. Receipt effects reuse three slots. All ages and display counters are transient. No changes to save schema 4, prices, staffing, spawn rules, ten personalities, population limits (5, 7, 9, 11, 13) or map geometry.
+
+**Implementation.** See `scripts/ui/{shop,shop_feedback}.gd`, `scripts/ai/shopper.gd`, `scripts/gameplay/{shop_world,fixture}.gd`, the shared price query in `scripts/economy/store.gd`, teardown in `scripts/services/market_audio.gd`, `localization/shop.*`, project and export settings. The reaction sheet lives under `assets/premium/hud`. District and cast atlas changes live under `assets/premium/{environment,packed}` and `resources/characters`. Added `tests/live_floor.gd`, `tools/{pack_live,live_capture}.gd`, updated `tools/pack_cast.gd` and documented the design, provenance, roadmap and QA in README and docs.
+
+**Validation.** Godot 4.5.1 Compatibility. Imported both revisions. The previous 19 scripts counted 8,218 checks. All 20 final scripts exited successfully with 8,508 counted checks, including 275 live-floor checks and 15 additional localization checks. The shift suite also ran 247.6 simulated seconds with zero failures. Tests exercise a 100-receipt burst, payment idempotency, affordable demand, substitute goods, staff coverage, bilingual layouts and reduced motion. The initial audio resource warning during environment test teardown did not recur in the final suite.
+
+**Delivery.** Local Android APK `market-rush-v0.4.17-beta.apk`, 86,459,197 bytes, package `org.marketrush.idleempire`, version 0.4.17 (17), arm64-v8a and x86_64. The release engine uses local test signing. SHA-256 `8a648aee57446bee0cb2a11b78568841c2daac0cd1f94848df724b02ee7e041c` matched the build, Desktop copy, emulator and Galaxy A36 installation. The APK is excluded from Git.
+
+**Remaining work.** [Visual review](VISUAL_QA.md) is pending. [Renderer memory](MEMORY_OPTIMIZATION.md) fell at the original resolution. Android PSS varied and increased in some comparisons. A budget phone soak, thermal testing and iOS validation remain open. No store upload or main merge.
+
 # v0.4.16-beta · Gameplay HUD and memory
 
 The gameplay overlay now uses the illustrated management controls and Nunito. The mission guide, gift, stock count, queue, contextual action, reputation and map read current game data. The screen can give up its inactive render target on pause. Costs, saves (schema 4), shopper behavior, customer caps, store geometry and quality presets remain unchanged.

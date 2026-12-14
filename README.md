@@ -1,5 +1,15 @@
 # Market Rush: Idle Empire
 
+## v0.4.17-beta · A livelier checkout
+
+[Android gameplay](docs/visual/live-0417/android.mp4) · [Before and after](docs/visual/live-0417/compare.webp) · [Android and GPU measurements](docs/MEMORY_OPTIMIZATION.md) · [QA notes](docs/VISUAL_QA.md)
+
+Customers show what they are looking for and how the visit went. Tap the stock hint above the bottom controls to walk to the suggested crates or shelf. It accounts for reservations and incoming employee loads. Each completed payment produces a receipt and a coin trail. Reduced motion keeps the amount visible in place.
+
+![Requests, carrying milk and selling it on Android](docs/visual/live-0417/sale.webp)
+
+After import, run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/live_floor.gd` alongside the nineteen earlier suites below.
+
 ## v0.4.16-beta · On the shop floor
 
 [Before and after](docs/visual/hud-0416/compare-opening.webp) · [Five departments](docs/visual/hud-0416/compare-expanded.webp) · [Android gameplay](docs/visual/hud-0416/android.mp4) · [Memory measurements](docs/MEMORY_OPTIMIZATION.md)

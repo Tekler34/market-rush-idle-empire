@@ -6,6 +6,12 @@ var world_image := TextureRect.new()
 var dock := Control.new()
 var camera_controls := Control.new()
 var activity := Control.new()
+var signals_layer := ShopFeedback.new()
+var advice := Button.new()
+var hint_key := ""
+var hint_id := ""
+var hint_count := -1
+var hint_locale := ""
 var next_action := Button.new()
 var sale_chip: Panel
 var reward_badge := Label.new()
@@ -260,6 +266,19 @@ func _build_controls() -> void:
 	next_action.add_theme_constant_override("icon_max_width",62)
 	next_action.add_theme_constant_override("h_separation",7)
 	next_action.pressed.connect(_go_next)
+	_place(activity,advice,157,-60,358,55)
+	advice.mouse_filter = Control.MOUSE_FILTER_STOP
+	advice.add_theme_font_override("font",display_font)
+	advice.add_theme_stylebox_override("normal",ManagementSheet.slab("#fff6dd","#efae45",22,4))
+	advice.add_theme_stylebox_override("hover",advice.get_theme_stylebox("normal"))
+	advice.add_theme_stylebox_override("pressed",ManagementSheet.slab("#ffda89","#be6119",22,4))
+	for key: String in ["font_color","font_focus_color","font_hover_color","font_pressed_color"]:
+		advice.add_theme_color_override(key,Color("#633216"))
+	advice.pressed.connect(_go_next)
+	advice.pivot_offset = advice.size*0.5
+	advice.button_down.connect(_nav_motion.bind(advice,0.96))
+	advice.button_up.connect(_nav_motion.bind(advice,1.0))
+	advice.hide()
 	for button: Button in [camera_button,next_action,collect,language,settings_button,zoom_keys[0],zoom_keys[1]]:
 		button.pivot_offset = button.size*0.5
 		button.button_down.connect(_nav_motion.bind(button,0.94))
@@ -273,6 +292,8 @@ func _build() -> void:
 	stick.mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_header()
 	_build_controls()
+	world_image.add_child(signals_layer)
+	signals_layer.bind(world,$ShopView,balance,sheet)
 	action_scanner = PlayHud.icon(PlayHud.Motif.SCAN)
 	empty_basket = bag_icon.texture
 	_place(sheet,dock,10,0,700,126)
@@ -391,8 +412,35 @@ func _go_next() -> void:
 	if fixture and world.walk_to_station(fixture):
 		audio.play("press")
 
+func _show_need(station: ShopFixture) -> void:
+	advice.visible = station!=null and station.product!="" and world.ledger.sales>0
+	if not advice.visible: return
+	var stock := world.ledger
+	var id := station.product
+	var waiting := int(world.requests.get(id,0))
+	var key := ""
+	if waiting>0: key = "hud_demand"
+	elif station.kind==ShopFixture.Kind.SHELF: key = "hud_batch"
+	elif stock.stock[id]==0: key = "hud_out"
+	elif stock.available(id)==0: key = "hud_taken"
+	elif stock.available(id)*4<=stock.capacity[id]: key = "hud_low"
+	else:
+		advice.hide()
+		return
+	var locale := TranslationServer.get_locale()
+	if key==hint_key and id==hint_id and waiting==hint_count and hint_locale==locale: return
+	hint_key = key
+	hint_locale = locale
+	hint_id = id
+	hint_count = waiting
+	var product := tr("p_"+id)
+	advice.text = tr(key)%[product,waiting] if waiting>0 else tr(key)%product
+	var width := display_font.get_string_size(advice.text,HORIZONTAL_ALIGNMENT_LEFT,-1,21).x
+	advice.add_theme_font_size_override("font_size",clampi(floori(21*330/maxf(width,1)),15,21))
+
 func _refresh_action() -> void:
 	var station := world.next_stop()
+	_show_need(station)
 	next_action.visible = station != null
 	sale_chip.visible = station == null
 	if station==last_destination and action_language==TranslationServer.get_locale(): return
@@ -456,6 +504,7 @@ func _enter_shop() -> void:
 		_open_journal("offline")
 
 func _management_backdrop(include_controls: bool) -> void:
+	signals_layer.hide()
 	world.manual_enabled = false
 	world.keeper.velocity = Vector2.ZERO
 	world.keeper.set_physics_process(false)
@@ -484,6 +533,7 @@ func _close_office() -> void:
 	if at_front:
 		_show_front()
 		return
+	signals_layer.show()
 	world_image.modulate = Color.WHITE
 	world.manual_enabled = true
 	world.keeper.set_physics_process(true)

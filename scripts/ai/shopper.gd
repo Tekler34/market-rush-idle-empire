@@ -25,7 +25,7 @@ var waypoint := 0
 var dwell := 0.0
 var travel_limit := 0.0
 var scan_remaining := 0.0
-var thought := ""
+var reaction_left := 0.0
 var waiting_point := Vector2.ZERO
 var home := 0
 var door := Vector2.ZERO
@@ -44,14 +44,13 @@ func enter(first: bool, visitor := "") -> void:
 	idle_ticks = 0
 	active = true
 	visible = true
-	queue_redraw()
 	personality = "regular" if first else (visitor if visitor != "" else CustomerTypes.choose(rng,ledger.effective_reputation()))
 	var event_guest: bool = visitor != "" and ShiftEvents.GUEST.get(ledger.book.event.get("id",""),"") == visitor
 	var profile: Array = CustomerTypes.DATA[personality]
 	speed = 168 if first else float(profile[3])*rng.randf_range(0.94,1.06)
 	patience = 120 if first else float(profile[4])
 	wanted = 1 if first else rng.randi_range(3 if personality in ["millionaire","bulk"] else 1,int(profile[5]))
-	thought = String(profile[8])
+	reaction_left = 0.0
 	avatar.dress(personality)
 	if personality in CustomerTypes.RARE:
 		avatar.gesture("rare",0.85)
@@ -97,7 +96,7 @@ func checkout_head() -> Vector2:
 func deactivate() -> void:
 	visible = false
 	active = false
-	thought = ""
+	reaction_left = 0.0
 	route.clear()
 	set_physics_process(false)
 
@@ -122,7 +121,6 @@ func _idle(next: State, duration: float) -> void:
 	state = next
 	if next == State.BROWSING: avatar.gesture("browse",duration)
 	if next == State.QUEUEING and personality == "impatient": avatar.gesture("impatient",1.4)
-	queue_redraw()
 	dwell = duration
 	route.clear()
 
@@ -136,9 +134,8 @@ func think(delta: float) -> void:
 			ledger.abandon(ticket_id)
 			reacted.emit()
 			avatar.gesture("disappointed",0.85)
-			thought = "…"
+			reaction_left = 1.9
 			_walk(State.UNHAPPY, door)
-			queue_redraw()
 			return
 	dwell -= delta
 	match state:
@@ -166,6 +163,7 @@ func think(delta: float) -> void:
 				_idle(State.COLLECTING, 0.15)
 		State.COLLECTING:
 			if dwell <= 0 and ledger.collect(ticket_id):
+				reaction_left = 0.85
 				avatar.display_goods(ledger.tickets[ticket_id].basket)
 				if ledger.tickets[ticket_id].basket.size() >= wanted:
 					_to_queue()
@@ -202,11 +200,11 @@ func service(delta: float) -> void:
 			var cleared: Array[String] = []
 			avatar.display_goods(cleared)
 			avatar.gesture("celebrate",0.5)
-			thought = String(CustomerTypes.DATA[personality][9]) if ledger.book.stars() >= 3 else "…"
-			queue_redraw()
+			reaction_left = 1.65
 			_walk(State.LEAVING, door)
 
 func _physics_process(delta: float) -> void:
+	reaction_left = maxf(0.0,reaction_left-delta)
 	var movement := Vector2.ZERO
 	if waypoint < route.size():
 		travel_limit -= delta
@@ -237,14 +235,19 @@ func _arrive() -> void:
 			_idle(State.QUEUEING, 0.0)
 		State.LEAVING, State.UNHAPPY: deactivate()
 
-func _draw() -> void:
-	var camera := PremiumRoom.VIEW
-	camera.origin = Vector2.ZERO
-	draw_set_transform_matrix(camera.affine_inverse().scaled_local(Vector2.ONE*0.78))
-	if personality in ["confused","mischief","millionaire"] and state in [State.BROWSING,State.LEAVING]:
-		var bubble := Rect2(-69,-100,138,24)
-		draw_style_box(ShopTheme.speech(),bubble)
-		draw_string(ThemeDB.fallback_font,Vector2(-66,-83),tr("quip_"+personality),HORIZONTAL_ALIGNMENT_CENTER,132,13,Color("#4f6151"))
-	if not thought.is_empty():
-		draw_circle(Vector2(24, -61), 12, Color("#fff1c9"), true, -1, true)
-		draw_string(ThemeDB.fallback_font, Vector2(18, -56), thought, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#b36952"))
+## A held unit or insufficient budget cannot count as unmet demand.
+func waiting_for() -> String:
+	if not active or (state!=State.SELECTING and state!=State.SEARCHING): return ""
+	var ticket := ledger.tickets.get(ticket_id) as StoreLedger.Ticket
+	if not ticket or not ticket.missed or not ticket.hold.is_empty() or not ticket.basket.is_empty(): return ""
+	if not ledger.stock.has(favorite) or ledger.available(favorite)>0: return ""
+	return favorite if ledger.current_price(favorite)<=ticket.budget else ""
+
+func looking_for() -> String:
+	if not active: return ""
+	var ticket := ledger.tickets.get(ticket_id) as StoreLedger.Ticket
+	if not ticket: return ""
+	if ticket.hold!="": return ticket.hold
+	if state==State.ENTERING or state==State.SELECTING or state==State.SEARCHING:
+		if ledger.stock.has(favorite) and ticket.total+ledger.current_price(favorite)<=ticket.budget: return favorite
+	return ""

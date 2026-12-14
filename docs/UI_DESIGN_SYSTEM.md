@@ -1,5 +1,11 @@
 # Market interface
 
+## Customer and register cues · 0.4.17-beta
+
+`ShopFeedback` maps the game viewport to the displayed world rectangle and ignores touch. Its single drawing surface reserves the center of the floor for speech, shifting a bubble sideways or hiding it near faces and other bubbles. Requests are sampled at 10 Hz and follow the projected head between reads. Three bubbles are available, two on Low. Overview suppresses speech. The cream and gold stock hint is a separate localized button, routed through the same action as the green destination button.
+
+Only wallet-bound coins draw over the HUD. Three receipt slots listen to committed payments. Nearby payments inside 280 ms can share the displayed amount without merging ledger transactions. Low, Standard and High use one, three and five coins respectively. Reduced motion skips the flight, bounce, lift and sparkles. See the [Android sequence](visual/live-0417/sale.webp).
+
 ## Shop-floor controls · 0.4.16
 
 `PlayHud` supplies illustrated atlas regions and uses the management typography, gold and sky rims, navy plates, cream cards and colored nine-patch actions. `Shop` keeps the same safe-area anchored layout and routes each press to an existing operation. The portrait and green meter belong to the current mission. A tap expands the reward and a second tap opens the journal. A gift and the purple timer appear only with corresponding rewards or events. The map swaps the basket, queue and next action for purchased departments. The close-up returns to the movement controls.

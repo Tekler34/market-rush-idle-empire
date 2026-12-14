@@ -1,5 +1,15 @@
 # Market interface
 
+## In-game menus · 0.4.15
+
+ManagementSheet reserves the existing safe 720-unit canvas and sizes each panel to its content up to the available height. A 162-unit illustrated header, optional tab row and scrollable list share the same frame. Four separately loaded header strips leave the left side clear for localized headings and real counts. A success label temporarily replaces the subtitle without pushing the purchase target under a finger. Reduced motion bypasses the card fade, button pulse, sheet entrance and reward coins.
+
+MarketOffice lays out two illustrated tiles per row for team members, upgrade items and product licenses. Employee art keeps its aspect ratio. Rank labels have a single line independent of the portrait height. Equipment shows one segment per possible rank. The price comes from the ledger, including the existing delivery reserve in the shortfall calculation. Available offers are green, confirmation is amber, and locked offers use a dark button with a reason. Hiring and expansion keep the original confirmation. Duty and stock readouts refresh with the simulation. The department diagram and settings retain full-width controls.
+
+MarketJournal puts ready missions and stamps first on entry, then keeps the ordering stable while the player taps. Newly earned entries advance on the next opening. The two tab counts sum to the dock count. The gift opens stamps when only stamps remain. Six objective links lead to the corresponding purchase screens. Only a successful ledger claim emits the coin animation. The animation never modifies cash.
+
+Tap an active dock section, the close button or system Back to return to play. The offline receipt still requires its claim. The floor stays visible and ignores movement under management panels.
+
 ## Management sheet · v0.4.11-beta
 
 `management_sheet.gd` provides the shared illustrated header, scrollable body, sliced frame surfaces and close/action controls. Staff uses blue, equipment uses gold, Market uses green and the journal uses purple. Rank sits on the portrait, prices occupy one line, and the button label communicates availability. Purchase confirmation displays the actual transaction price. The journal and return receipt use model values. Motion follows the existing reduced-motion setting.

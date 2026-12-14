@@ -38,11 +38,11 @@ static func meter(bar: ProgressBar) -> void:
 		surface.texture_margin_bottom = 0
 		bar.add_theme_stylebox_override(state,surface)
 
-static func button(node: Button, id: String) -> void:
+static func button(node: Button, id: String, raised_icon := false) -> void:
 	for state: String in ["normal","hover","pressed","disabled","hover_pressed"]:
 		var frame := "pressed" if state in ["pressed","hover_pressed"] else ("disabled" if state=="disabled" else "normal")
 		var surface := skin("buttons/"+id+"_"+frame,39).duplicate() as StyleBoxTexture
-		surface.content_margin_top = 0
+		surface.content_margin_top = 73 if raised_icon else 0
 		surface.content_margin_bottom = 5
 		if state == "disabled": surface.modulate_color = Color("#495e68")
 		node.add_theme_stylebox_override(state,surface)

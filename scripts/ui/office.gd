@@ -6,7 +6,8 @@ signal journal_requested
 signal dismissed
 signal settings_changed
 const TABS := ["staff","upgrade","wing","product","settings","journal"]
-const HEADERS := {"staff":["blue","crew_medal"],"upgrade":["gold","efficiency"],"wing":["green","shelf"],"product":["green","carry"],"settings":["teal","efficiency"],"customize":["purple","carry"]}
+const HEADERS := {"staff":"blue","upgrade":"gold","wing":"green","product":"green","settings":"teal","customize":"purple"}
+var spread: GridContainer
 var ledger: StoreLedger
 var tab := "staff"
 var offers: Dictionary[Button, Array] = {}
@@ -30,6 +31,7 @@ func release_page() -> void:
 	pin.texture = null
 
 func clear_offers() -> void:
+	spread = null
 	offers.clear()
 	previews.clear()
 	gauges.clear()
@@ -44,12 +46,14 @@ func open(page: String) -> void:
 	confirmation = ""
 	begin_page()
 	refresh(true)
+	reveal_cards()
 
 func set_training(enabled: bool) -> void:
 	training = enabled
 	confirmation = ""
 	scroll.scroll_vertical = 0
 	refresh(true)
+	reveal_cards()
 
 func _tabs() -> void:
 	clear_tabs()
@@ -78,9 +82,17 @@ func refresh(force := false) -> void:
 	seen_money = ledger.money
 	clear_offers()
 	_tabs()
-	var h: Array = HEADERS[tab]
 	var page_name := tr("wardrobe") if tab=="customize" else tr("tab_"+tab)
-	header(h[0],ART+h[1]+".png",tr("nav_team") if tab=="staff" else page_name,tr("mg_intro_"+tab))
+	var intro := tr("mg_intro_"+tab)
+	match tab:
+		"staff": intro = tr("crew_count")%[ledger.staff.size(),ShopRules.ROLES.size()]
+		"upgrade":
+			var total := 0
+			for rank: int in ledger.upgrades.values(): total += rank
+			intro = tr("gear_count")%[total,ShopRules.MAX_UPGRADE*ShopRules.UPGRADES.size()]
+		"wing": intro = tr("wing_count")%[ledger.wings,ShopRules.WINGS.size()]
+		"product": intro = tr("goods_count")%[ledger.stock.size(),ledger.catalog.products.size()]
+	header(HEADERS[tab],tr("nav_team") if tab=="staff" else page_name,intro)
 	match tab:
 		"staff":
 			for role: String in ShopRules.ROLES:
@@ -111,7 +123,7 @@ func refresh(force := false) -> void:
 		"settings":
 			for channel: String in ["master","music","effects"]: _volume(channel)
 			_setting("haptics",tr("on") if ledger.book.haptics else tr("off"))
-			var quality := _card(tr("quality"),"",ART+"shelf.png")
+			var quality := _card(tr("quality"),"")
 			quality.text = tr("quality_low" if ledger.style.values.quality=="low" else String(ledger.style.values.quality))
 			quality.pressed.connect(_quality)
 			_setting("reduce_motion",tr("on") if ledger.reduced_motion else tr("off"))
@@ -120,46 +132,29 @@ func refresh(force := false) -> void:
 
 func _card(heading: String,body: String,icon := "") -> Button:
 	var card := PanelContainer.new()
-	var skin := surface("card_cream",13).duplicate() as StyleBoxTexture
-	for side: Side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]: skin.set_content_margin(side,13)
-	card.add_theme_stylebox_override("panel",skin)
-	card.custom_minimum_size.y = 172 if tab=="staff" else 134
+	card.add_theme_stylebox_override("panel",slab("#fff9ed","#deb88d",26,6,15))
+	card.custom_minimum_size.y = 131
 	rows.add_child(card)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
 	card.add_child(row)
-	var portrait: Panel
 	if not icon.is_empty():
 		var art := TextureRect.new()
 		illustration(art)
 		art.texture = load(icon)
-		if tab == "staff":
-			portrait = Panel.new()
-			portrait.custom_minimum_size = Vector2(176,112)
-			portrait.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-			var rim := ShopTheme.box("#d1b98c",17)
-			rim.set_border_width_all(2)
-			rim.border_color=Color("#fff6d8")
-			portrait.add_theme_stylebox_override("panel",rim)
-			row.add_child(portrait)
-			portrait.add_child(art)
-			art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			art.offset_left=3
-			art.offset_right=-3
-		else:
-			art.custom_minimum_size.x=100
-			row.add_child(art)
+		art.custom_minimum_size.x = 105
+		row.add_child(art)
 	var details := VBoxContainer.new()
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(details)
 	var name_label := Label.new()
-	label_style(name_label,25,INK)
+	label_style(name_label,24,INK)
 	name_label.add_theme_font_override("font",heavy_font())
 	name_label.text = heading
 	details.add_child(name_label)
 	var description := Label.new()
-	label_style(description,19,SECONDARY)
+	label_style(description,20,SECONDARY)
 	description.text = body
 	description.visible = not body.is_empty()
 	details.add_child(description)
@@ -170,32 +165,36 @@ func _card(heading: String,body: String,icon := "") -> Button:
 	var b := Button.new()
 	rail.add_child(b)
 	action_style(b)
-	if tab=="staff" and is_instance_valid(portrait): b.set_meta("portrait",portrait)
 	b.set_meta("details",details)
 	b.set_meta("description",description)
 	return b
 
 func _price(b: Button,cost: int) -> void:
 	if cost<0: return
-	var pill := PanelContainer.new()
-	pill.custom_minimum_size.y = 44
-	pill.add_theme_stylebox_override("panel",surface("price_gold",15))
+	var pill: Control
+	if b.has_meta("tile"):
+		pill = b.get_meta("details")
+	else:
+		pill = PanelContainer.new()
+		pill.custom_minimum_size.y = 44
+		pill.add_theme_stylebox_override("panel",slab("#ffe6a6","#f3bf56",19,3))
+		b.get_parent().add_child(pill)
+		b.get_parent().move_child(pill,0)
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	pill.add_child(line)
+	pill.move_child(line,0)
 	var coin := TextureRect.new()
 	illustration(coin)
 	coin.texture = preload("res://assets/premium/district/coin.webp")
-	coin.custom_minimum_size = Vector2(30,30)
+	coin.custom_minimum_size = Vector2(37,37)
 	line.add_child(coin)
 	var number := Label.new()
 	number.text = str(cost)
-	label_style(number,23,Color.WHITE)
+	label_style(number,24,Color("#723908"))
 	number.autowrap_mode = TextServer.AUTOWRAP_OFF
 	number.add_theme_font_override("font",heavy_font())
 	line.add_child(number)
-	b.get_parent().add_child(pill)
-	b.get_parent().move_child(pill,0)
 	b.set_meta("price",cost)
 
 func _update_live_rows() -> void:
@@ -216,6 +215,102 @@ func _performance(id: String,rank: int) -> int:
 
 func _product_detail(id: String) -> String:
 	return tr("mg_stock") % [ledger.stock.get(id,0),ledger.capacity.get(id,0),int(ledger.catalog.products[id].sale)]
+
+func _small_label(parent: Control,value: String,px: int,tint: Color,strong := true) -> Label:
+	var caption := Label.new()
+	letter(caption,px,tint,strong)
+	caption.text = value
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(caption)
+	return caption
+
+func _tile(id: String,rank: int,caption: String,graphic: String) -> Button:
+	if not spread:
+		spread = GridContainer.new()
+		spread.columns = 2
+		spread.add_theme_constant_override("h_separation",12)
+		spread.add_theme_constant_override("v_separation",13)
+		rows.add_child(spread)
+	var tile := PanelContainer.new()
+	tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tile.add_theme_stylebox_override("panel",slab("#fffbef","#f4c897",26,7,10))
+	spread.add_child(tile)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation",5)
+	tile.add_child(stack)
+	var face := Panel.new()
+	stack.add_child(face)
+	var employee := tab=="staff"
+	face.custom_minimum_size.y = 153 if employee else 138
+	var tones := ["#b5ebff","#ccf6db","#ffe19f","#e4dcff"]
+	var tint: String = tones[(tile.get_index()+int(tab=="product"))%tones.size()]
+	face.add_theme_stylebox_override("panel",slab(tint,tint,19,2))
+	var art := TextureRect.new()
+	illustration(art)
+	art.texture = load(graphic)
+	face.add_child(art)
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if employee:
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.clip_contents = true
+	else:
+		art.offset_top = 5
+		art.offset_bottom = -5
+	if tab!="product":
+		var badge := Label.new()
+		badge.position = Vector2(5,5)
+		badge.size = Vector2(88,33)
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		badge.add_theme_font_override("font",heavy_font())
+		badge.add_theme_font_size_override("font_size",18)
+		badge.add_theme_stylebox_override("normal",slab("#203865","#53749e",15,3))
+		badge.text = tr("mg_rank")%rank
+		if employee and rank==0:
+			badge.text = tr("mg_locked") if ledger.level()<ledger.required_level(tab,id) else tr("vacancy")
+		face.add_child(badge)
+	if employee:
+		var name_plate := _small_label(face,caption,28,Color.WHITE)
+		name_plate.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		name_plate.offset_top = -46
+		shadow(name_plate,Color("#102850"),8)
+	else:
+		_small_label(stack,caption,24,INK)
+	if tab=="upgrade":
+		var track := HBoxContainer.new()
+		track.add_theme_constant_override("separation",5)
+		stack.add_child(track)
+		for step in range(ShopRules.MAX_UPGRADE):
+			var mark := Panel.new()
+			mark.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			mark.custom_minimum_size.y = 14
+			mark.mouse_filter = MOUSE_FILTER_IGNORE
+			mark.add_theme_stylebox_override("panel",slab("#55d979","#26935b",7,3) if step < rank else slab("#d4def0","#afbfda",7,2))
+			track.add_child(mark)
+	var info := VBoxContainer.new()
+	info.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override("separation",2)
+	stack.add_child(info)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation",7)
+	stack.add_child(actions)
+	var receipt := VBoxContainer.new()
+	receipt.alignment = BoxContainer.ALIGNMENT_CENTER
+	receipt.custom_minimum_size.x = 137
+	receipt.add_theme_constant_override("separation",0)
+	actions.add_child(receipt)
+	var b := Button.new()
+	actions.add_child(b)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	action_style(b)
+	b.set_meta("details",receipt)
+	b.set_meta("tile",tile)
+	b.set_meta("info",info)
+	b.set_meta("description",_small_label(info,"",20,SECONDARY,false))
+	b.set_meta("caption",caption)
+	return b
 
 func _offer(id: String) -> void:
 	var rank := ledger.rank_of(tab,id)
@@ -243,35 +338,33 @@ func _offer(id: String) -> void:
 			graphic = ledger.catalog.products[id].tray
 			detail = _product_detail(id)
 			metric = tr("dept_%d"%ShopRules.wing_for(id))
-	var b := _card(tr(name_key),detail,graphic)
-	if tab=="staff":
-		var badge := Label.new()
-		var portrait := b.get_meta("portrait") as Panel
-		portrait.add_child(badge)
-		badge.position = Vector2(100,84)
-		badge.size = Vector2(76,29)
-		badge.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		badge.add_theme_stylebox_override("normal",ShopTheme.box("#293f63",13))
-		label_style(badge,17,Color.WHITE)
-		badge.add_theme_font_override("font",heavy_font())
-		badge.text=tr("mg_rank")%rank
-	var details := b.get_meta("details") as VBoxContainer
+	var tile := tab in ["staff","upgrade","product"]
+	var b := _tile(id,rank,tr(name_key),graphic) if tile else _card(tr(name_key),detail,graphic)
+	var details := b.get_meta("info" if tile else "details") as VBoxContainer
+	var description := b.get_meta("description") as Label
+	description.visible = not detail.is_empty()
+	description.text = detail
 	var info := Label.new()
-	label_style(info,18,Color("#176342"))
+	letter(info,20,Color("#086455"))
+	if tile: info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	info.add_theme_font_override("font",heavy_font())
 	info.text = metric
 	details.add_child(info)
 	var status := Label.new()
-	label_style(status,16,Color("#47506b"))
-	details.add_child(status)
+	letter(status,18,SECONDARY,false)
+	if tile:
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		(b.get_meta("details") as VBoxContainer).add_child(status)
+	else:
+		details.add_child(status)
 	b.set_meta("status",status)
 	if tab=="product":
 		previews[id]=b.get_meta("description")
 		var fill := ProgressBar.new()
 		fill.show_percentage = false
-		fill.custom_minimum_size.y = 10
+		fill.custom_minimum_size.y = 15
 		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		PremiumUI.meter(fill)
+		meter(fill,"#23bda3")
 		details.add_child(fill)
 		fill.visible = ledger.stock.has(id)
 		gauges[id] = fill
@@ -280,6 +373,7 @@ func _offer(id: String) -> void:
 	elif tab=="staff" and rank > 0:
 		var duty := Label.new()
 		label_style(duty,18,Color("#19558a"))
+		duty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		duty.add_theme_font_override("font",heavy_font())
 		details.add_child(duty)
 		duties[id] = duty
@@ -294,19 +388,33 @@ func _state(b: Button,id: String,rank: int) -> void:
 	var level := ledger.required_level(tab,id)
 	var gate := ledger.level()<level
 	b.disabled = not ledger.can_buy(tab,id,rank)
+	b.tooltip_text = ""
 	var status := b.get_meta("status") as Label
-	var rank_text := tr("mg_rank") % rank if tab in ["staff","upgrade"] else ""
-	if tab=="staff": rank_text = (tr("mg_employed") if rank>0 else tr("mg_vacant"))
-	status.text = (rank_text+"  ·  " if not rank_text.is_empty() else "")+tr("mg_store_level") % level
+	status.text = tr("mg_store_level") % level
+	if tab=="staff" and gate: status.text = tr("staff_price")
 	if cost<0:
 		b.text = tr("mg_max") if tab in ["staff","upgrade"] else tr("mg_licensed" if tab=="product" else "mg_built")
 	elif gate: b.text = tr("need_level") % level
 	elif tab=="product" and ShopRules.wing_for(id)>=ledger.wings: b.text=tr("need_wing")
 	elif b.disabled:
 		b.text=tr("mg_funds")
-		status.text += " · " + tr("budget_hint") % ShopRules.FLOAT_CASH
+		status.text = tr("shortfall") % maxi(0,cost + ShopRules.FLOAT_CASH - ledger.money)
+		b.tooltip_text = tr("budget_hint") % ShopRules.FLOAT_CASH
 	elif confirmation=="%s/%s/%d"%[tab,id,rank]: b.text=tr("confirm_offer")
 	else: b.text=tr("mg_hire" if tab=="staff" and rank==0 else ("mg_license" if tab=="product" else ("mg_expand" if tab=="wing" else "mg_train")))
+	b.add_theme_font_size_override("font_size",20 if b.text.length()>10 else 22)
+	var confirming := confirmation=="%s/%s/%d"%[tab,id,rank] and not b.disabled
+	action_color(b,"upgrade" if confirming else ("team" if b.disabled else "market"))
+	if b.has_meta("tile"):
+		var tile := b.get_meta("tile") as PanelContainer
+		var skin := "pending" if confirming else ("locked" if b.disabled and cost>=0 else "open")
+		if tile.get_meta("state","open")!=skin:
+			tile.set_meta("state",skin)
+			match skin:
+				"pending": tile.add_theme_stylebox_override("panel",slab("#fff1ba","#ffac28",26,7,10))
+				"locked": tile.add_theme_stylebox_override("panel",slab("#eef5ff","#adc7e2",26,7,10))
+				_: tile.add_theme_stylebox_override("panel",slab("#fffbef","#f4c897",26,7,10))
+		b.accessibility_name = "%s · %s%s" % [b.get_meta("caption"),b.text," · "+str(cost) if cost>=0 else ""]
 
 func _benefit(id: String, rank: int) -> int:
 	match id:
@@ -333,6 +441,8 @@ func _purchase(kind: String, id: String, expected: int) -> void:
 		feedback.text = tr("purchase_ok") % tr(("p_" if kind == "product" else "item_") + id)
 		refresh(true)
 		celebrate(ledger.reduced_motion)
+		for button in offers:
+			if offers[button][0]==id: pulse(button)
 
 func _setting(id: String, value: String) -> void:
 	var btn := _card(tr(id), tr("desc_" + id))
@@ -340,7 +450,7 @@ func _setting(id: String, value: String) -> void:
 	if id!="language":
 		btn.toggle_mode=true
 		btn.set_pressed_no_signal(value==tr("on"))
-		btn.add_theme_stylebox_override("normal",surface("header_teal",16) if value==tr("off") else surface("action_green",17))
+		action_color(btn,"team" if value==tr("off") else "market")
 	btn.pressed.connect(_switch.bind(id))
 
 func _switch(id: String) -> void:
@@ -385,15 +495,16 @@ func _volume(channel: String) -> void:
 	slider.custom_minimum_size.y = 46
 	slider.focus_mode=Control.FOCUS_ALL
 	slider.accessibility_name=tr(channel)
-	var track := ShopTheme.box("#aa9982",6)
-	track.content_margin_top=5
-	track.content_margin_bottom=5
+	var track := ShopTheme.box("#c4d5ec",9)
+	track.content_margin_top=9
+	track.content_margin_bottom=9
 	slider.add_theme_stylebox_override("slider",track)
-	slider.add_theme_stylebox_override("grabber_area",ShopTheme.box("#3a9894",6))
+	slider.add_theme_stylebox_override("grabber_area",ShopTheme.box("#3b95ee",9))
 	slider.add_theme_icon_override("grabber",preload("res://assets/premium/management/slider_knob.png"))
 	slider.add_theme_icon_override("grabber_highlight",preload("res://assets/premium/management/slider_knob.png"))
 	slider.step = 5
 	slider.value = ledger.style.values[channel]
+	action_color(b,"team")
 	b.disabled = true
 	slider.value_changed.connect(func(v: float) -> void:
 		ledger.style.values[channel] = roundi(v)

@@ -1,4 +1,15 @@
 keys,en,tr
+staff_price,Hiring cost,İşe alım bedeli
+one_ready,1 reward ready,1 ödül hazır
+vacancy,Open,Açık
+shortfall,%d short,%d eksik
+crew_count,%d / %d on the team,%d / %d çalışan
+gear_count,Equipment level %d / %d,Ekipman seviyesi %d / %d
+wing_count,%d / %d departments open,%d / %d reyon açık
+goods_count,%d / %d licensed products,%d / %d ürün lisanslı
+book_count,%d / %d collected,%d / %d ödül alındı
+ready_count,%d rewards ready,%d ödül hazır
+go_mission,Go,Göreve git
 job_idle,Ready for work,Göreve hazır
 job_scan,Checkout %d in service,Kasa %d açık
 job_round,Checking department %d,%d. bölümü denetliyor
@@ -98,7 +109,7 @@ benefit_carry,Carry %d → %d units,Taşıma %d → %d ürün
 item_shelf,Shelf racks,Raf düzeni
 benefit_shelf,Each shelf holds %d → %d,Raf kapasitesi %d → %d
 item_scan,Register scanner,Kasa tarayıcısı
-benefit_scan,Scan speed %d%% → %d%%,Tarama hızı %d%% → %d%%
+benefit_scan,Scan speed %d%% → %d%%,Tarama hızı %%%d → %%%d
 item_staff_stride,Staff shoes,Ekip ayakkabısı
 benefit_staff_stride,Staff travel %d%% → %d%%,Ekip yürüyüşü %d%% → %d%%
 item_efficiency,Work training,İş eğitimi
@@ -309,10 +320,10 @@ mg_intro_staff,Hire and train your store team.,Mağaza ekibini kur ve eğit.
 mg_intro_upgrade,Compare the next equipment level.,Ekipmanın sonraki seviyesini karşılaştır.
 mg_intro_wing,Choose a department on the plan.,Planda bir reyon seç.
 mg_intro_product,"Check licenses, shelf stock and sale prices.","Lisansları, raf stoğunu ve fiyatları incele."
-mg_intro_settings,Adjust your play preferences.,Oyun tercihlerini düzenle.
-mg_intro_customize,Choose a look from your collection.,Koleksiyonundan bir görünüm seç.
+mg_intro_settings,Play your way.,Oyun tercihleri
+mg_intro_customize,Make it yours.,Tarzını seç.
 mg_stock,Shelf %d / %d · Sale %d coins,Raf %d / %d · Satış %d altın
-mg_rate_cashier,Base scan speed %d%% → %d%%,Temel tarama hızı %%%d → %%%d
+mg_rate_cashier,Scanning %d%% → %d%%,Tarama %%%d → %%%d
 mg_rate_stocker,Restock load %d → %d items,Raf ikmali %d → %d ürün
 mg_rate_warehouse,Delivery %d → %d items,Teslimat %d → %d ürün
 mg_rate_manager,Team boost %d → %d sec,Ekip desteği %d → %d sn

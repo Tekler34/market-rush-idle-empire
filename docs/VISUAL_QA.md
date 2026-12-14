@@ -1,3 +1,35 @@
+# v0.4.15-beta · Gameplay menus
+
+[Android walkthrough](visual/menus-0415/android.mp4) · [Team before and after](visual/menus-0415/compare-hiring.webp) · [Equipment before and after](visual/menus-0415/compare-upgrade.webp) · [Journal before and after](visual/menus-0415/compare-missions.webp)
+
+The comparisons pair the 0.4.14 checkout on the left with 0.4.15 on the right. Each frame came from the same Godot capture scenario. Fixtures, staff and wallet values in the desktop scenario are seeded for review. The Android frames came from playing the installed local build. The video is the first 20 seconds of an emulator screen recording, encoded at 540 × 960 for review.
+
+**Iteration.** The first pass exposed labels expanding vertically over faces and an XP bar covering the Turkish store level. A fixed single-line rank badge and shorter localized level string separate the two regions. The second pass moved available rewards to the beginning of the journal and raised the illustrated dock above its button surfaces. A further pass reduced the empty sheet area on tall screens, separated mission and stamp counts, fixed a duplicate translation key and added tests for raw price placeholders. A clipped pair of tiles at the bottom signals that the list scrolls. On short screens, long staff assignments can require scrolling to the last row.
+
+| Desktop render | Views |
+|---|---|
+| 1080 × 1920, Turkish | [Team](visual/menus-0415/tr-hiring.webp), [training](visual/menus-0415/tr-training.webp), [equipment](visual/menus-0415/tr-upgrade.webp), [market](visual/menus-0415/tr-wing.webp), [products](visual/menus-0415/tr-product.webp) |
+| 1080 × 1920, Turkish | [Missions](visual/menus-0415/tr-missions.webp), [badges](visual/menus-0415/tr-badges.webp), [offline](visual/menus-0415/tr-offline.webp), [settings](visual/menus-0415/tr-settings.webp), [studio](visual/menus-0415/tr-customize.webp) |
+| 1080 × 2400, English | [Team](visual/menus-0415/en-hiring-tall.webp), [missions](visual/menus-0415/en-missions-tall.webp), [equipment](visual/menus-0415/en-upgrade-tall.webp) |
+
+Run `tools/management_capture.gd` with the Compatibility renderer, `--fixed-fps 60` and a fresh `MARKET_CAPTURE_DIR` output directory. Repeat with `-- --tall`. Both runs cover Turkish and English. The automated management checks also cover 720 × 1280, 1179 × 2556 and 1440 × 3200.
+
+**Android.** MarketRushQA x86_64 AVD, API 37, host GPU (RTX 4060 Ti), reported MemTotal 2,013,508 kB. Airplane mode on. Display override 720 × 1280. Opened the [shop](visual/menus-0415/android-floor.webp), [team](visual/menus-0415/android-team.webp) and upgrades. Tested Android Back, repeated dock tap, [collecting four units](visual/menus-0415/android-pickup.webp), [stocking](visual/menus-0415/android-stocked.webp) and checkout. The wallet moved from 250 to 242 to 247. The [journal](visual/menus-0415/android-claims.webp) and [first reward](visual/menus-0415/android-reward.webp) showed a single increase to 248. A second tap on the collected entry paid nothing. Additional customers checked out while the player remained at the till. After force-stop and restart the wallet held 263, Turkish persisted and [the claimed entry stayed out of the ready group](visual/menus-0415/android-restart-list.webp). Switched to English and checked the [products](visual/menus-0415/android-goods.webp) and [settings](visual/menus-0415/android-settings.webp). Hiring, training and successful equipment purchases used the desktop suites. The emulator run stayed at store level 1.
+
+**Memory.** Windows Godot 4.5.1 Compatibility, RTX 4060 Ti, `tools/memory_probe.gd` fixed-step 720 × 1280. Values are texture MiB, not process totals.
+
+| Scene | 0.4.14 | 0.4.15 |
+|---|---:|---:|
+| Title | 21.89 | 21.72 |
+| Opening | 33.73 | 33.92 |
+| Staff | 36.38 | 38.10 |
+| Stamps | 37.42 | 39.04 |
+| Return | 35.73 | 36.51 |
+| Fully expanded | 45.28 | 46.33 |
+| All products | 45.28 | 47.17 |
+
+The illustrated menus and font add up to 1.89 MiB over the prior build in these samples. The intermediate staff frame used 39.97 MiB before consolidating type sizes. Android dumpsys meminfo PSS snapshots were 156.5 MiB at title, 159.1 on the floor, 163.7 on staff, 166.7 on equipment and 172.6 in the journal. These single samples give no physical-device frame-rate or sustained-memory guarantee. Owner review, physical Android and iOS remain open.
+
 # v0.4.14-beta · Full-resolution memory review
 
 The same seeded desktop scene was captured at 720 × 1280 with both revisions. The product view matched pixel for pixel. In the expanded overview, 389 of 921,600 RGB pixels differed, by at most four levels per channel. Atlas sampling coordinates changed. The [source-pixel test](ASSET_VALIDATION.md) independently verifies every visible frame pixel before rendering. Title version text and initial camera settling differ between the two revisions because the new floor first initializes at the real viewport size.

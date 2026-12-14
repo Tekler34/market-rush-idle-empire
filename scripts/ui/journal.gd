@@ -2,6 +2,12 @@ class_name MarketJournal
 extends ManagementSheet
 
 signal dismissed
+signal shortcut(destination: String)
+signal collected(at: Vector2)
+const PATHS := {"tools":"upgrade","shelf":"upgrade","team":"staff","newwing":"wing","branch":"wing","range":"product"}
+const MOTIFS := {"receipt":"scan","collect":"coin","tools":"efficiency","team":"crew_medal","shelf":"shelf","ten":"traffic","fifty":"carry","basket":"carry","thousand":"coin","shift":"scan","range":"depot"}
+var tickets: Dictionary[String,Button] = {}
+var payable: Array[String] = []
 signal message(key: String,detail: String)
 var store: StoreLedger
 var saves: ShopSave
@@ -26,6 +32,8 @@ func _action(b: Button) -> void:
 	action_style(b)
 
 func _clear() -> void:
+	tickets.clear()
+	payable.clear()
 	watchers.clear()
 	for c in rows.get_children():
 		rows.remove_child(c)
@@ -47,8 +55,7 @@ func open(tab: String) -> void:
 	scroll.scroll_vertical = 0
 	seen = -1
 	last_date = store.book.day
-	var seal: String = {"missions":"sales","badges":"golden","stats":"revenue","cards":"rare","preview":"rare","offline":"offline"}[tab]
-	header("gold" if tab=="offline" else "purple","res://assets/art/badges/%s.tres"%seal,tr("j_"+tab),tr("card_totals") % [store.sales,store.stock.size()])
+	header("purple",tr("j_"+tab),tr("card_totals") % [store.sales,store.stock.size()])
 	close.visible = tab != "offline"
 	buttons.visible = tab != "offline"
 	for key: String in ["missions","badges","stats","cards"]:
@@ -56,13 +63,24 @@ func open(tab: String) -> void:
 	match tab:
 		"offline": _offline()
 		"missions":
+			for id: String in ShiftBook.MISSIONS:
+				if store.book.reward(id,store.book.day)>0: payable.append(id)
+			if not payable.is_empty():
+				_heading(tr("mg_rewards"))
+				for id in payable: _mission(id)
 			for group: String in ["tutorial","daily","main","challenge","expansion","event"]:
-				_heading(tr("group_"+group))
+				var first := true
 				for id: String in ShiftBook.MISSIONS:
-					if ShiftBook.MISSIONS[id][0] == group: _mission(id)
+					if ShiftBook.MISSIONS[id][0] != group or id in payable: continue
+					if first: _heading(tr("group_"+group))
+					first = false
+					_mission(id)
 		"badges":
-			for metric: String in ShiftBook.SERIES:
-				for tier in range(3): _badge(metric,tier)
+			for collectable in [true,false]:
+				for metric: String in ShiftBook.SERIES:
+					for tier in range(3):
+						var available := store.book.reward("%s_%d"%[metric,tier],store.book.day)>0
+						if collectable==available: _badge(metric,tier)
 		"stats":
 			for key: String in ShiftBook.STAT_KEYS:
 				var number := _row(tr("stat_"+key),"","")
@@ -75,6 +93,7 @@ func open(tab: String) -> void:
 				b.pressed.connect(preview.bind(id))
 				watchers.append(func() -> void: b.disabled = not card_available(id))
 	refresh()
+	reveal_cards()
 
 func card_available(id: String) -> bool:
 	match id:
@@ -91,13 +110,13 @@ func format_count(key: String) -> String:
 
 func _heading(value: String) -> void:
 	var h := Label.new()
-	_style(h,25,"#617565")
+	letter(h,24,Color("#ffe888"))
 	h.text = value
 	rows.add_child(h)
 
 func _row(name_text: String,body: String,icon: String,metal := "") -> Button:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",surface("card_cream",13))
+	panel.add_theme_stylebox_override("panel",slab("#fffbf0","#e4c79e",25,6))
 	rows.add_child(panel)
 	var pad := MarginContainer.new()
 	for side: String in ["left","right","top","bottom"]: pad.add_theme_constant_override("margin_"+side,14)
@@ -108,7 +127,8 @@ func _row(name_text: String,body: String,icon: String,metal := "") -> Button:
 	if icon != "":
 		var art := TextureRect.new()
 		art.texture = load(icon if icon.begins_with("res://") else "res://assets/ui/"+icon+".svg") as Texture2D
-		art.custom_minimum_size = Vector2(90,96)
+		art.custom_minimum_size = Vector2(107,106)
+		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if metal != "":
 			var backing := ShopTheme.box(metal,20)
 			backing.set_border_width_all(2)
@@ -123,21 +143,23 @@ func _row(name_text: String,body: String,icon: String,metal := "") -> Button:
 		if not art.get_parent(): line.add_child(art)
 	var copy := VBoxContainer.new()
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	copy.alignment = BoxContainer.ALIGNMENT_CENTER
 	line.add_child(copy)
 	var name_label := Label.new()
-	_style(name_label,25,"#315747")
+	letter(name_label,24,INK)
 	name_label.add_theme_font_override("font",heavy_font())
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_label.text = name_text
 	copy.add_child(name_label)
 	if body != "":
 		var detail := Label.new()
-		_style(detail,20,"#68755f")
+		letter(detail,20,SECONDARY,false)
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		detail.text = body
 		copy.add_child(detail)
 	var b := Button.new()
 	_action(b)
+	b.set_meta("card",panel)
 	b.set_meta("details",copy)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.custom_minimum_size.x = 137
@@ -148,25 +170,60 @@ func _progress_bar(action: Button) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.custom_minimum_size.y = 15
-	bar.add_theme_stylebox_override("fill",ShopTheme.box("#a569c5",7))
-	bar.add_theme_stylebox_override("background",ShopTheme.box("#d6c7b4",7))
+	bar.custom_minimum_size.y = 17
+	meter(bar,"#9c69ef")
 	(action.get_meta("details") as VBoxContainer).add_child(bar)
 	return bar
 
 func _mission(id: String) -> void:
 	var row: Array = ShiftBook.MISSIONS[id]
-	var art := String(store.catalog.products.bread.icon) if id in ["load","fill","shelf","fifty","basket"] else "res://assets/art/badges/%s.tres"%({"event":"events","expansion":"expansions","tutorial":"sales","daily":"profit","challenge":"rare"}.get(row[0],"sales"))
-	var b := _row(tr("m_"+id),tr("one_coin") if row[3] == 1 else tr("coins_reward") % int(row[3]),art)
+	var art := ART+String(MOTIFS[id])+".png" if MOTIFS.has(id) else "res://assets/art/badges/%s.tres"%({"event":"events","expansion":"expansions","tutorial":"sales","daily":"profit","challenge":"rare"}.get(row[0],"sales"))
+	if id in ["move","load","fill"]: art = store.catalog.products.bread.tray if id=="fill" else store.catalog.products.bread.crate
+	if id in ["newwing","branch"]: art = PremiumUI.DISTRICT+"market.webp"
+	var b := _row(tr("m_"+id),"",art)
+	tickets[id] = b
+	# Keep the real reward and progress readable even when the button is a shortcut.
+	var meta := HBoxContainer.new()
+	(b.get_meta("details") as VBoxContainer).add_child(meta)
+	var coin := TextureRect.new()
+	illustration(coin)
+	coin.texture = preload("res://assets/premium/district/coin.webp")
+	coin.custom_minimum_size = Vector2(32,32)
+	meta.add_child(coin)
+	var prize := Label.new()
+	letter(prize,22,Color("#935309"))
+	prize.autowrap_mode = TextServer.AUTOWRAP_OFF
+	prize.text = "+%d"%row[3]
+	meta.add_child(prize)
+	var count := Label.new()
+	letter(count,20,SECONDARY)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	meta.add_child(count)
 	var bar := _progress_bar(b)
 	bar.max_value = int(row[2])
 	var token := store.book.day
-	b.pressed.connect(_claim.bind(id,token))
+	b.pressed.connect(func() -> void:
+		if store.book.reward(id,token)>0: _claim(id,token)
+		elif PATHS.has(id) and not store.book.claimed(id): shortcut.emit(PATHS[id]))
 	watchers.append(func() -> void:
 		var value := store.book.progress(id)
 		_fill(bar,value)
-		b.disabled = store.book.claimed(id) or value < row[2]
-		b.text = tr("collected") if store.book.claimed(id) else (tr("claim") if not b.disabled else "%d / %d" % [value,row[2]]))
+		var done := store.book.claimed(id)
+		var can_claim := store.book.reward(id,token)>0
+		var can_visit := PATHS.has(id) and not done and not can_claim
+		action_color(b,"market" if can_claim else "team")
+		b.disabled = not (can_visit or can_claim)
+		count.text = "%d / %d"%[value,row[2]]
+		b.text = tr("collected") if done else (tr("claim") if can_claim else (tr("go_mission") if can_visit else ""))
+		b.visible = done or can_claim or can_visit
+		_highlight(b,can_claim))
+
+func _highlight(b: Button,active: bool) -> void:
+	var mount := b.get_meta("card") as PanelContainer
+	if mount.get_meta("ready",false)==active: return
+	mount.set_meta("ready",active)
+	mount.add_theme_stylebox_override("panel",slab("#fff3c9","#ffb42e",25,6) if active else slab("#fffbf0","#e4c79e",25,6))
 
 func _badge(metric: String,tier: int) -> void:
 	var id := "%s_%d" % [metric,tier]
@@ -177,6 +234,7 @@ func _badge(metric: String,tier: int) -> void:
 	if metric in ["units","products"]: emblem = store.catalog.products.milk.icon
 	var b := _row(heading,tr("hint_"+metric) if secret else tr("stat_"+metric)+" · "+tr("stamp_goal") % [goal,2+2*tier],"route" if secret else emblem,["#b5794b","#98a7ad","#d9a334"][tier])
 	var bar := _progress_bar(b)
+	tickets[id] = b
 	bar.max_value = goal
 	b.pressed.connect(func() -> void:
 		if not store.book.claimed(id): _claim(id,store.book.day)
@@ -184,11 +242,18 @@ func _badge(metric: String,tier: int) -> void:
 	watchers.append(func() -> void:
 		_fill(bar,int(store.book.counts[metric]))
 		b.disabled = not store.book.badges.has(id)
+		_highlight(b,not b.disabled and not store.book.claimed(id))
+		action_color(b,"team" if b.disabled or store.book.claimed(id) else "market")
 		b.text = "%d / %d" % [mini(goal,int(store.book.counts[metric])),goal] if b.disabled else (tr("preview") if store.book.claimed(id) else tr("claim")))
 
 func _claim(id: String,token: String) -> void:
+	var amount := store.book.reward(id,token)
+	if amount<=0: return
+	var source := tickets[id]
+	var at := source.get_global_rect().get_center()
 	if store.claim(id,token,saves):
-		feedback.text=tr("collected")
+		collected.emit(at)
+		feedback.text = tr("collected")+"    +%d"%amount
 		celebrate(store.reduced_motion)
 		refresh()
 	else:
@@ -199,7 +264,7 @@ func _offline() -> void:
 	if data.is_empty(): return
 	subtitle.text = tr("away_minutes") % maxi(1,int(data.away)/60)
 	var reward := PanelContainer.new()
-	var gold := surface("header_gold",16).duplicate() as StyleBoxTexture
+	var gold := slab("#492482","#8b56ca",26,5,12)
 	gold.content_margin_top = 15
 	gold.content_margin_bottom = 19
 	reward.add_theme_stylebox_override("panel",gold)
@@ -209,11 +274,12 @@ func _offline() -> void:
 	reward.add_child(stack)
 	var seal := TextureRect.new()
 	illustration(seal)
-	seal.texture = load("res://assets/art/badges/offline.tres")
-	seal.custom_minimum_size.y = 180
+	seal.texture = preload("res://assets/premium/district/coin.webp")
+	seal.custom_minimum_size.y = 196
 	stack.add_child(seal)
 	var result := Label.new()
-	label_style(result,37,Color.WHITE)
+	letter(result,37,Color.WHITE)
+	shadow(result,Color("#462681"))
 	result.text = tr("off_net")+"  ·  "+str(int(data.net))
 	result.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(result)
@@ -225,21 +291,22 @@ func _offline() -> void:
 	for key: String in ["customers","items","revenue","costs"]:
 		var tile := PanelContainer.new()
 		tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		tile.custom_minimum_size.y=136
-		tile.add_theme_stylebox_override("panel",surface("card_cream",13))
+		tile.custom_minimum_size.y=159
+		tile.add_theme_stylebox_override("panel",slab("#fffbf0","#e4c79e",25,6))
 		receipt.add_child(tile)
 		var box := VBoxContainer.new()
 		box.alignment=BoxContainer.ALIGNMENT_CENTER
 		tile.add_child(box)
 		for value: String in [tr("off_"+key),str(int(data[key]))]:
 			var label := Label.new()
-			label_style(label,21 if box.get_child_count()==0 else 30,INK)
+			letter(label,22 if box.get_child_count()==0 else 32,SECONDARY if box.get_child_count()==0 else INK)
 			label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 			label.text=value
 			box.add_child(label)
 	var claim_button := Button.new()
 	_action(claim_button)
-	claim_button.custom_minimum_size.y = 76
+	claim_button.custom_minimum_size.y = 92
+	claim_button.add_theme_font_size_override("font_size",30)
 	claim_button.text = tr("claim_net") % int(data.net)
 	rows.add_child(claim_button)
 	claim_button.pressed.connect(func() -> void:
@@ -254,7 +321,27 @@ func refresh() -> void:
 		open(page)
 		return
 	seen = store.book.revision
+	if buttons.visible and buttons.get_child_count()>=2:
+		_reward_tabs()
 	for callback in watchers: callback.call()
+	if page in ["missions","badges"]:
+		var taken := 0
+		var available := 0
+		for id: String in tickets:
+			if store.book.claimed(id): taken += 1
+			elif store.book.reward(id,store.book.day)>0: available += 1
+		subtitle.text = (tr("one_ready") if available==1 else tr("ready_count") % available) if available>0 else tr("book_count") % [taken,tickets.size()]
+
+func _reward_tabs() -> void:
+	var counts := [0,0]
+	for id: String in ShiftBook.MISSIONS:
+		if store.book.reward(id,store.book.day)>0: counts[0] += 1
+	for id: String in store.book.badges:
+		if not store.book.claimed(id): counts[1] += 1
+	for i in range(2):
+		var b := buttons.get_child(i) as Button
+		b.text = tr("j_missions" if i==0 else "j_badges")+(" (%d)"%counts[i] if counts[i]>0 else "")
+		b.add_theme_font_size_override("font_size",20 if counts[i]>0 else 22)
 
 func preview(topic: String) -> void:
 	open("preview")
@@ -277,7 +364,7 @@ func preview(topic: String) -> void:
 	rows.add_child(b)
 	var status := Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_style(status,21,"#3e634e")
+	_style(status,21,"#ffffff")
 	rows.add_child(status)
 	b.pressed.connect(func() -> void:
 		if image_path == "": image_path = CardExport.save_image(image.get_image())

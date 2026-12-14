@@ -1,5 +1,13 @@
 # Market Rush: Idle Empire
 
+## v0.4.15-beta · In-game menus
+
+[Team comparison](docs/visual/menus-0415/compare-hiring.webp) · [Upgrade comparison](docs/visual/menus-0415/compare-upgrade.webp) · [Mission comparison](docs/visual/menus-0415/compare-missions.webp) · [Android walkthrough](docs/visual/menus-0415/android.mp4)
+
+Tap a colored button to open the shop, team, equipment or journal. Tap it again to return to the floor. Compare two employees or two upgrades side by side. The gift by the objective takes you to available rewards. Mission shortcuts open the relevant department without purchasing anything. [Visual review and measurements](docs/VISUAL_QA.md) · [UI guide](docs/UI_DESIGN_SYSTEM.md)
+
+Run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/counter.gd` alongside the previous seventeen suites.
+
 ## v0.4.14-beta · Lower memory use
 
 The local Android preview uses the Godot 4.5.1 release runtime with the same local beta signature. The full-resolution game retains the existing visual presets, mechanics, population caps and schema-4 saves. Lossless character packing, deferred store setup, on-demand event art and direct viewport use for postcards reduce the working set. [Memory comparison and build procedure](docs/MEMORY_OPTIMIZATION.md) · [Pixel checks](docs/ASSET_VALIDATION.md) · [Gameplay evidence](docs/VISUAL_QA.md)

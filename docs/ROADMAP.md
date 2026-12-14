@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.4.15-beta · Owner review
+
+Review [the updated gameplay menus](VISUAL_QA.md) on a phone, especially the two-column prices, response to a second tap and live team assignments. Verify text size, heat and memory over longer shifts on a physical low-memory device. Test the iOS safe area and back navigation. Keep publication and merge pending review.
+
 ## v0.4.13-beta · Playability review
 
 Try a first sale using only the three contextual actions, walk between the service banks, then check a queue and the [garden in the evening](visual/promenade-0413/evening.webp). Review the [comparison frames](VISUAL_QA.md) before merging. Next technical priorities are lowering overview draw calls, repeating constrained-device memory and thermal measurements and verifying physical touch targets. Keep pricing, staff costs and customer caps fixed during review.

@@ -1,3 +1,13 @@
+# v0.4.15-beta · In-game menu review
+
+**Scope.** Updated `scripts/ui/{management_sheet,office,journal,shop,premium_ui}.gd`, bilingual shop translations, project versions and export presets. New files include four menu strips, Nunito and its license, `tools/counter_import.gd`, `tests/counter.gd` and [captured menus](visual/menus-0415/compare-hiring.webp). See README, UI_DESIGN_SYSTEM, ASSET_LICENSES, VISUAL_QA and ROADMAP. No changes to simulation, store geometry, prices, population limits or save schema 4.
+
+**Tests.** Godot 4.5.1 import and all 18 test scripts succeeded. 8,047 counted checks include 94 new interaction checks, plus the playable shift with zero failures over 255.1 simulated seconds. Counts include localization checks generated from the current keys. The three-tap scenario made its first sale in 11.15 simulated seconds. The movement test made a sale after 11.68 simulated seconds and reached ten sales 73.3 seconds later. The card rendering checks passed. No script errors or warnings in test logs.
+
+**Android.** Local beta signed with the development key and the same lean runtime procedure as 0.4.14. Package `org.marketrush.idleempire`, version 0.4.15 (15), arm64-v8a and x86_64. File `market-rush-v0.4.15-beta.apk`, 85,915,076 bytes. Export, installed base and Desktop copy matched SHA-256 `9214684427b2537d7174156cd4f9999f0cb6793b1020882d2aaf2bd95d128d2b`. The local APK stays out of version control.
+
+**Next.** [Review recordings, visual limitations and the menu texture increase](VISUAL_QA.md). Owner review and physical low-memory Android and iOS validation remain open. No merge or publication.
+
 # v0.4.14-beta · Memory pass
 
 The renderer now avoids constructing a hidden shop on first launch. Actor packs retain all 373 logical frames with their original visible pixels. The active costume selects a small stride strip, inactive customers can relinquish their textures, event assets are temporary, and postcards use the existing viewport. Active resolution, quality settings, gameplay, costs, customer limits and schema 4 are unchanged.

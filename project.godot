@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="Market Rush: Idle Empire"
-config/version="0.4.14"
+config/version="0.4.15"
 boot_splash/image="res://assets/brand/splash.png"
 boot_splash/bg_color=Color(0.075,0.235,0.18,1)
 boot_splash/fullsize=false
@@ -11,6 +11,7 @@ run/main_scene="res://scenes/main/start.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 config/icon="res://assets/brand/launcher.png"
 run/max_fps=60
+config/quit_on_go_back=false
 
 [display]
 window/size/viewport_width=720

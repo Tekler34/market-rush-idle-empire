@@ -1,3 +1,9 @@
+# Menu illustrations and type · v0.4.15-beta
+
+The staff break room, workshop, market and prize chest were generated for this project with OpenAI image generation in one 1,254 × 1,254 source sheet. `tools/counter_import.gd` packs the four strips with a text-safe fade and rounded alpha corners. The four independent 820 × 200 WebP files in `assets/premium/counter/` have alpha ranges 0–255 and total 651,648 bytes. The external source is optional for repacking. Gameplay and export use the committed strips. Portraits, equipment, products and dock illustrations retain their earlier provenance.
+
+[Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) is bundled unmodified as `assets/fonts/Nunito.ttf` under the [SIL Open Font License 1.1](../assets/fonts/OFL.txt). Copyright 2014 The Nunito Project Authors. SHA-256 `bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207`. The runtime picks two weights. The font data and OFL text were verified in the APK.
+
 # Promenade and navigation illustrations · v0.4.13-beta
 
 The nine transparent WebP illustrations in `assets/premium/district/` were created for Market Rush with OpenAI image generation. A single 1,254 × 1,254 sheet supplied the shop, team, upgrade, mission and coin motifs and the bicycle, terrace, cherry tree and flower box. `tools/district_import.gd` accepts the external sheet through `MR_DISTRICT_SOURCE`. It removes the faint background matte, repairs edge colors and caps the longest edge at 192 or 248 pixels. The nine runtime files total 710,570 bytes. The sheet is unnecessary for building or playing.

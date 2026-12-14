@@ -1,4 +1,5 @@
 keys,en,tr
+hud_shop_clock,Market time %s,Market saati %s
 hud_goal,Next goal,Sıradaki hedef
 hud_demand,%s · Waiting %d,%s · Bekleyen %d
 hud_low,%s · Low stock,%s · Az kaldı

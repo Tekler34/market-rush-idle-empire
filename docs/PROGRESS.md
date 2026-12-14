@@ -1,3 +1,15 @@
+# v0.4.18-beta · Neighborhood day and night
+
+A four-minute cycle uses the saved playtime counter. The clock, window light, exterior palette, interior lamps and headlights follow time. Four vehicle designs and sidewalk walkers move on separate decorative routes around all five layouts. Reduced motion removes those travelers. No changes to customer behavior, ten personalities, population limits, economy, daily timing, offline calculation, schema 4 or progression.
+
+**Files.** See `scripts/gameplay/{market_district,street_life,shop_world}.gd`, `scripts/ui/shop.gd`, `assets/premium/{district,hud}`, `localization/shop.*`, project and export settings, `tests/night.gd`, `tools/pack_street.gd`, `tools/street_capture.gd` and [visual evidence](VISUAL_QA.md). Updated README and the environment, UI, game design, asset, memory and roadmap notes.
+
+**Tests.** The 0.4.17 baseline passed 20 scripts with 8,508 checks. All 21 scripts passed in Godot 4.5.1 after import. There were 8,737 counted checks, including 197 street checks, 29 extra placement checks and three localization checks. The shift script also completed 248.2 simulated seconds with zero failures. We fixed an invalid test fixture that set sales and XP to different values. The actual save validator is unchanged.
+
+**Android.** Local test-signed APK `market-rush-v0.4.18-beta.apk`, version 0.4.18 (18), package `org.marketrush.idleempire`, arm64-v8a and x86_64, 85,092,910 bytes. v2 and v3 signatures verified. The release engine was packaged with local test signing. Build, Desktop and emulator SHA-256 matched `64d510e06190514b227ebc2c8bd65422e0b9b01199059e50dc79b6443a4a53be`. Excluded the local build tree after a preliminary packaging check found extra source copies and QA images. Verified their absence in the delivered APK.
+
+**Open items.** [Texture and allocator readings](MEMORY_OPTIMIZATION.md) fell on desktop. Total emulator process memory rose in the initial update comparison. Physical low-memory and iOS performance are unverified. The owner requested emulator testing only. Review the neighborhood visuals before the planned 0.4.19 order, streak and daily report work. The feature branch remains separate from main.
+
 # v0.4.17-beta · Shop floor feedback and lossless packing
 
 Shoppers now show their product choice, impatience and reactions to purchases or stockouts. The stock hint can guide the player to a real destination. Receipt effects reuse three slots. All ages and display counters are transient. No changes to save schema 4, prices, staffing, spawn rules, ten personalities, population limits (5, 7, 9, 11, 13) or map geometry.

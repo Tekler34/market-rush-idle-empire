@@ -1,5 +1,13 @@
 # Market Rush: Idle Empire
 
+## v0.4.18-beta · Day and night in the neighborhood
+
+[Android game recording](docs/visual/street-0418/android.mp4) · [Lighting review](docs/VISUAL_QA.md) · [Memory results](docs/MEMORY_OPTIMIZATION.md)
+
+![Daylight, sunset and night in the running store](docs/visual/street-0418/cycle.webp)
+
+Zoom out to see passing cars and pedestrians. Four minutes of shop time take you from one sunrise to the next. The lights follow the clock without altering prices. Reduced motion removes passing traffic. After import, run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/night.gd` alongside the twenty earlier scripts.
+
 ## v0.4.17-beta · A livelier checkout
 
 [Android gameplay](docs/visual/live-0417/android.mp4) · [Before and after](docs/visual/live-0417/compare.webp) · [Android and GPU measurements](docs/MEMORY_OPTIMIZATION.md) · [QA notes](docs/VISUAL_QA.md)

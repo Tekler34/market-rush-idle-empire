@@ -1,3 +1,11 @@
+# The neighborhood clock and traffic · v0.4.18-beta
+
+`ShopWorld` passes cumulative play seconds plus the fractional event clock to `MarketDistrict`. Ambient changes are sampled every 100 ms. A 240-second color curve loops smoothly through morning, noon, evening, night and dawn. The back wall catches a moving window reflection. Shop floors, shutters, outdoor materials and lamps respond separately. Power loss disables reflected indoor pools and wall lights. The discount event overrides sky brightness without editing the clock.
+
+`StreetLife` is a decorative canvas under Actors with an inverse projection like the upright cast. Its ring follows the current dock and purchased bounds. Each lane repeats over the distance between the two intersections. Cross traffic is offset by 4.5 seconds in a nine-second cycle. Only positions inside the padded camera rectangle are drawn. Sidewalk walkers use two-way paths on the west side, across from receiving and south of the parking court. Their depth follows projected foot position. They never join the store actor lists, create tickets or affect navigation.
+
+Movement stops on the frozen management backdrop. Low samples motion at up to 30 Hz, Standard and High at up to 60 Hz. These are update limits. Reduced motion removes travelers while retaining the gradual lighting changes. Hidden traffic art is released after two seconds or on a memory warning. The same three walkers serve all five layouts.
+
 # The Market Rush building and its street
 
 ## Garden promenade · v0.4.13

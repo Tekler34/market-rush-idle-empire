@@ -1,3 +1,31 @@
+# Neighborhood art · v0.4.18-beta
+
+The built-in OpenAI ImageGen tool produced the original transparent vehicle and daylight sheets. The runtime files are [traffic.png](../assets/premium/district/traffic.png) and [daylight.png](../assets/premium/hud/daylight.png). The production [packing script](../tools/pack_street.gd) accepts the external vehicle source after `--`, or `-- --hud <sky-source>` in a graphical Godot session for the daylight page and zoom glyphs. Both sources are optional for building and playing the game.
+
+The [west sidewalk](../assets/premium/district/walk_regular.png) and [cross-street](../assets/premium/district/walk_bargain.png) strips retain pixels from the existing regular and bargain customer packs. The [zoom glyphs](../assets/premium/hud/zoom.png) are Godot renders of the project's Nunito font under the [OFL](../assets/fonts/OFL.txt). The remaining lighting uses the district's existing shared falloff and original game materials.
+
+<details>
+<summary>Generation prompts and hashes</summary>
+
+Vehicle source SHA-256 `429e6d4f1dd4c1673ba61e37dcc498db59a1545a6cf1eb357594a33dffad576d`
+
+```text
+Original game art, a single tightly art-directed vehicle sprite atlas on a genuinely transparent square canvas for a cheerful high-angle 2D supermarket mobile tycoon. Exactly FOUR isolated vehicles, arranged in a strict two by two grid with fully transparent space between quadrants, one complete car centered in each quadrant. All seen from above, as if a premium illustrated isometric toy town, almost orthographic camera. The roof and one side are clearly visible for each vehicle. Beautiful handcrafted cartoon illustration, saturated enamel, painted highlights, deliciously rounded edges, tidy dark cocoa contour, bright cream rims and two-tone windshields with pale sky-blue diagonal reflections, dark tyres; not photoreal. Light comes from upper left. Readable at 125 px. All vehicles similar scale.
+TOP LEFT: A bright coral red retro compact hatchback with ivory roof, front three-quarter view. Its headlights and nose point towards the LOWER LEFT corner. The car's long axis makes a shallow 26 degree angle to horizontal, the car is wider than tall.
+TOP RIGHT: A teal mini panel delivery van with a simple orange fruit graphic on the side, REAR three-quarter view, its FRONT points UP and RIGHT, its rear doors and red taillights are visible at LOWER LEFT. Shallow 26 degrees to horizontal.
+BOTTOM LEFT: A buttery yellow compact city coupe, front three-quarter view looking down steeply at its roof. Headlights and nose point towards the LOWER RIGHT, steeper 55 degree angle to horizontal.
+BOTTOM RIGHT: A sky blue tiny SUV, rear three quarter view, its front points UP and LEFT and visible rear is at LOWER RIGHT. Steeper 55 degree angle.
+Only the four vehicle sprites, no background, no ground, no shadows beneath or beside them, no people, no text, no real branding, no labels, no borders, no effects, no scenery. Leave 6% clear margin inside each quadrant, never crop a bumper. Use a transparent alpha channel.
+```
+
+Daylight source SHA-256 `50619b1985381a449d1e824ac5bd120cae54d4ad6221a4a6a860e1ac1ef09453`
+
+```text
+A single transparent icon sprite atlas for an original premium 2D cartoon grocery store mobile game. Exactly four separate beautifully rendered small weather medallion illustrations, same scale and consistent amber outline, elegant chunky silhouettes and painterly shiny highlights. One illustration centered in each quadrant of a square 2 by 2 grid, with clear transparent space around and between. Top left: a golden morning sun peeking over an ivory fluffy cloud with pale blue lower shade. Top right: a bright golden full summer sun with eight chunky rounded triangular rays encircling its smooth bright yellow core, no clouds. Bottom left: red orange sunset sun over coral pink clouds with little golden radiating sparkles. Bottom right: one bright ivory yellow crescent moon with two small shining stars and a little lavender cloud. Saturated warm palette, premium casual tycoon game UI quality, rich edge highlights top left. No surrounding frame or circle, no eyes, no faces, no text, no watermark, no landscape, no shadows on ground, no background. Four isolated cutouts on true alpha. They must be easy to distinguish even at 40px.
+```
+
+</details>
+
 # Shop reactions · v0.4.17-beta
 
 OpenAI image generation produced the original six apple expressions, clock, receipt and glint for Market Rush. The transparent 1254 × 1254 external source has SHA-256 `caf373d739279d2b9ff3b68a6a6bdbb1bf8f2772690394f21526109ebb42bac1`. The runtime [216 × 216 atlas](../assets/premium/hud/reactions.png) contains nine 72 px cells. The optional original source can be passed after `--` to `tools/pack_live.gd`. The checked-in PNG works offline.

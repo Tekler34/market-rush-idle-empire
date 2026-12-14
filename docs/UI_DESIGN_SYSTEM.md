@@ -1,5 +1,11 @@
 # Market interface
 
+## Market clock · 0.4.18-beta
+
+The clock is a non-interactive child of the reputation card. The sky icon reads a 72 px cell of a shared atlas. Time follows the play counter on the six-minute grid. The accessible label is localized. Active event actions take precedence and the gift button returns to its original row during events. The signed zoom controls keep their existing touch areas and translated names. Two baked Nunito symbols replace the two dedicated 38 px font pages.
+
+The front screen creates the floor controls on the first Play, Continue or Settings request. When opening a sheet, the controller records the active font sizes and outline widths. Temporary sizes are released once both management panels close. Text is shaped at its original size on the next visit.
+
 ## Customer and register cues · 0.4.17-beta
 
 `ShopFeedback` maps the game viewport to the displayed world rectangle and ignores touch. Its single drawing surface reserves the center of the floor for speech, shifting a bubble sideways or hiding it near faces and other bubbles. Requests are sampled at 10 Hz and follow the projected head between reads. Three bubbles are available, two on Low. Overview suppresses speech. The cream and gold stock hint is a separate localized button, routed through the same action as the green destination button.

@@ -16,23 +16,114 @@ var sensor_time := 0.0
 var evening := false
 var lights := Node2D.new()
 var glow: GradientTexture2D
-var transition: Tween
+## A four-minute day follows cumulative open-store play time. All values are cosmetic.
+const DAY := 240.0
+const TIMES := [0.0,45.0,97.0,132.0,158.0,181.0,209.0,228.0,240.0]
+const GROUND := [
+	Color("#ffecd3"),Color.WHITE,Color.WHITE,Color("#ffbb8e"),Color("#8470a7"),
+	Color("#495893"),Color("#495893"),Color("#c995a4"),Color("#ffecd3")]
+const SHOP := [
+	Color("#fff4e6"),Color.WHITE,Color.WHITE,Color("#ffddba"),Color("#edc7c6"),
+	Color("#bdc9ed"),Color("#bdc9ed"),Color("#ead8e6"),Color("#fff4e6")]
+const LAMPS := [0.0,0.0,0.0,0.15,0.87,1.0,1.0,0.45,0.0]
+var night := 0.0
+var discount := 0.0
+var blackout := false
+var seconds := 0.0
+var sky_age := 0.0
+var traffic := StreetLife.new()
+var features := Node2D.new()
+var reflected := Node2D.new()
+var wall_lights := Node2D.new()
+var sun := Node2D.new()
 
-# The existing night-discount event switches on the garden and entrance lamps.
-# All of them reuse one soft 96px falloff texture.
 func set_evening(enabled: bool, calm: bool) -> void:
-	if enabled == evening and not (calm and transition and transition.is_running()): return
 	evening = enabled
-	if transition: transition.kill()
-	var dusk := Color("#6877ac") if enabled else Color.WHITE
-	var glow_alpha := 1.0 if enabled else 0.0
 	if calm:
-		self_modulate = dusk
-		lights.modulate.a = glow_alpha
+		discount = float(evening)
+		_light_at(seconds)
+
+func advance(view: Viewport, play: float, delta: float, calm: bool, low: bool) -> void:
+	seconds = fposmod(play,DAY)
+	sky_age += delta
+	if sky_age>=0.10 or delta==0:
+		discount = move_toward(discount,float(evening),sky_age*1.45) if not calm and delta>0 else float(evening)
+		_light_at(seconds)
+		sky_age = 0.0
+	if calm:
+		if traffic.visible:
+			traffic.clear_motion()
+			traffic.hide()
 		return
-	transition = create_tween().set_parallel()
-	transition.tween_property(self,"self_modulate",dusk,0.7)
-	transition.tween_property(lights,"modulate:a",glow_alpha,0.55)
+	traffic.show()
+	traffic.update_view(view,play,delta,low,night)
+
+func _light_at(time: float) -> void:
+	var i := 0
+	while i<TIMES.size()-2 and time>TIMES[i+1]: i+=1
+	var mix := smoothstep(TIMES[i],TIMES[i+1],time)
+	night = lerpf(lerpf(LAMPS[i],LAMPS[i+1],mix),1.0,discount)
+	var light := (GROUND[i] as Color).lerp(GROUND[i+1],mix).lerp(GROUND[5],discount)
+	var floor_tint := (SHOP[i] as Color).lerp(SHOP[i+1],mix).lerp(SHOP[5],discount)
+	self_modulate = light
+	features.modulate = Color.WHITE.lerp(light,0.77)
+	for bay in bays:
+		bay.self_modulate = Color.WHITE.lerp(light,0.37 if bay.near_side else 0.52)
+	traffic.modulate = Color.WHITE.lerp(light,0.22)
+	get_parent().self_modulate = floor_tint*Color("#abb4c6") if blackout else floor_tint
+	lights.modulate.a = night
+	wall_lights.modulate.a = 0.0 if blackout else night
+	reflected.modulate.a = 0.0 if blackout else night
+	var sunset := smoothstep(78.0,132.0,time)
+	sun.modulate = Color("#fff5cd").lerp(Color("#ffc074"),sunset)
+	sun.modulate.a = (1.0-night)*(0.34+0.28*sunset)
+	sun.position.x = lerpf(-52,26,smoothstep(0.0,160.0,time)-smoothstep(181.0,209.0,time))
+	sun.visible = sun.modulate.a>0.01
+	lights.visible = night>0.01
+	reflected.visible = reflected.modulate.a>0.01
+	wall_lights.visible = wall_lights.modulate.a>0.01
+
+func _sunlight() -> void:
+	# Feather the far end of each window reflection. No off-screen light buffer.
+	var bright := Color(1,1,1,0.46)
+	var far := Color(1,1,1,0)
+	var colors := PackedColorArray([bright,bright,far,far])
+	for wing in count:
+		if DepartmentLayout.adjacent(wing,Vector2i.UP,count): continue
+		var start := DepartmentLayout.origin(wing)
+		for pane in [1,2,3]:
+			for x in [0,59]:
+				var a := start+Vector2(pane*189+x+34,4)
+				var b := a+Vector2(51,0)
+				var ray := Vector2(-108,279)
+				sun.draw_polygon(PackedVector2Array([a,b,b+ray,a+ray]),colors)
+
+func _pools() -> void:
+	for wing in count:
+		var start := DepartmentLayout.origin(wing)
+		if not DepartmentLayout.adjacent(wing,Vector2i.UP,count):
+			reflected.draw_texture_rect(glow,Rect2(start+Vector2(88,-12),Vector2(345,298)),false,Color(1,0.90,0.77,0.58))
+			for offset in [156,606]:
+				reflected.draw_texture_rect(glow,Rect2(start+Vector2(offset-145,-475),Vector2(290,285)),false,Color(1,0.78,0.44,0.65))
+		var lane := ShopRules.lane_head(wing)
+		reflected.draw_texture_rect(glow,Rect2(lane-Vector2(176,202),Vector2(340,290)),false,Color(1,0.97,0.80,0.5))
+	for x in range(0,mini(2,count)):
+		var root := DepartmentLayout.origin(x)+Vector2(0,DepartmentLayout.CELL.y)
+		reflected.draw_texture_rect(glow,Rect2(root+Vector2(-34,502),Vector2(258,241)),false,Color(1,0.84,0.59,0.65))
+		for offset in [187,548]:
+			reflected.draw_texture_rect(glow,Rect2(root+Vector2(offset-113,-39),Vector2(226,204)),false,Color(1,0.84,0.58,0.77))
+
+func _warm_windows() -> void:
+	var inv := PremiumRoom.VIEW.affine_inverse()
+	for bay in bays:
+		if bay.near_side or bay.kind=="dock": continue
+		var point := bay.transform*Vector2(14,-56)
+		wall_lights.draw_set_transform_matrix(Transform2D(inv.x,inv.y,point))
+		wall_lights.draw_texture_rect(glow,Rect2(-33,-45,66,90),false,Color(1,0.96,0.72,0.98))
+		if bay.ground_start.x==bay.ground_end.x or bay.dept<0: continue
+		var center := bay.ground_start+Vector2(-120,45)
+		wall_lights.draw_set_transform_matrix(Transform2D(inv.x,inv.y,center))
+		wall_lights.draw_texture_rect(glow,Rect2(-55,-130,110,104),false,Color(1,0.97,0.82,0.64))
 
 func _lamp(feet: Vector2, height: float, width: float) -> void:
 	if not glow:
@@ -54,14 +145,26 @@ func _lamp(feet: Vector2, height: float, width: float) -> void:
 func rebuild(actors: Node2D, sections: int) -> void:
 	count = sections
 	if outside.get_parent() == null:
+		actors.add_child(traffic)
+		actors.add_child(features)
 		actors.add_child(outside)
+		actors.add_child(sun)
+		actors.add_child(reflected)
+		actors.add_child(wall_lights)
+		sun.z_index = -53
+		reflected.z_index = -52
+		wall_lights.z_index = -9
+		sun.draw.connect(_sunlight)
+		reflected.draw.connect(_pools)
+		wall_lights.draw.connect(_warm_windows)
 		actors.add_child(lights)
 		lights.z_index = 2750
 		lights.modulate.a = 0.0
 	for halo in lights.get_children(): halo.free()
-	for child in outside.get_children():
-		outside.remove_child(child)
-		child.queue_free()
+	for group: Node2D in [outside,features]:
+		for child in group.get_children():
+			group.remove_child(child)
+			child.queue_free()
 	bays.clear()
 	placements.clear()
 	beds.clear()
@@ -151,8 +254,25 @@ func rebuild(actors: Node2D, sections: int) -> void:
 	_prop("environment/delivery_truck",dock+Vector2(0,-107),162)
 	_prop("delivery/pallet_loaded",dock+Vector2(137,-44),55)
 	_prop("delivery/cartons_stacked",dock+Vector2(190,-42),46)
+	# Lamps sit on the planted verge, separate from the dock walkway.
+	for i in count:
+		if DepartmentLayout.adjacent(i,Vector2i.UP,count): continue
+		var at := DepartmentLayout.origin(i)
+		for offset in [156,606]:
+			var post := at+Vector2(offset,-315)
+			_prop("decorations/lamp_street",post,35)
+			_lamp(post,86,150)
+	for i in range(0,mini(count,2)):
+		var corner := DepartmentLayout.origin(i)+Vector2(95,front+651)
+		_prop("decorations/lamp_street",corner,34)
+		_lamp(corner,84,150)
 	for x in [317,342,367]: _prop("decorations/cart_shopping",Vector2(x,front+46),41)
 	for x in [82,284]: _prop("decorations/bollard_safety",Vector2(x,front+68),14)
+	traffic.configure(count,dock,glow)
+	_light_at(seconds)
+	sun.queue_redraw()
+	reflected.queue_redraw()
+	wall_lights.queue_redraw()
 	queue_redraw()
 
 func _prop(id: String, feet: Vector2, width: float) -> void:
@@ -173,9 +293,9 @@ func _prop(id: String, feet: Vector2, width: float) -> void:
 		shadow.scale = Vector2(width*1.18,width*0.52)/shadow.texture.get_size()
 		shadow.modulate = Color(0.14,0.16,0.11,0.38)
 		shadow.z_index = -20
-		outside.add_child(shadow)
+		features.add_child(shadow)
 	sprite.z_index = 1400+roundi((PremiumRoom.VIEW*feet).y)
-	outside.add_child(sprite)
+	features.add_child(sprite)
 
 func update_sensors(walkers: Array[Node2D],delta: float,calm: bool) -> void:
 	sensor_time += delta
@@ -199,6 +319,7 @@ func _draw() -> void:
 	draw_texture_rect(ROAD,Rect2(-330,-4200,163,8500),true)
 	draw_texture_rect(ROAD,Rect2(-255,street+77,front+330,279),true)
 	draw_texture_rect(ROAD,Rect2(-250,dock.y-224,DepartmentLayout.CELL.x+250,225),true)
+	draw_texture_rect(PAVERS,Rect2(0,dock.y-270,DepartmentLayout.CELL.x,48),true)
 	for i in range(-26,50):
 		var x := i*148
 		if x < 102 or x > 296:

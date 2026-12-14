@@ -2,34 +2,34 @@ extends Control
 
 @onready var world: ShopWorld = $ShopView/Store
 var sheet := Control.new()
-var world_image := TextureRect.new()
-var dock := Control.new()
-var camera_controls := Control.new()
-var activity := Control.new()
-var signals_layer := ShopFeedback.new()
-var advice := Button.new()
+var world_image: TextureRect
+var dock: Control
+var camera_controls: Control
+var activity: Control
+var signals_layer: ShopFeedback
+var advice: Button
 var hint_key := ""
 var hint_id := ""
 var hint_count := -1
 var hint_locale := ""
-var next_action := Button.new()
+var next_action: Button
 var sale_chip: Panel
-var reward_badge := Label.new()
+var reward_badge: Label
 var selected_nav := -1
 var prizes_page := "missions"
-var collect := Button.new()
-var flying := Control.new()
+var collect: Button
+var flying: Control
 var mission_expanded := false
 var reward_details: Label
-var mission_box := Panel.new()
-var journal_link := Button.new()
-var event_button := Button.new()
+var mission_box: Panel
+var journal_link: Button
+var event_button: Button
 var active_mission := ""
 var mission_tween: Tween
 var mission_target := -1.0
-var camera_button := Button.new()
-var wing_picker := HBoxContainer.new()
-var stick := FloorStick.new()
+var camera_button: Button
+var wing_picker: HBoxContainer
+var stick: FloorStick
 var display_font := ManagementSheet.heavy_font()
 var body_font := ManagementSheet.body_font()
 var title: Label
@@ -37,7 +37,7 @@ var balance: Label
 var mission_title: Label
 var mission: Label
 var progress: Label
-var bar := ProgressBar.new()
+var bar: ProgressBar
 var order_icon: TextureRect
 var event_visible := ""
 var bag_icon: TextureRect
@@ -45,23 +45,27 @@ var bag_art := ""
 var carrying: Label
 var queued: Label
 var sold: Label
-var language := Button.new()
+var language: Button
 var tip: Label
 var tip_detail: Label
 var store_name: Label
-var office := MarketOffice.new()
+var office: MarketOffice
 var office_button: Button
 @export var start_at_menu := false
 var front := MarketFront.new()
 var at_front := false
 var returning := false
 var navigation: Array[Button] = []
-var xp_bar := ProgressBar.new()
+var xp_bar: ProgressBar
 var cash_display := -1
 var xp_tween: Tween
 var goal_xp := -1.0
 var cash_tween: Tween
 var stars: Array[TextureRect] = []
+var watch: Panel
+var time_label: Label
+var sky_icon := AtlasTexture.new()
+var previous_time := -1
 var zoom_keys: Array[Button] = []
 var settings_button: Button
 var last_rating := -1
@@ -76,14 +80,16 @@ var last_quality := ""
 var level_label: Label
 @export var save_prefix := "user://market"
 var saves: ShopSave
-var journal := MarketJournal.new()
-var ticker := Label.new()
+var journal: MarketJournal
+var ticker: Label
 var audio := MarketAudio.new()
 var toast_time := 0.0
 var celebration := ""
 var suspended := false
 var dirty := true
 var save_timer := 0.0
+# Size/outline pairs already in use by the floor before opening a management sheet.
+var floor_sizes: Dictionary = {}
 var stats_labels: Array[Label] = []
 var stats_values: Array[Label] = []
 
@@ -102,13 +108,9 @@ func _ready() -> void:
 	add_child(sheet)
 	sheet.size = Vector2(720, 1250)
 	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_build()
+	if not start_at_menu: _build()
 	get_viewport().size_changed.connect(_layout)
 	world.ledger.changed.connect(_refresh)
-	stick.moved.connect(_steer)
-	stick.zoomed.connect(_zoom_camera)
-	stick.tapped.connect(_floor_tap)
-	language.pressed.connect(_toggle_language)
 	shop_services()
 	world.ledger.book.rotate_day(Time.get_date_string_from_system())
 	world.ledger.book.notice.connect(_notice)
@@ -186,6 +188,18 @@ func _build_header() -> void:
 	PlayHud.plate(rep,"#172e55","#ffcf54",23)
 	for index in range(5):
 		stars.append(PlayHud.picture(rep,PlayHud.Motif.STAR,Rect2(6+index*31,7,34,34)))
+	watch = _panel(rep,9,58,151,51,"#163766",25)
+	PlayHud.plate(watch,"#173769","#94d9ff",24)
+	watch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sky := TextureRect.new()
+	_place(watch,sky,-3,-5,59,59)
+	sky_icon.atlas = load("res://assets/premium/hud/daylight.png")
+	sky_icon.filter_clip = true
+	sky.texture = sky_icon
+	sky.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	time_label = _text(watch,54,1,84,45,24,"#fff3cd",true)
+	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(sheet,mission_box,16,109,506,118)
 	PlayHud.plate(mission_box,"#fffbef","#ffa946",26)
 	var cameo := _panel(mission_box,9,9,96,98,"#bfeafa",21)
@@ -240,8 +254,14 @@ func _build_controls() -> void:
 		var zoom := Button.new()
 		_place(camera_controls,zoom,619,-166+i*79,77,77)
 		zoom.mouse_filter = Control.MOUSE_FILTER_STOP
-		PlayHud.control(zoom,38)
-		zoom.text = "+" if i==0 else "−"
+		# Keep the exact 38 px Nunito glyphs without two dedicated font pages.
+		PlayHud.control(zoom,24)
+		var mark := AtlasTexture.new()
+		mark.atlas = preload("res://assets/premium/hud/zoom.png")
+		mark.region = Rect2(48*i,0,48,48)
+		mark.filter_clip = true
+		zoom.icon = mark
+		zoom.expand_icon = false
 		zoom.pressed.connect(_zoom_camera.bind(1.2 if i==0 else 1.0/1.2))
 		zoom_keys.append(zoom)
 	_place(sheet,activity,12,0,517,83)
@@ -284,7 +304,34 @@ func _build_controls() -> void:
 		button.button_down.connect(_nav_motion.bind(button,0.94))
 		button.button_up.connect(_nav_motion.bind(button,1.0))
 
+## Allocate gameplay controls only after the poster and its title have been released.
 func _build() -> void:
+	world_image = TextureRect.new()
+	dock = Control.new()
+	camera_controls = Control.new()
+	activity = Control.new()
+	signals_layer = ShopFeedback.new()
+	advice = Button.new()
+	next_action = Button.new()
+	reward_badge = Label.new()
+	collect = Button.new()
+	flying = Control.new()
+	mission_box = Panel.new()
+	journal_link = Button.new()
+	event_button = Button.new()
+	camera_button = Button.new()
+	wing_picker = HBoxContainer.new()
+	stick = FloorStick.new()
+	bar = ProgressBar.new()
+	language = Button.new()
+	office = MarketOffice.new()
+	xp_bar = ProgressBar.new()
+	journal = MarketJournal.new()
+	ticker = Label.new()
+	stick.moved.connect(_steer)
+	stick.zoomed.connect(_zoom_camera)
+	stick.tapped.connect(_floor_tap)
+	language.pressed.connect(_toggle_language)
 	world_image.texture = $ShopView.get_texture()
 	world_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_place(sheet,world_image,0,0,720,1280)
@@ -483,7 +530,16 @@ func _show_front() -> void:
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 func _prepare_floor() -> void:
+	var from_title := front.visible
 	front.hide()
+	if from_title:
+		# The title's play and language labels have their own glyph pages.
+		var server := TextServerManager.get_primary_interface()
+		var face := display_font.get_rids()[0]
+		for size_key in server.font_get_size_cache_list(face):
+			if size_key.x in [26,35]:
+				server.font_remove_size_cache(face,size_key)
+	if not world_image: _build()
 	_layout()
 	world.open_floor()
 	_refresh()
@@ -504,6 +560,11 @@ func _enter_shop() -> void:
 		_open_journal("offline")
 
 func _management_backdrop(include_controls: bool) -> void:
+	if floor_sizes.is_empty():
+		var server := TextServerManager.get_primary_interface()
+		for font: Font in [display_font,body_font]:
+			var face := font.get_rids()[0]
+			floor_sizes[face] = server.font_get_size_cache_list(face)
 	signals_layer.hide()
 	world.manual_enabled = false
 	world.keeper.velocity = Vector2.ZERO
@@ -525,11 +586,21 @@ func _open_office(page := "staff") -> void:
 	office.open(page)
 	PremiumUI.enter(office,world.ledger.reduced_motion)
 
+func _release_menu_glyphs() -> void:
+	# Never evict shared floor glyphs or the live sheet. Reopening shapes at the original size.
+	var server := TextServerManager.get_primary_interface()
+	for face: RID in floor_sizes:
+		for size_key in server.font_get_size_cache_list(face):
+			if not floor_sizes[face].has(size_key):
+				server.font_remove_size_cache(face,size_key)
+	floor_sizes.clear()
+
 func _close_office() -> void:
 	_select_dock(-1)
 	if office.visible or journal.visible: audio.play("press")
 	office.release_page()
 	journal.release_page()
+	_release_menu_glyphs()
 	if at_front:
 		_show_front()
 		return
@@ -590,7 +661,7 @@ func save_now() -> void:
 
 func _process(delta: float) -> void:
 	toast_time = maxf(0,toast_time-delta)
-	if toast_time == 0 and ticker.visible: ticker.hide()
+	if toast_time == 0 and ticker and ticker.visible: ticker.hide()
 	save_timer += delta
 	if save_timer >= 5.0:
 		save_timer = 0.0
@@ -614,6 +685,10 @@ func _layout() -> void:
 	sheet.scale = Vector2.ONE * factor
 	sheet.size = Vector2(720,area.size.y/factor)
 	sheet.position = Vector2(area.get_center().x-360*factor,area.position.y)
+	front.scale = sheet.scale
+	front.position = sheet.position + Vector2(0,(sheet.size.y-1250)*factor/2)
+	front.frame_background(size)
+	if not world_image: return
 	world_image.position = -sheet.position/factor
 	world_image.size = size/factor
 	stick.position = world_image.position
@@ -629,9 +704,6 @@ func _layout() -> void:
 		overlay.size = Vector2(688,overlay.available_height)
 		overlay.fit_height()
 	for overlay: Control in [office,journal]: overlay.set_meta("rest_y",overlay.position.y)
-	front.scale = sheet.scale
-	front.position = sheet.position + Vector2(0,(sheet.size.y-1250)*factor/2)
-	front.frame_background(size)
 
 func _toggle_camera() -> void:
 	world.room.overview = not world.room.overview
@@ -656,7 +728,7 @@ func _camera_controls() -> void:
 		wing_picker.get_child(i).visible = i < world.ledger.wings
 
 func _dismiss_panel() -> bool:
-	if not (office.visible or journal.visible): return false
+	if not office or not (office.visible or journal.visible): return false
 	if journal.visible and journal.page=="offline": return true
 	var page: ManagementSheet = office if office.visible else journal
 	page.dismiss_animated(world.ledger.reduced_motion,_close_office)
@@ -668,7 +740,7 @@ func _input(event: InputEvent) -> void:
 		return
 	# The GUI mouse focus can follow only one pointer. Route native floor touches
 	# together, retaining each finger until release even if it crosses the HUD.
-	if not is_node_ready() or not stick.is_visible_in_tree(): return
+	if not is_node_ready() or not stick or not stick.is_visible_in_tree(): return
 	if event is InputEventMagnifyGesture and stick.secondary >= 0:
 		_zoom_camera(event.factor)
 		get_viewport().set_input_as_handled()
@@ -714,6 +786,7 @@ func _settings_changed() -> void:
 	front.calm = world.ledger.reduced_motion
 	TranslationServer.set_locale(world.ledger.language)
 	world._update_guide()
+	if world.room.district and world.ledger.reduced_motion: world._animate_street(0.0)
 	for fixture in world.fixtures:
 		fixture.refresh(world.ledger)
 	_refresh()
@@ -728,6 +801,11 @@ func _display_cash(value: int) -> void:
 	balance.text = formatted
 
 func _refresh() -> void:
+	if not world_image:
+		front.localize(returning)
+		var quality: String = world.ledger.style.values.quality
+		Engine.max_fps = 30 if quality=="low" else 60
+		return
 	_camera_controls()
 	var ledger := world.ledger
 	if ledger.money != cash_display:
@@ -793,11 +871,25 @@ func _refresh() -> void:
 		event_visible = active
 		var art_path := PlayHud.event_icon(active,ledger)
 		event_button.icon = load(art_path) as Texture2D if not active.is_empty() else null
+	_clock(int(book.counts.playtime),active,localize)
 	event_button.visible = not active.is_empty() and not office.visible and not journal.visible
 	if not active.is_empty():
 		event_button.text = "%ds" % int(book.event.left)
 		event_button.tooltip_text = tr("e_"+active)
 	journal.refresh()
+
+func _clock(play: int, event: String, localize: bool) -> void:
+	# A live event takes precedence over the decorative clock.
+	watch.visible = event.is_empty()
+	collect.position.y = 225 if watch.visible else 165
+	var stamp := play%int(MarketDistrict.DAY)
+	if stamp==previous_time and not localize: return
+	previous_time = stamp
+	var minutes := (360+stamp*6)%1440
+	time_label.text = "%02d:%02d"%[minutes/60,minutes%60]
+	time_label.accessibility_name = tr("hud_shop_clock")%time_label.text
+	var phase := 0 if stamp<35 else (1 if stamp<112 else (2 if stamp<147 else 3))
+	sky_icon.region = Rect2(phase%2*72,floori(phase/2.0)*72,72,72)
 
 func _update_mission() -> void:
 	var book := world.ledger.book
@@ -858,6 +950,7 @@ func _trim_spares() -> void:
 	PremiumUI.skins.clear()
 	ManagementSheet.action_surfaces.clear()
 	audio.release_spares()
+	if world.room.district: world.room.district.traffic.trim()
 	world.keeper.avatar.release_spares()
 	for customer in world.pool:
 		customer.avatar.release_spares(not customer.active)
@@ -882,15 +975,15 @@ func _notification(what: int) -> void:
 	if not suspended and (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED):
 		if is_instance_valid(stick) and stick.is_inside_tree():
 			stick.release()
-			if is_node_ready():
-				world.keeper.route.stop()
-				save_now()
-				if what == NOTIFICATION_APPLICATION_PAUSED:
-					_trim_spares()
-					suspended = true
-					$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
-					$ShopView.size = Vector2i(2,2)
-					get_tree().paused = true
+		if is_node_ready():
+			world.keeper.route.stop()
+			save_now()
+			if what == NOTIFICATION_APPLICATION_PAUSED:
+				_trim_spares()
+				suspended = true
+				$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
+				$ShopView.size = Vector2i(2,2)
+				get_tree().paused = true
 
 func _open_journal(tab: String) -> void:
 	audio.play("open")
@@ -930,6 +1023,7 @@ func _read_celebration(event: InputEvent) -> void:
 		journal.preview(topic)
 
 func _notice(kind: String,key: String) -> void:
+	if not ticker: return
 	var label := ""
 	match kind:
 		"badge": label = MarketStory.title_for("stamp/"+key)

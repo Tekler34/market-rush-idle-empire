@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## A day in the neighborhood · 0.4.18-beta
+
+The market opens at 06:00. A full day lasts four minutes of the existing foreground playtime counter. Morning, noon, evening and night blend continuously. The clock advances six market minutes per second. Closing the app stops the visual clock. Returning recovers the saved second. Story progression, daily missions and offline earnings keep their existing time sources.
+
+Night lighting alone never applies a discount. The existing discount event can bring on an early night and the outage event can switch off the shop lamps. Neither changes the clock. The event control temporarily takes the clock's space. Pedestrians and passing vehicles are scenery only. They have no collision shapes, tickets or influence on demand.
+
 ## Live shopping cues · 0.4.17-beta
 
 The product bubble follows the customer's actual reservation when a substitute is chosen. A worried apple indicates an affordable request with no available stock after a failed selection. A clock or an impatient face signals a wait. A successful pickup and payment, a rare visitor's departure and an abandoned visit have distinct reactions.

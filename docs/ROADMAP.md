@@ -1,5 +1,11 @@
 # Roadmap
 
+## v0.4.18-beta · Time of day and street life
+
+Check the [day, sunset and night sequence](visual/street-0418/cycle.webp) and review the lighting and speed of traffic on a phone. A long physical 2–3 GB phone session and iOS validation are still outstanding. No publication or main merge.
+
+The proposed following steps are special orders, sales streaks and the end-of-day report in 0.4.19, free store layout in 0.4.20 and neighborhood reputation with returning customers in 0.4.21. They have not been implemented here.
+
 ## v0.4.17-beta · Customer feedback review
 
 Review [the new stock hint and receipt timing](visual/live-0417/android.mp4) and [crowding at five departments](visual/live-0417/rush.webp). Before continuing, check longer sessions, background recovery and repeated menu visits on a physical 2–3 GB Android phone. Keep the next design pass, main merge and public distribution pending review.

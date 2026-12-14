@@ -1,3 +1,42 @@
+# Street life and phone memory · 0.4.18-beta
+
+## Where the memory went
+
+The previous title built the hidden floor HUD and management sheets. The title now starts with 24 nodes in the probe, down from 119. Play, Continue and Settings share a single initialization path after releasing the title poster. A standalone 38 px plus/minus pair was using two 512 KiB font textures. The same Nunito symbols are now a 96 × 48 two-cell PNG. The controller releases the title's own 26 and 35 px sizes and records existing glyph sizes on entry to management. Closing the final sheet releases only sizes added while in those panels.
+
+The district reuses its 96 px soft light falloff for the window, lamp, headlight and ground lighting. Sun and ceiling reflections are cached canvas commands. There is no screen-sized light texture, scene copy or fullscreen shader. Eight lanes share two fixed 32-entry buffers. Three walkers share two small strips with original pixels. The camera limits which sprites are drawn. After two seconds outside the view, unused moving artwork is released. Reduced motion clears all passing traffic. Management uses its existing frozen backdrop. These changes preserve resolution, customer caps, stock animation, game clock speed and frame limits.
+
+## Same-scene desktop probe
+
+Godot 4.5.1 Compatibility on Windows, GeForce RTX 4060 Ti, separate processes at 720 × 1280 with seed 17. Compared 176bd8c and the preview using the same `tools/memory_probe.gd` sequence. Units are MiB. Static memory is Godot's allocator monitor. These two columns are distinct measurements and should not be summed.
+
+| Scene | Texture 0.4.17 | Texture 0.4.18 | Static 0.4.17 | Static 0.4.18 |
+| --- | ---: | ---: | ---: | ---: |
+| Title | 17.02 | 15.29 | 39.99 | 37.59 |
+| Opening | 29.87 | 29.25 | 43.46 | 41.51 |
+| Team | 34.16 | 33.54 | 48.52 | 46.57 |
+| Achievements | 35.11 | 34.49 | 54.47 | 52.65 |
+| Back on floor | 32.57 | 30.20 | 48.31 | 44.71 |
+| Five departments | 41.72 | 39.47 | 53.31 | 49.92 |
+| Expanded products | 42.55 | 41.80 | 55.23 | 53.35 |
+
+In a separate fixed-step evening run, each of four Team → Achievements → floor visits returned to exactly 32,106,178 bytes of renderer textures. This is a short repeatability check, not a leak or thermal guarantee.
+
+## Android process comparison
+
+The API 37 x86_64 emulator ran with host graphics, 720 × 1280 override, airplane mode and MemTotal 2,013,504 KiB. Android killed the first 0.4.17 launch under system memory pressure. Logcat attributed that exit to lowmemorykiller. We retried it successfully before installing the 0.4.18 update over that save. Values are medians of three Total PSS samples per step, spaced at least 450 ms apart.
+
+| Step | 0.4.17 retry | 0.4.18 update |
+| --- | ---: | ---: |
+| Title | 148.07 | 151.03 |
+| First store | 151.04 | 154.56 |
+| Team | 159.54 | 163.09 |
+| Return | 157.42 | 161.00 |
+
+Total Android PSS rose in this pair despite the lower renderer and static numbers on desktop. The additional detailed title samples showed 70,888 → 68,720 KiB Native Heap and 59,356 → 61,288 KiB Code. On the floor the same categories measured 72,952 → 74,796 KiB and 59,108 → 61,312 KiB. Different cache residency, prior system pressure, live time and scene state limit the comparison. No claim of lower total RAM, assured survival under pressure or physical-device frame rate.
+
+After zooming out, the 0.4.18 process measured 161.18 MiB at 11:42, 158.87 MiB at 20:36 and 160.89 MiB at 22:18. After selling bread, during the first and fourth complete menu cycles, floor readings were 170.19 and 169.62 MiB. After a critical trim request the sample was 167.02 MiB. After Home and return it was 167.28 MiB in the same process. On relaunch, title and shop measured 147.91 and 152.17 MiB. These are observations at different times in the game, not a controlled comparison between builds. No physical phone was used for this build.
+
 # Full-resolution reactions · 0.4.17-beta
 
 ## Renderer and asset checks

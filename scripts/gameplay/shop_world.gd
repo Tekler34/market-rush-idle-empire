@@ -87,6 +87,7 @@ func open_floor() -> void:
 	ledger.receipt.connect(_show_payment)
 	_update_guide()
 	room.track(get_viewport(),keeper.position,0.0,true)
+	_animate_street(0.0)
 
 func _fixture(kind: ShopFixture.Kind, id: String, at: Vector2) -> ShopFixture:
 	var fixture := FIXTURE.instantiate() as ShopFixture
@@ -135,10 +136,7 @@ func _update_guide() -> void:
 		interior = style.theme
 		room.set_finish(interior)
 	var event: String = ledger.book.event.get("id","")
-	var tint := Color.WHITE
-	if event == "outage": tint = Color("#bdc5d1")
-	if event == "night": tint = Color("#dce0ef")
-	room.self_modulate = tint
+	room.district.blackout = event=="outage"
 	room.district.set_evening(event == "night",ledger.reduced_motion)
 	if decor_id != style.decor:
 		decor_id = style.decor
@@ -212,6 +210,10 @@ func _has_basket() -> bool:
 			return true
 	return false
 
+func _animate_street(delta: float) -> void:
+	var time := float(ledger.book.counts.playtime)+event_clock
+	room.district.advance(get_viewport(),time,delta,ledger.reduced_motion,ledger.style.values.quality=="low")
+
 func _physics_process(delta: float) -> void:
 	if ledger.book.counts.move == 0 and keeper.position.distance_squared_to(initial_position) > 64: ledger.book.add("move")
 	if chime_in>0:
@@ -232,6 +234,7 @@ func _physics_process(delta: float) -> void:
 	event_art.update_moment(ledger,keeper.position,event_clock)
 	ledger.boost_time = maxf(0.0, ledger.boost_time - delta)
 	room.track(get_viewport(),keeper.position,delta,ledger.reduced_motion)
+	if manual_enabled: _animate_street(delta)
 	event_art.z_index = room.depth(event_art.position)
 	next_spawn -= delta
 	if next_spawn <= 0:

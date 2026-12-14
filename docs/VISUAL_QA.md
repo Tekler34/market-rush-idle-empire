@@ -1,3 +1,23 @@
+# v0.4.18-beta · Market clock and passing traffic
+
+[Android recording](visual/street-0418/android.mp4) · [Morning](visual/street-0418/morning.webp) · [Day](visual/street-0418/day.webp) · [Sunset](visual/street-0418/sunset.webp) · [Night](visual/street-0418/night.webp) · [Forecourt](visual/street-0418/crossing.webp) · [Five departments](visual/street-0418/expanded.webp) · [Reduced motion](visual/street-0418/calm.webp)
+
+![Same market from daylight to closing light](visual/street-0418/cycle.webp)
+
+The contact sheet above combines real Godot frames. `tools/street_capture.gd` uses an isolated game and advances the existing playtime field to sample each phase, then purchases the departments in a test fixture. Run with `MARKET_CAPTURE_DIR` set outside the project and `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tools/street_capture.gd`. It does not touch player saves.
+
+1. The initial night view left a dark service walk. Added light pools and lamps to the tree verge, lit the opposite pavement and softened the heavy orange tint on grass and roads. The bakery, price tags, door and queue remained visible.
+2. Added an illustrated clock below reputation and reclaimed that space for events. A first harness pass showed noon at night because directly setting the test counter skipped the model's change signal. Updated the harness to send that signal. Rechecked morning, noon, sunset, night and a live Android cycle. The HUD avoids a collision between the event and reward buttons.
+3. Repeated Team → Achievements → floor four times. The interior rectangle from (20,270) to (700,1030) matched pixel for pixel between first and fourth visits for both cards. It also matched 0.4.17 in the separate Team probe. In the paired title images, differences were confined to the version digits.
+
+## Android
+
+The 46-second silent [recording](visual/street-0418/android.mp4) joins two real-time emulator clips with a cut between dusk and the night sale. The 720 × 1280, 30 fps output is an encoding choice. The emulator used API 37 x86_64 with host graphics, airplane mode and approximately 2 GiB of RAM. Actual game captures show [day](visual/street-0418/android-midday.webp), [dusk](visual/street-0418/android-twilight.webp), [checkout](visual/street-0418/android-trade2.webp), [employees](visual/street-0418/android-repeatTeam3.webp), [missions](visual/street-0418/android-repeatJournal3.webp) and [1080 × 2400 with an event](visual/street-0418/android-tall.webp).
+
+The 0.4.17 save continued after an in-place APK update. Zoom buttons, the passing vehicles and the first three contextual actions worked. The basket picked up four loaves for 8, restocked the shelf and made the first sale for 5. The balance went from 250 to 242 to 247. Further sales took it to 262. The same process survived a critical trim request and [Home and return](visual/street-0418/android-resumed.webp). On [cold restore](visual/street-0418/android-restored.webp) the chicken event completed and paid its existing 4. A [second force-stop and restart](visual/street-0418/restart.webp) retained 266 and the four unclaimed rewards, with the clock continuing across the save. Visitors re-enter at the door as before.
+
+[Memory observations and limitations](MEMORY_OPTIMIZATION.md) include a low-memory exit in the previous build. No physical device test or visual sign-off for this beta.
+
 # v0.4.17-beta · Customer requests and payments
 
 [Before and after on Android](visual/live-0417/compare.webp) · [Emulator video](visual/live-0417/android.mp4) · [Tall English layout](visual/live-0417/android-tall.webp)

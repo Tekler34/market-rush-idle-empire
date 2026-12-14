@@ -23,10 +23,12 @@ var overview := false
 var magnification := 1.0
 var zoom_now := 1.0
 const PENUMBRA := preload("res://assets/premium/floors/penumbra.png")
+var occlusion_timer := 0.0
 var floor_labels: Array[Panel] = []
 var last_overview := false
 var map_pins: Array[Node2D] = []
 var walkers: Array[Node2D] = []
+var pendants: Array[Node2D] = []
 
 func set_finish(id: String) -> void:
 	if finish == id: return
@@ -48,9 +50,18 @@ func _draw() -> void:
 		draw_texture_rect(boards,Rect2(30,82,192,390),true,Color("#f3e2c7"))
 		draw_line(Vector2(227,81),Vector2(227,474),Color("#aa916c"),3,true)
 		draw_line(Vector2(232,81),Vector2(232,474),Color("#ecdbc2"),3,true)
-		draw_texture_rect(ceramic,Rect2(391,100,235,370),true,tint.darkened(0.06))
+		# Timber belongs to the bakery and farm stand. Cool tile picks out the cold bays.
+		var bay_left := 333.0 if i in [1,4] else 397.0
+		var upper_finish := boards if i in [0,1,2] else ceramic
+		draw_texture_rect(upper_finish,Rect2(bay_left,85,222,173),true,tint)
+		var lower_tint := Color("#def1fa") if i < 2 else tint
+		draw_texture_rect(ceramic,Rect2(bay_left,258,222,213),true,lower_tint)
 		draw_texture_rect(ceramic,Rect2(0,577,680,65),true,tint.darkened(0.08))
-		draw_texture_rect(boards,Rect2(135,662,107,34),true)
+		var lane := ShopRules.lane_head(i)-start
+		var left := clampf(lane.x-122,26,DepartmentLayout.CELL.x-247)
+		draw_texture_rect(pavement,Rect2(left,496,221,88),true,Color("#eadfd3"))
+		if i == 0:
+			draw_texture_rect(boards,Rect2(122,757,130,42),true)
 		if i == reveal_index and reveal_progress < 1.0:
 			var covered := Rect2(Vector2(0,DepartmentLayout.CELL.y*reveal_progress),DepartmentLayout.CELL*Vector2(1,1.0-reveal_progress))
 			draw_texture_rect(pavement,covered,true)
@@ -88,6 +99,18 @@ func furnish(actors: Node2D, wing := 0) -> void:
 		add_child(district)
 		district.z_index = -1
 	district.rebuild(actors,sections)
+	var pendant := Sprite2D.new()
+	pendant.texture = preload("res://assets/premium/interior/pendant.webp")
+	var support := Node2D.new()
+	support.position = DepartmentLayout.origin(wing)+Vector2(258,45)
+	actors.add_child(support)
+	support.add_child(pendant)
+	pendant.scale = Vector2.ONE*0.47
+	pendant.position.y = -88
+	mount(pendant,support)
+	pendants.append(support)
+	for index in range(sections):
+		pendants[index].visible = not DepartmentLayout.adjacent(index,Vector2i.UP,sections)
 	_add_map_pin(actors,wing)
 	queue_redraw()
 
@@ -128,6 +151,10 @@ func track(view: Viewport, feet: Vector2, delta: float, calm: bool) -> void:
 	var center := display * Vector2(0.50,0.52)
 	var focus := VIEW * feet
 	var zoom_target := clampf(display.x/575.0,1.0,1.65)*magnification
+	# Give the checkout and both supply racks room in the introductory view.
+	if sections == 1:
+		zoom_target *= 0.93
+		focus.x = lerpf(focus.x,projected_area.get_center().x,0.34)
 	# Limit drift over the exterior while keeping edge fixtures safely inside the HUD.
 	var inset := (display*Vector2(0.23,0.18)/zoom_target).min(projected_area.size*0.42)
 	focus = focus.clamp(projected_area.position+inset,projected_area.end-inset)
@@ -144,8 +171,31 @@ func track(view: Viewport, feet: Vector2, delta: float, calm: bool) -> void:
 		var inverse := VIEW.affine_inverse().scaled_local(Vector2.ONE/zoom_now)
 		for pin in map_pins:
 			pin.transform = Transform2D(inverse.x,inverse.y,pin.position)
+	occlusion_timer -= delta
+	var update_occlusion := occlusion_timer <= 0
+	if update_occlusion: occlusion_timer = 0.12
 	for label in floor_labels:
 		var fixture := label.get_meta("fixture") as ShopFixture
-		label.visible = not overview and (fixture.highlighted or feet.distance_squared_to(fixture.position)<215*215)
+		if update_occlusion and fixture.display:
+			var obscured := false
+			if not overview:
+				for actor in walkers:
+					if not actor.visible: continue
+					if fixture.display.covers_head(VIEW*(actor.position-fixture.position)):
+						obscured = true
+						break
+			fixture.display.obscured = obscured
+		if fixture.display:
+			var target_alpha := 0.50 if fixture.display.obscured and not overview else 1.0
+			if calm or overview:
+				fixture.display.modulate.a = target_alpha
+			else:
+				fixture.display.modulate.a = move_toward(fixture.display.modulate.a,target_alpha,delta*4.8)
+			fixture.category_sign.modulate.a = fixture.display.modulate.a
+			fixture.category_sign.visible = not overview
+		var nearby := feet.distance_squared_to(fixture.position) < 155*155
+		label.visible = not overview and (fixture.highlighted or nearby)
+		if fixture.kind == ShopFixture.Kind.TILL:
+			fixture.lane_sign.visible = not label.visible
 	for actor in walkers:
 		if actor.visible: actor.z_index = depth(actor.position)

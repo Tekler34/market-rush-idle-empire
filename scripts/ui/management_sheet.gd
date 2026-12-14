@@ -40,18 +40,27 @@ static func illustration(node: TextureRect) -> void:
 	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+# These three immutable styles serve every action in the achievement collection.
+static var action_surfaces: Dictionary[String, StyleBoxTexture] = {}
+
+static func action_surface(state: String) -> StyleBoxTexture:
+	var variant := "pressed" if state in ["pressed","hover_pressed"] else ("disabled" if state=="disabled" else "normal")
+	if not action_surfaces.has(variant):
+		var box := surface("action_green",17).duplicate() as StyleBoxTexture
+		if variant=="disabled": box.modulate_color = Color("#435861")
+		if variant=="pressed": box.modulate_color = Color("#c6d3b5")
+		box.content_margin_left = 8
+		box.content_margin_right = 8
+		action_surfaces[variant] = box
+	return action_surfaces[variant]
+
 static func action_style(b: Button) -> void:
 	bind_press(b)
 	b.add_theme_font_override("font",heavy_font())
 	b.custom_minimum_size = Vector2(124,61)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	for state: String in ["normal","hover","pressed","disabled","hover_pressed"]:
-		var box := surface("action_green",17).duplicate() as StyleBoxTexture
-		if state=="disabled": box.modulate_color = Color("#435861")
-		if state in ["pressed","hover_pressed"]: box.modulate_color = Color("#c6d3b5")
-		box.content_margin_left = 8
-		box.content_margin_right = 8
-		b.add_theme_stylebox_override(state,box)
+		b.add_theme_stylebox_override(state,action_surface(state))
 	for key: String in ["font_color","font_hover_color","font_disabled_color","font_pressed_color"]:
 		b.add_theme_color_override(key,Color("#fffbea"))
 	b.add_theme_constant_override("outline_size",4)

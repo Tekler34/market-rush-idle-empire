@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.4.12-beta · Owner visual gate
+
+Review the [interior comparisons and Android clip](VISUAL_QA.md) for cabinet scale, sign legibility, bakery upgrade and stock visibility at a crowded checkout. Decide how closely the longer reference wall runs and signage should be reproduced. Before a release decision, isolate the [Android PSS increase](MEMORY_OPTIMIZATION.md), repeat long menu and background cycles on constrained hardware, investigate the intermittent engine exit warning and check the SwiftShader uniform limit. Physical Android, iOS and thermal testing remain pending. Hold the feature branch for review.
+
 ## v0.4.11-beta · Owner review
 
 Review hiring, training, upgrades, the department map and the return receipt in both languages. Confirm portrait detail, text density, button legibility and scrolling on a physical phone. The 2 GiB emulator recorded a low-memory termination during smoke testing. Reproduce under repeated open/background/return cycles and profile peak memory on target hardware before release.

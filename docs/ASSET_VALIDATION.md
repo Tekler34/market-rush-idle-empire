@@ -1,3 +1,24 @@
+# Interior reference pack v8 · v0.4.12-beta
+
+Inspected the manifest, README, integration notes and 1,199 × 1,312 reference at source resolution. ZIP SHA-256 `5ee7acab881c8eedb4fae2ebeb6c8a666c171a80ae182c8719cea4a0bf08fe4a`. The manifest declares a concept reference pack. All twelve crops are rectangular, with baked pixels outside the intended fixture, stock or adjacent scene detail. Rejected all twelve for runtime use, including both gondolas, both checkouts, bakery, dairy, beverages, freezer, produce, pendant, receiving and floor. The full reference never appears in the playable scene.
+
+## Production replacements
+
+The first nine elements came from a newly generated grid of isolated art. The glazed bakery counter and open receiving rack were produced separately. The individual WebPs have alpha spanning 0–255, no baked captions and a maximum dimension of 300 px. Godot uses alpha-border repair, lossless texture import and no mipmap chain. The files total 315,474 bytes, or 2,995,536 bytes as bare RGBA8 pixels before driver overhead. These are different measures.
+
+| WebP | Width × height | WebP | Width × height |
+|---|---:|---|---:|
+| bakery | 267 × 300 | vitrine | 300 × 224 |
+| cooler | 269 × 300 | freezer | 300 × 232 |
+| produce | 288 × 300 | electronics | 300 × 232 |
+| gondola | 300 × 259 | endcap | 288 × 300 |
+| checkout | 300 × 224 | receiving | 284 × 198 |
+| pendant | 76 × 102 | | |
+
+[Runtime art](../assets/premium/interior/) · [Stock and depth rules](INTERIOR_DESIGN_SYSTEM.md) · [In-game review](VISUAL_QA.md)
+
+Review separate high-resolution wall-mounted runs, custom department fascia art, longer bakery baskets and independently layered glass if the owner wants a closer architectural match. Current refrigerated units share one shell, door highlights are painted, and low fixtures share the same ground interaction model. Extra decorative shelves with baked food would misrepresent the live stock.
+
 # Management pack v7 · v0.4.11-beta
 
 Inspected the 941 × 1672 concept, README, integration guide and 17 manifest entries. PNG dimensions matched the manifest. Archive SHA-256 was `2e8e2abde544e71e06e34b56de677f0885794ce21916e57976005e997cdc6187`.

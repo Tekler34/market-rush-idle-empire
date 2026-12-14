@@ -5,8 +5,8 @@ var purchased := 1
 var selected := -1
 var cells: Dictionary[int,PackedVector2Array] = {}
 const SURFACE := preload("res://assets/premium/floors/surface_cream.png")
-const SHELF := preload("res://assets/premium/shelves/shelf_empty.png")
-const TILL := preload("res://assets/premium/checkout/checkout_standard.png")
+const SHELF := preload("res://assets/premium/interior/gondola.webp")
+const TILL := preload("res://assets/premium/interior/checkout.webp")
 const CRATES := preload("res://assets/premium/delivery/cartons_stacked.png")
 const STORE := preload("res://assets/premium/decorations/storefront_market_rush.png")
 

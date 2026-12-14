@@ -1,5 +1,13 @@
 # Market Rush: Idle Empire
 
+## v0.4.12-beta · Store interior
+
+The bakery, cold cases, produce stands, grocery displays, receiving racks and checkouts now use modular artwork with real per-slot stock. The five-stage market retains the existing customers, economy, management screens and schema-4 saves. Android debug delivery is local. Owner review is pending. The previous Android low-memory risk remains open.
+
+[Before and after](docs/visual/interior-0412/compare-opening.webp) · [Android gameplay](docs/visual/interior-0412/android.mp4) · [Full gallery](docs/VISUAL_QA.md) · [Memory measurements](docs/MEMORY_OPTIMIZATION.md) · [Build and QA](docs/PROGRESS.md)
+
+Run `godot --headless --fixed-fps 60 --script res://tests/interior.gd` alongside the earlier suites. See the [interior system](docs/INTERIOR_DESIGN_SYSTEM.md) for the capture procedure.
+
 ## v0.4.11-beta · Management screens
 
 The team, training, equipment, expansion, licenses, journal, settings, cosmetics and return receipt use an illustrated management sheet. The build is available locally for owner review. See the [bilingual capture gallery and device findings](docs/VISUAL_QA.md). Run the additional regression suite with `godot --headless --fixed-fps 60 --script res://tests/management_ui.gd`.

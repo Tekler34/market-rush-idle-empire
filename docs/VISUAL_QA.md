@@ -1,3 +1,40 @@
+# v0.4.12-beta · Interior review
+
+**Awaiting owner review.** The left half of each comparison shows v0.4.11, the right half v0.4.12. Both sides come from the interactive shop. No concept pixels or mock panels have been composited over gameplay.
+
+[Opening comparison](visual/interior-0412/compare-opening.webp) · [Expanded comparison](visual/interior-0412/compare-stage-5.webp) · [Android gameplay, 18 seconds](visual/interior-0412/android.mp4) · [Memory results](MEMORY_OPTIMIZATION.md)
+
+![Opening shop before and after](visual/interior-0412/compare-opening.webp)
+
+## Iterations
+
+[Three consecutive in-engine passes, left to right](visual/interior-0412/refinement.webp)
+
+1. The initial lit cabinets were easier to distinguish from the original empty shelving, but product spacing was uneven, receiving still resembled loose boxes and the first follow view cropped the new checkout. Introduced steel receiving stands with a carton marker, a conditional tray and warm service flooring. Pulled the opening camera inward and reduced its zoom.
+2. At phone width the painted cabinet silhouettes alone failed to distinguish all four chilled products. Attached live product names to the leading lips and kept quantities contextual. Adjusted rows for tilted produce, freezer and electronics trays. An expanded-capacity bakery now uses its own glazed display. Checked occlusion on occupied approaches, the overhead view, the normal and reduced-motion states, and checkout markers in both close and distant views.
+
+The v8 reference has a denser store, taller branded signs and long contiguous wall runs. The current floor retains the existing walkable approaches and one active selling point per licensed category. It has more open floor, short cabinet runs, shared cooler bodies, painted reflections and a smaller bakery. There is no long wall-mounted shelving set or second interactive gondola face. Shoppers can briefly overlap small product labels and counts in a crowded queue. Close-up camera edges can crop part of a neighboring checkout. Separate architectural artwork is still desirable. No extra customer skins, filler goods or permanent fake stock were introduced.
+
+## Evidence
+
+Desktop captures use the Compatibility renderer at 1080 × 1920. The capture tools start an isolated ledger, seed progress and available inventory, move the keeper to departments and run the actual simulation. The stocker frame follows a detected stock increase. The Friday scene uses the existing event and capped customer pool. These images show controlled test scenarios, not real player balances.
+
+| Subject | Screenshots |
+|---|---|
+| Opening and lighting | [Opening](visual/interior-0412/opening.webp) · [Empty](visual/interior-0412/empty.webp) · [Stocked](visual/interior-0412/stocked.webp) |
+| Bakery | [Timber cabinet](visual/interior-0412/bread.webp) · [Glazed upgrade](visual/interior-0412/bakery-case.webp) |
+| Refrigeration | [Milk](visual/interior-0412/milk.webp) · [Eggs](visual/interior-0412/eggs.webp) · [Freezer](visual/interior-0412/frozen.webp) |
+| Produce | [Fruit](visual/interior-0412/fruit.webp) · [Vegetables](visual/interior-0412/vegetables.webp) |
+| Beverages | [Water](visual/interior-0412/water.webp) · [Juice](visual/interior-0412/juice.webp) |
+| Island, endcap and table | [Coffee gondola](visual/interior-0412/coffee.webp) · [Chocolate](visual/interior-0412/chocolate.webp) · [Electronics](visual/interior-0412/electronics.webp) |
+| Live staff and checkout | [Restock](visual/interior-0412/restock.webp) · [Checkout lanes](visual/interior-0412/checkouts.webp) · [Friday queue](visual/interior-0412/rush-queue.webp) · [Friday overview](visual/interior-0412/overview.webp) |
+| Existing management screens | [English](visual/interior-0412/hiring-en.webp) · [Turkish](visual/interior-0412/staff-tr.webp) |
+| Purchased layout, desktop | [1](visual/interior-0412/stage-1.webp) · [2](visual/interior-0412/stage-2.webp) · [3](visual/interior-0412/stage-3.webp) · [4](visual/interior-0412/stage-4.webp) · [5](visual/interior-0412/stage-5.webp) |
+| Android emulator, 720 × 1280 | [1](visual/interior-0412/android-stage1.webp) · [2](visual/interior-0412/android-stage2.webp) · [3](visual/interior-0412/android-stage3.webp) · [4](visual/interior-0412/android-stage4.webp) · [5](visual/interior-0412/android-stage5.webp) |
+| Android lifecycle | [Game in progress](visual/interior-0412/android-active0.webp) · [648 sales after restart](visual/interior-0412/android-restart.webp) |
+
+The 540 × 960 H.264 video is a direct ADB screen recording with Android metadata tracks removed. The AVD used 2 GiB of RAM and host graphics in airplane mode. It does not establish physical-device image quality, touch latency or thermal performance.
+
 # v0.4.11-beta · Management review
 
 [Concept, v0.4.10 and v0.4.11 hiring screen](visual/management-0411/comparison.webp) · [Three implementation captures](visual/management-0411/refinement.webp)

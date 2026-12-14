@@ -16,13 +16,11 @@ var origin := Vector2(-10,-12)
 
 func _ready() -> void:
 	size = Vector2(720,1250)
-	poster.texture = preload("res://assets/brand/front.webp")
 	poster.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	poster.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	poster.size = size+Vector2(20,24)
 	poster.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(poster)
-	mark.texture = preload("res://assets/brand/wordmark.webp")
 	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mark.position = Vector2(75,15)
@@ -49,6 +47,14 @@ func _ready() -> void:
 	version.add_theme_color_override("font_outline_color",Color("#203c30"))
 	version.add_theme_constant_override("outline_size",4)
 	add_child(version)
+	visibility_changed.connect(_update_art)
+	_update_art()
+
+func _update_art() -> void:
+	var shown := is_visible_in_tree()
+	poster.texture = load("res://assets/brand/front.webp") if shown else null
+	mark.texture = load("res://assets/brand/wordmark.webp") if shown else null
+	set_process(shown)
 
 static func make_button(parent: Control,b: Button,rect: Rect2,fill: String,ink: Color,point: int) -> void:
 	parent.add_child(b)

@@ -81,7 +81,7 @@ func run() -> void:
 	world.keeper.avatar.apply_pack(null)
 	await step(2)
 	await shot("old-keeper")
-	world.keeper.avatar.apply_pack(ShopAvatar.WARDROBE.packs["outfits/classic"])
+	world.keeper.avatar.apply_pack(ShopAvatar.WARDROBE.lookup("outfits/classic"))
 	world.keeper.position = Vector2(460,330)
 	Input.action_press("ui_left")
 	await step(4)

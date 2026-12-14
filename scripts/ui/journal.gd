@@ -28,14 +28,19 @@ func _action(b: Button) -> void:
 func _clear() -> void:
 	watchers.clear()
 	for c in rows.get_children():
-		c.hide()
+		rows.remove_child(c)
 		c.queue_free()
 
-func open(tab: String) -> void:
+func release_page() -> void:
 	_clear()
+	clear_tabs()
+	pin.texture = null
 	page_generation += 1
 	image = null
 	image_path = ""
+
+func open(tab: String) -> void:
+	release_page()
 	reduced_motion=store.reduced_motion
 	begin_page()
 	page = tab
@@ -46,7 +51,6 @@ func open(tab: String) -> void:
 	header("gold" if tab=="offline" else "purple","res://assets/art/badges/%s.tres"%seal,tr("j_"+tab),tr("card_totals") % [store.sales,store.stock.size()])
 	close.visible = tab != "offline"
 	buttons.visible = tab != "offline"
-	clear_tabs()
 	for key: String in ["missions","badges","stats","cards"]:
 		add_tab(tr("j_"+key),key==tab,open.bind(key))
 	match tab:

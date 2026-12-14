@@ -1,3 +1,7 @@
+# Interior artwork · v0.4.12-beta
+
+The owner supplied Market Rush v8 as a style reference. The ZIP, concept and its twelve unisolated crops remain outside the runtime and the repository. Eleven new transparent fixture and light assets in `assets/premium/interior/` were created for this game using OpenAI image generation, then cut, cleaned and sized for the projected game view. The empty cabinets have no brand names or embedded product lists. Merchandise, floors, barriers and the basket retain their previous project provenance. Do not redistribute the supplied reference pack. [Dimensions, coverage and gaps](ASSET_VALIDATION.md)
+
 # Customer artwork · v0.4.8-beta
 
 ## Management pack v7 and equipment illustrations

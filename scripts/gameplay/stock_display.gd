@@ -1,20 +1,27 @@
 class_name StockDisplay
 extends Node2D
 
-## Coordinates below are shelf lip positions in the native pixels of each cleaned cabinet.
+## The display owns merchandise sprites. StoreLedger owns all quantities.
 var rack := Sprite2D.new()
 var facings: Array[Sprite2D] = []
 var unit: Texture2D
-const CABINETS := {
-	"bakery": ["shelves/bakery_empty",121.0,100.0,37.0],
-	"rack": ["shelves/shelf_empty",125.0,100.0,37.0],
-	"cooler": ["refrigerators/dairy_empty",108.0,64.0,32.0],
-	"produce": ["shelves/produce_empty",146.0,146.0,39.0],
-	"freezer": ["refrigerators/freezer_empty",140.0,80.0,24.0]
+## Long edge of each display deck and its vertical row spacing (normalized art coordinates).
+const DECKS := {
+	"vitrine": [0.19,0.418,0.86,0.296,0.154],
+	"bakery": [0.19,0.53,0.90,0.38,0.14],
+	"cooler": [0.22,0.53,0.93,0.38,0.14],
+	"gondola": [0.31,0.48,0.94,0.26,0.21],
+	"endcap": [0.25,0.51,0.95,0.34,0.18],
+	"produce": [0.12,0.62,0.82,0.455,0.065],
+	"freezer": [0.095,0.365,0.76,0.15,0.091],
+	"electronics": [0.16,0.39,0.79,0.155,0.07]
 }
 const DEPARTMENTS := {"bread":"bakery","milk":"cooler","eggs":"cooler","fruit":"produce",
-	"vegetables":"produce","juice":"cooler","water":"cooler","frozen":"freezer"}
+	"vegetables":"produce","juice":"cooler","water":"cooler","frozen":"freezer",
+	"chocolate":"endcap","electronics":"electronics"}
 var cabinet := ""
+var obscured := false
+var tray_depth := false
 var slot_width := 0.0
 var slot_height := 0.0
 var last_count := -1
@@ -23,20 +30,36 @@ var size_per_unit := 0.0
 var pulses: Dictionary[int,Tween] = {}
 
 func configure(id: String, catalog: ProductCatalog) -> void:
-	cabinet = DEPARTMENTS.get(id,"rack")
-	var layout: Array = CABINETS[cabinet]
-	rack.texture = load("res://assets/premium/%s.png" % layout[0]) as Texture2D
-	rack.flip_h = cabinet in ["produce","freezer"]
-	slot_width = layout[2]
-	slot_height = layout[3]
-	rack.centered = false
-	rack.offset = Vector2(-rack.texture.get_width()*0.5, -rack.texture.get_height()+4)
+	set_cabinet(DEPARTMENTS.get(id,"gondola"))
 	add_child(rack)
 	unit = load(catalog.products[id].shelf) as Texture2D
-	scale = Vector2.ONE * float(layout[1]) / rack.texture.get_width()
+
+func set_cabinet(id: String) -> void:
+	cabinet = id
+	rack.texture = load("res://assets/premium/interior/%s.webp" % cabinet) as Texture2D
+	tray_depth = cabinet in ["produce","electronics","freezer"]
+	var deck: Array = DECKS[cabinet]
+	slot_width = rack.texture.get_width() * (float(deck[2]) - float(deck[0]))
+	# On sloped decks, cap the sprite height at the gap to the next shelf lip.
+	var height_ratio := 0.139 if tray_depth else float(deck[4])*0.97
+	slot_height = rack.texture.get_height()*height_ratio
+	rack.centered = false
+	rack.offset = Vector2(-rack.texture.get_width()*0.5, -rack.texture.get_height()+4)
+	scale = Vector2.ONE * 142.0 / rack.texture.get_width()
+
+# Screen coordinates before camera zoom. An actor in front already wins the depth sort.
+func covers_head(feet_delta: Vector2) -> bool:
+	var height := rack.texture.get_height()*scale.y
+	return feet_delta.y < 0 and feet_delta.y > -height+32 and absf(feet_delta.x)<55
 
 func refresh(count: int, capacity: int, calm: bool) -> void:
 	if capacity != last_capacity:
+		if cabinet in ["bakery","vitrine"]:
+			var finish := "vitrine" if capacity > 8 else "bakery"
+			if finish != cabinet: set_cabinet(finish)
+		for pulse: Tween in pulses.values():
+			if pulse.is_valid(): pulse.kill()
+		pulses.clear()
 		var cols := ceili(capacity/3.0)
 		size_per_unit = minf(slot_width/cols/unit.get_width(), slot_height/unit.get_height())
 		while facings.size() < capacity:
@@ -67,12 +90,13 @@ func refresh(count: int, capacity: int, calm: bool) -> void:
 	last_count = count
 
 func _slot(t: float, row: int) -> Vector2:
-	match cabinet:
-		"cooler": return Vector2(49+66*t,107-17*t+38*row)
-		"produce": return Vector2(189-150*t+10*row,58+35*t+11*row)
-		"freezer": return Vector2(108-81*t+10*row,29+20*t+12*row)
-		"bakery": return Vector2(54+92*t,109-44*t+44*row)
-	return Vector2(54+92*t,70-44*t+44*row)
+	var deck: Array = DECKS[cabinet]
+	var front := Vector2(lerpf(deck[0],deck[2],t),lerpf(deck[1],deck[3],t))
+	if tray_depth:
+		# Each successive bin is closer to the viewer along the cabinet's short axis.
+		front.x += 0.045 * row
+	front.y += float(deck[4])*row
+	return front*rack.texture.get_size()
 
 func slot_in_world(index: int) -> Vector2:
 	if facings.is_empty(): return global_position

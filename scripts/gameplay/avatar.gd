@@ -9,6 +9,7 @@ var variant := ""
 var poses: Dictionary[String,Texture2D] = {}
 var pose := "idle"
 var appearance: Texture2D
+var gait_sheet: Texture2D
 var gait_row := 0
 var last_tile := -1
 const WARDROBE: CharacterWardrobe = preload("res://resources/characters/cast.tres")
@@ -37,21 +38,28 @@ func dress(id: String, group := "people") -> void:
 	var path := "res://assets/art/%s/%s.tres" % [group,id]
 	if path != costume:
 		variant = ""
-		appearance = load(path) as Texture2D
+		costume = path
+		appearance = null
 		portrait.region_enabled = false
 		portrait.texture = appearance
 		last_tile = -1
 		gait_row = maxi(0, WARDROBE.stride_order.find(group+"/"+id))
-		apply_pack(WARDROBE.packs.get(group+"/"+id))
-		costume = path
+		apply_pack(WARDROBE.lookup(group+"/"+id))
 
 func apply_pack(look: MarketCharacterLook) -> void:
 	pack = look if look and look.frames and look.clip("idle","front") != &"" else null
 	portrait.visible = pack == null
 	if animated: animated.visible = pack != null
 	if not pack:
-		if animated: animated.stop()
+		# Load the legacy portrait atlas only when using an outfit without a motion pack.
+		if not appearance and not costume.is_empty():
+			appearance = load(costume) as Texture2D
+			portrait.texture = appearance
+		if animated:
+			animated.stop()
+			animated.sprite_frames = null
 		return
+	gait_sheet = null
 	if not animated:
 		animated = AnimatedSprite2D.new()
 		add_child(animated)
@@ -170,7 +178,9 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 		if is_keeper and costume.ends_with("/classic.tres"): row = 24+maxi(0,DIRECTIONS.find(variant))
 		var tile := row*4+floori(steps*4/TAU)%4
 		if tile != last_tile:
-			portrait.texture = preload("res://assets/art/stride.webp")
+			if not gait_sheet:
+				gait_sheet = load("res://assets/art/stride.webp") as Texture2D
+			portrait.texture = gait_sheet
 			portrait.region_enabled = true
 			portrait.region_rect = Rect2((tile%16)*128,(tile/16)*128,128,128)
 			portrait.region_filter_clip_enabled = true

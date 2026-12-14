@@ -1,5 +1,13 @@
 # The Market Rush building and its street
 
+## Interior connection · v0.4.12
+
+[Interior design system](INTERIOR_DESIGN_SYSTEM.md) · [Five-stage evidence](VISUAL_QA.md)
+
+The sales floor, receiving strip and checkout runners use the DepartmentLayout origins. PremiumRoom redraws these finishes beneath the projected actors and keeps pendant supports only on exposed north walls. The v6 facade, loading court, doors, sidewalks, parking and landscaping still derive from the purchased perimeter. Cabinet fading runs separately from the facade cutaway. The model, routing grid, fixture approaches and department purchase order retain their original coordinates. The management map uses the new gondola and till thumbnails.
+
+The fixture art sits under the existing ground-anchored visual nodes. Quantity badges and localized title strips move with those nodes. For the eleven product assignments, deck coordinates, scale and depth rules, see the [fixture specification](INTERIOR_DESIGN_SYSTEM.md).
+
 ## Layout
 
 The purchased indices still refer to the same five DepartmentLayout grid cells. Each cell is 680 × 824 ground units. The bounding rectangle of the final L-shaped block measures 2,040 × 1,648 (1.238 width/depth). The exterior rebuilds from the union of the purchased cells after each purchase and at startup. A department side with a purchased neighbor emits zero facade bays. A facade run ends at the exact next corner. ShopWorld separately rebuilds its collision bodies and aisle grid from the same department topology.

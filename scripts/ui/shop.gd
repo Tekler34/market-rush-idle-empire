@@ -95,8 +95,8 @@ func _ready() -> void:
 	add_child(audio)
 	audio.setup(world.ledger)
 	world.sound_cue.connect(audio.play)
-	add_child(front)
 	front.hide()
+	add_child(front)
 	front.play.connect(_enter_shop)
 	front.language_changed.connect(_toggle_language)
 	front.settings.connect(_front_settings)
@@ -319,6 +319,7 @@ func _management_backdrop(include_controls: bool) -> void:
 func _open_office(page := "staff") -> void:
 	audio.play("open")
 	stick.release()
+	journal.release_page()
 	_management_backdrop(true)
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_ONCE
 	office.open(page)
@@ -326,6 +327,8 @@ func _open_office(page := "staff") -> void:
 
 func _close_office() -> void:
 	if office.visible or journal.visible: audio.play("press")
+	office.release_page()
+	journal.release_page()
 	if at_front:
 		_show_front()
 		return
@@ -335,8 +338,6 @@ func _close_office() -> void:
 	event_button.visible = not event_visible.is_empty()
 	activity.visible = not world.room.overview
 	world.process_mode = Node.PROCESS_MODE_INHERIT
-	journal.image = null
-	journal._clear()
 
 func _visit_wing(index: int) -> void:
 	if at_front: return
@@ -609,6 +610,7 @@ func _notification(what: int) -> void:
 func _open_journal(tab: String) -> void:
 	audio.play("open")
 	stick.release()
+	office.release_page()
 	_management_backdrop(tab!="offline")
 	$ShopView.render_target_update_mode = SubViewport.UPDATE_ONCE
 	journal.open(tab)

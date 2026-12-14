@@ -21,6 +21,18 @@ func setup(store: StoreLedger) -> void:
 	ledger = store
 	build_shell(func() -> void: dismiss_animated(ledger.reduced_motion,dismissed.emit))
 
+func release_page() -> void:
+	clear_offers()
+	clear_tabs()
+	pin.texture = null
+
+func clear_offers() -> void:
+	offers.clear()
+	previews.clear()
+	for c in rows.get_children():
+		rows.remove_child(c)
+		c.queue_free()
+
 func open(page: String) -> void:
 	tab = page
 	training = false
@@ -59,11 +71,7 @@ func refresh(force := false) -> void:
 		return
 	seen_level = ledger.level()
 	seen_money = ledger.money
-	offers.clear()
-	previews.clear()
-	for c in rows.get_children():
-		rows.remove_child(c)
-		c.queue_free()
+	clear_offers()
 	_tabs()
 	var h: Array = HEADERS[tab]
 	var page_name := tr("wardrobe") if tab=="customize" else tr("tab_"+tab)

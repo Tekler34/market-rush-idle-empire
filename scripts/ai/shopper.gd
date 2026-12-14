@@ -29,7 +29,6 @@ var waiting_point := Vector2.ZERO
 var home := 0
 var door := Vector2.ZERO
 const DOOR := DepartmentLayout.ENTRY
-const HEAD := Vector2(510, 603)
 
 func setup(index: int, store: StoreLedger, map: ShopAisles, fronts: Dictionary[String, Vector2]) -> void:
 	ledger = store

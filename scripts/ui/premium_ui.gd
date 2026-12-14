@@ -4,6 +4,19 @@ extends RefCounted
 const ROOT := "res://assets/premium/ui/"
 const GAP := 12
 const NAV_KEYS := ["market","team","upgrade","missions"]
+const DISTRICT := "res://assets/premium/district/"
+
+static func enamel(tint: String, rim: String, radius := 25) -> StyleBoxFlat:
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(tint)
+	panel.set_corner_radius_all(radius)
+	panel.border_color = Color(rim)
+	panel.set_border_width_all(3)
+	panel.shadow_color = Color("#38231840")
+	panel.shadow_size = 5
+	panel.shadow_offset = Vector2(0,4)
+	return panel
+
 static var skins: Dictionary[String, StyleBoxTexture] = {}
 
 static func skin(id: String, margin := 33) -> StyleBoxTexture:
@@ -29,8 +42,8 @@ static func button(node: Button, id: String) -> void:
 	for state: String in ["normal","hover","pressed","disabled","hover_pressed"]:
 		var frame := "pressed" if state in ["pressed","hover_pressed"] else ("disabled" if state=="disabled" else "normal")
 		var surface := skin("buttons/"+id+"_"+frame,39).duplicate() as StyleBoxTexture
-		surface.content_margin_top = 7
-		surface.content_margin_bottom = 7
+		surface.content_margin_top = 0
+		surface.content_margin_bottom = 5
 		if state == "disabled": surface.modulate_color = Color("#495e68")
 		node.add_theme_stylebox_override(state,surface)
 	for state: String in ["font_color","font_disabled_color","font_pressed_color","font_hover_color","font_hover_pressed_color"]:

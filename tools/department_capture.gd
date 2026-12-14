@@ -116,4 +116,7 @@ func run() -> void:
 		await measure(preset)
 	performance_file.close()
 	print("Captured five departments, two camera samples, pool ",world.pool.size())
+	game.queue_free()
+	await process_frame
+	await process_frame
 	quit()

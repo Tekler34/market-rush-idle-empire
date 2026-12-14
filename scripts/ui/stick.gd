@@ -3,6 +3,9 @@ extends Control
 
 signal moved(direction: Vector2)
 signal zoomed(factor: float)
+signal tapped(pixel: Vector2)
+var candidate := false
+var down_ms := 0
 var secondary := -1
 var primary_at := Vector2.ZERO
 var secondary_at := Vector2.ZERO
@@ -22,6 +25,7 @@ func _gui_input(event: InputEvent) -> void:
 				_begin(touch.index,touch.position)
 				primary_at = touch.position
 			elif secondary == -1 and touch.index != finger:
+				candidate = false
 				secondary = touch.index
 				secondary_at = touch.position
 				pinch_span = maxf(primary_at.distance_to(secondary_at),1.0)
@@ -32,7 +36,7 @@ func _gui_input(event: InputEvent) -> void:
 			secondary = -1
 			origin = primary_at
 		elif touch.index == finger:
-			if secondary == -1: release()
+			if secondary == -1: _end(touch.position, touch.canceled)
 			else:
 				finger = secondary
 				secondary = -1
@@ -56,24 +60,34 @@ func _gui_input(event: InputEvent) -> void:
 			if button.pressed and finger == -1:
 				_begin(-2, button.position)
 			elif not button.pressed and finger == -2:
-				release()
+				_end(button.position,false)
 			accept_event()
 	elif event is InputEventMouseMotion and finger == -2:
 		_drag((event as InputEventMouseMotion).position)
 		accept_event()
 
 func _begin(id: int, point: Vector2) -> void:
+	candidate = true
+	down_ms = Time.get_ticks_msec()
 	finger = id
 	origin = point
 	knob = Vector2.ZERO
 	queue_redraw()
 
 func _drag(point: Vector2) -> void:
+	if point.distance_to(origin) > 12: candidate = false
+	if candidate: return
 	knob = (point - origin).limit_length(RADIUS)
 	moved.emit(knob / RADIUS)
 	queue_redraw()
 
+func _end(point: Vector2, canceled: bool) -> void:
+	var tap := candidate and not canceled and point.distance_to(origin) <= 12 and Time.get_ticks_msec()-down_ms < 450
+	release()
+	if tap: tapped.emit(point)
+
 func release() -> void:
+	candidate = false
 	secondary = -1
 	finger = -1
 	knob = Vector2.ZERO

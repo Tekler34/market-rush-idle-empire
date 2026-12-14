@@ -1,3 +1,30 @@
+# v0.4.13-beta · The garden promenade
+
+[First sale on Android, 19.8 s](visual/promenade-0413/android.mp4) · [Opening comparison](visual/promenade-0413/compare-opening.webp) · [Fully expanded comparison](visual/promenade-0413/compare-stage-5.webp)
+
+The left half is the previous 0.4.12 release. The right half is this build. The comparisons scale actual running game frames equally. The scene, lighting and user interface all come from Godot.
+
+## Reference review and iterations
+
+The public Google Play screenshots for [My Mini Mart](https://play.google.com/store/apps/details?id=com.KisekiGames.smart) informed the open paths and quick reading of stock. [Supermarket Village](https://play.google.com/store/apps/details?id=com.codigames.supermarket.village.farm.craft.tycoon) informed the illustrated menu hierarchy and product cues. [Idle Supermarket Tycoon](https://play.google.com/store/apps/details?id=com.codigames.market.idle.tycoon) informed the visual separation of service stations and shoppers. The comparison covers listing images only. Gameplay checks cover Market Rush itself.
+
+1. The old opening framed narrow crossings between similarly spaced fixtures. We widened each cell, staggered cases and put illustrations on the supply racks. An emerald header, short cream objective and new illustrated controls leave the central aisle open. Cherry trees and a parasol terrace frame the store from the outside.
+2. The first route test exposed a notice intercepting the tap on bread. The ticker now ignores touch. The waiting line had a position beside the keeper, so we moved the cashier behind the scanner and separated the queue into return lanes. Employee cards report live assignments and product cards show actual shelf fill. The glass frontage and promenade light up during the existing night discount.
+3. The final Android run verified the three green actions, the paid sale, language switch, team and upgrades, five saved shop sizes, a return from overview and the product gauges. The manager card on short phones needs a vertical scroll. The courtyard remains decorative. The final overview prioritizes the five department locations over reading individual product counts. Owner review remains open.
+
+## Gameplay gallery
+
+| View | Captures |
+| --- | --- |
+| Android tutorial | [Title](visual/promenade-0413/android-front.webp) · [Start](visual/promenade-0413/android-open.webp) · [Pickup](visual/promenade-0413/android-pickup.webp) · [Fill](visual/promenade-0413/android-shelf.webp) · [Payment](visual/promenade-0413/android-paid.webp) · [Restart](visual/promenade-0413/android-recover.webp) |
+| Android overview | [1](visual/promenade-0413/android-stage1.webp) · [2](visual/promenade-0413/android-stage2.webp) · [3](visual/promenade-0413/android-stage3.webp) · [4](visual/promenade-0413/android-stage4.webp) · [5](visual/promenade-0413/android-stage5.webp) · [Follow](visual/promenade-0413/android-floor5.webp) |
+| Android management | [New team](visual/promenade-0413/android-staff.webp) · [Live staff](visual/promenade-0413/android-hired.webp) · [Upgrades](visual/promenade-0413/android-upgrade.webp) · [Stock](visual/promenade-0413/android-products.webp) · [Offline](visual/promenade-0413/android-start2.webp) |
+| 1080 × 1920 desktop | [Opening](visual/promenade-0413/opening.webp) · [Stocked](visual/promenade-0413/stocked.webp) · [Team](visual/promenade-0413/staff-tr.webp) · [Restock](visual/promenade-0413/restock.webp) · [Queue](visual/promenade-0413/rush-queue.webp) |
+| Site | [Terrace](visual/promenade-0413/terrace.webp) · [Crossing](visual/promenade-0413/parking.webp) · [Night](visual/promenade-0413/evening.webp) · [Night overview](visual/promenade-0413/evening-map.webp) |
+| 1080 × 2400 desktop | [Training](visual/promenade-0413/tr-training.webp) · [Upgrades](visual/promenade-0413/en-upgrade.webp) · [Products](visual/promenade-0413/tr-product.webp) · [Missions](visual/promenade-0413/tr-missions.webp) |
+
+For desktop captures set `MARKET_CAPTURE_DIR` outside the project. Run `tools/environment_capture.gd -- --profile`, `tools/interior_capture.gd -- --evening` and `tools/management_capture.gd -- --tall` via Godot's script flag. The tools use isolated progress, forced event selection and controlled camera positions for inspection, including exterior close-ups. The Android video follows the existing initial save. Android stages 1–5 below the tutorial use the isolated desktop saves to inspect department layouts.
+
 # v0.4.12-beta · Interior review
 
 **Awaiting owner review.** The left half of each comparison shows v0.4.11, the right half v0.4.12. Both sides come from the interactive shop. No concept pixels or mock panels have been composited over gameplay.

@@ -106,7 +106,7 @@ func build_shell(on_close: Callable) -> void:
 	bind_press(close)
 	close.pressed.connect(on_close)
 	column.add_child(buttons)
-	buttons.add_theme_constant_override("separation",6)
+	buttons.add_theme_constant_override("separation",8)
 	column.add_child(feedback)
 	label_style(feedback,18,SECONDARY)
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -122,7 +122,8 @@ func build_shell(on_close: Callable) -> void:
 
 func header(color: String,art: String,heading: String,detail: String) -> void:
 	fascia.add_theme_stylebox_override("panel",surface("header_"+color,16))
-	pin.texture = load(art)
+	var emblem: String = {"blue":"team","gold":"upgrade","green":"market","purple":"missions"}.get(color,"")
+	pin.texture = load("res://assets/premium/district/"+emblem+".webp" if not emblem.is_empty() and (not art.contains("art/badges/") or art.ends_with("/sales.tres")) else art)
 	title.text = heading
 	subtitle.text = detail
 	close.tooltip_text = tr("j_back")
@@ -139,7 +140,7 @@ func add_tab(caption: String,selected: bool,callback: Callable) -> void:
 	b.text = caption
 	b.toggle_mode = true
 	b.button_pressed = selected
-	b.custom_minimum_size.y = 58
+	b.custom_minimum_size.y = 65
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_theme_font_size_override("font_size",20)

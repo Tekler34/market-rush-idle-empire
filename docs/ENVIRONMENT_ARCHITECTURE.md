@@ -1,5 +1,9 @@
 # The Market Rush building and its street
 
+## Garden promenade · v0.4.13
+
+A paved garden terrace follows the south row's exposed east edge. Its parasols, bicycle parking, flower boxes and cherry trees move away from purchased space on expansion. The road crossing leads to the fixed glass entrance. Lights on the public paths and the shop facade respond to the existing night discount. Reduced motion switches them immediately. Exterior props remain scenery. The [floor plan](MAP_EXPANSION_ARCHITECTURE.md) defines actual shopping, service and walking positions.
+
 ## Interior connection · v0.4.12
 
 [Interior design system](INTERIOR_DESIGN_SYSTEM.md) · [Five-stage evidence](VISUAL_QA.md)
@@ -10,9 +14,9 @@ The fixture art sits under the existing ground-anchored visual nodes. Quantity b
 
 ## Layout
 
-The purchased indices still refer to the same five DepartmentLayout grid cells. Each cell is 680 × 824 ground units. The bounding rectangle of the final L-shaped block measures 2,040 × 1,648 (1.238 width/depth). The exterior rebuilds from the union of the purchased cells after each purchase and at startup. A department side with a purchased neighbor emits zero facade bays. A facade run ends at the exact next corner. ShopWorld separately rebuilds its collision bodies and aisle grid from the same department topology.
+The purchased indices still refer to the same five DepartmentLayout grid cells. Each cell is 756 × 936 ground units. The bounding rectangle of the final L-shaped block measures 2,268 × 1,872 (1.212 width/depth). The exterior rebuilds from the union of the purchased cells after each purchase and at startup. A department side with a purchased neighbor emits zero facade bays. A facade run ends at the exact next corner. ShopWorld separately rebuilds its collision bodies and aisle grid from the same department topology.
 
-PremiumRoom owns the ground pass. MarketDistrict owns the outdoor set and facade instances under Actors so they can sort against moving characters. A rebuild removes the previous set from the tree before inserting the next. The permanent main entrance spans x=109…265 on the initial south wall at y=824. The physical apron extends to y=864. Customers enter and leave at (187,832). Their chosen department still determines their shopping list and checkout lane. The route watchdog resets when a customer reaches a waypoint. A stationary customer still times out, while a moving customer can traverse a long cross-store route.
+PremiumRoom owns the ground pass. MarketDistrict owns the outdoor set and facade instances under Actors so they can sort against moving characters. A rebuild removes the previous set from the tree before inserting the next. The permanent main entrance spans x=109…265 on the initial south wall at y=936. The physical apron extends to y=976. Customers enter and leave at (187,944). Their chosen department still determines their shopping list and checkout lane. The route watchdog resets when a customer reaches a waypoint. A stationary customer still times out, while a moving customer can traverse a long cross-store route.
 
 ## Facades, receiving and the forecourt
 

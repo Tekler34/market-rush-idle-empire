@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.4.13-beta · Playability review
+
+Try a first sale using only the three contextual actions, walk between the service banks, then check a queue and the [garden in the evening](visual/promenade-0413/evening.webp). Review the [comparison frames](VISUAL_QA.md) before merging. Next technical priorities are lowering overview draw calls, repeating constrained-device memory and thermal measurements and verifying physical touch targets. Keep pricing, staff costs and customer caps fixed during review.
+
 ## v0.4.12-beta · Owner visual gate
 
 Review the [interior comparisons and Android clip](VISUAL_QA.md) for cabinet scale, sign legibility, bakery upgrade and stock visibility at a crowded checkout. Decide how closely the longer reference wall runs and signage should be reproduced. Before a release decision, isolate the [Android PSS increase](MEMORY_OPTIMIZATION.md), repeat long menu and background cycles on constrained hardware, investigate the intermittent engine exit warning and check the SwiftShader uniform limit. Physical Android, iOS and thermal testing remain pending. Hold the feature branch for review.

@@ -23,15 +23,15 @@ func run() -> void:
 	await wait_frames(80)
 	await photo("stage-1")
 	world.room.overview = false
-	world.keeper.position = Vector2(192,688)
+	world.keeper.position = Vector2(192,DepartmentLayout.CELL.y-136)
 	await wait_frames(90)
 	await photo("storefront")
 	world.keeper.position = DepartmentLayout.ENTRY
 	await wait_frames(90)
 	await photo("glass-entrance")
 	# Inspect the public realm with the real camera basis; keep actors and HUD live.
-	for subject: String in ["parking","delivery","landscaping"]:
-		var feet: Vector2 = {"parking":Vector2(275,1000),"delivery":world.room.district.dock+Vector2(0,-40),"landscaping":Vector2(-75,550)}[subject]
+	for subject: String in ["parking","delivery","landscaping","terrace"]:
+		var feet: Vector2 = {"parking":Vector2(275,DepartmentLayout.CELL.y+176),"delivery":world.room.district.dock+Vector2(0,-40),"landscaping":Vector2(-75,550),"terrace":Vector2(DepartmentLayout.CELL.x+160,488)}[subject]
 		await exterior_photo(subject,feet)
 	if "--first-pass" in OS.get_cmdline_user_args():
 		quit()
@@ -73,6 +73,9 @@ func run() -> void:
 		game.call("_close_office")
 		game.call("_notice","mission","move")
 		await photo("notification-"+language)
+	game.queue_free()
+	await process_frame
+	await process_frame
 	quit()
 
 func exterior_photo(subject: String,feet: Vector2) -> void:

@@ -61,8 +61,8 @@ func run() -> void:
 	await step(72)
 	expect(ledger.carried.is_empty() and world.guide == "serve", "stock bread shelf through proximity")
 	await move_to(Vector2(330, 251))
-	await move_to(Vector2(330, 603))
-	await move_to(Vector2(510, 606))
+	await move_to(Vector2(330, ShopRules.lane_head(0).y))
+	await move_to(ShopRules.lane_head(0) + Vector2(0,3))
 	for i in range(600):
 		if ledger.sales > 0:
 			break
@@ -72,7 +72,7 @@ func run() -> void:
 	expect(first_seconds <= 30, "first sale within 30 simulated seconds")
 	print("First sale after %.2f simulated seconds. Wallet %d." % [first_seconds, ledger.money])
 	# Route all the way back to the bakery and collide with its front edge.
-	await move_to(Vector2(330, 605))
+	await move_to(Vector2(330, ShopRules.lane_head(0).y+2))
 	await move_to(Vector2(330, 250))
 	await move_to(Vector2(515, 250))
 	Input.action_press("ui_up")
@@ -123,16 +123,16 @@ func click_button(at: Vector2) -> void:
 func trade_until_goal() -> void:
 	var begin := frames
 	for trip in range(5):
-		for y: int in [245, 443]:
+		for y: int in [int(world.shelf_points.bread.y), int(world.shelf_points.milk.y)]:
 			await move_to(Vector2(330, world.keeper.position.y))
 			await move_to(Vector2(330, y))
 			await move_to(Vector2(124, y))
 			await step(100)
 			await move_to(Vector2(515, y))
 			await step(103)
-		await move_to(Vector2(330, 443))
-		await move_to(Vector2(330, 603))
-		await move_to(Vector2(510, 603))
+		await move_to(Vector2(330, world.shelf_points.milk.y))
+		await move_to(Vector2(330, ShopRules.lane_head(0).y))
+		await move_to(ShopRules.lane_head(0))
 		for i in range(1500):
 			if world.ledger.sales >= 10:
 				break

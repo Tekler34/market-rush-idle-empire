@@ -1,5 +1,13 @@
 # Market Rush: Idle Empire
 
+## v0.4.13-beta · Walk to a fixture
+
+Tap a crate, shelf or checkout to walk to its work spot. Tap the green action beside the queue for the suggested next stop. A drag or movement key takes over immediately. The first sale can be made by collecting bread, stocking its rack and serving the first customer. Each department has 26% more floor area. Visit the terrace in overview, check the team's live duties and see the lights turn on during the night discount.
+
+[Android gameplay](docs/visual/promenade-0413/android.mp4) · [Before and after](docs/visual/promenade-0413/compare-opening.webp) · [Gallery](docs/VISUAL_QA.md) · [Floor plan](docs/MAP_EXPANSION_ARCHITECTURE.md) · [QA and local build](docs/PROGRESS.md)
+
+Add `godot --headless --fixed-fps 60 --script res://tests/promenade.gd` to the earlier suites. This preview preserves schema 4. Android debug distribution is local pending review.
+
 ## v0.4.12-beta · Store interior
 
 The bakery, cold cases, produce stands, grocery displays, receiving racks and checkouts now use modular artwork with real per-slot stock. The five-stage market retains the existing customers, economy, management screens and schema-4 saves. Android debug delivery is local. Owner review is pending. The previous Android low-memory risk remains open.

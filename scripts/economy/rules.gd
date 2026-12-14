@@ -15,12 +15,21 @@ const FLOAT_CASH := 16
 
 static func lane_head(wing: int) -> Vector2:
 	# The last two lanes meet on the same front concourse.
-	var local_x := 108 if wing == 4 else (594 if wing == 3 else 510)
-	return DepartmentLayout.origin(wing) + Vector2(local_x,603)
+	return DepartmentLayout.origin(wing) + DepartmentLayout.LANES[wing]
+
+static func cashier_station(wing: int) -> Vector2:
+	# Behind the scanner, separate from both the player and the waiting line.
+	return lane_head(wing) + Vector2(28,-144)
 
 static func queue_spot(wing: int, slot: int) -> Vector2:
+	var head := lane_head(wing)
+	if slot <= 0: return head
+	# The former first waiting position occupied the cashier's station.
+	# Leave that edge free, then snake back through the front concourse.
 	var direction := 1 if wing == 4 else -1
-	return lane_head(wing) + Vector2(direction*51*(slot%8),34*mini(1,floori(slot/8.0)))
+	var column := (slot-1)%6
+	if slot > 6: column = 5-column
+	return head + Vector2(direction*66*column,84 if slot <= 6 else 166)
 
 static func level_for(xp: int) -> int:
 	var result := 1

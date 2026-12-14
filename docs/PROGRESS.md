@@ -1,3 +1,28 @@
+# v0.4.13-beta · Wider aisles and tap navigation
+
+[Before and after](visual/promenade-0413/compare-opening.webp) · [Android first sale](visual/promenade-0413/android.mp4) · [Gameplay gallery](VISUAL_QA.md) · [Department geometry](MAP_EXPANSION_ARCHITECTURE.md)
+
+**Playability.** Cells grow from 680 × 824 to 756 × 936, adding 26.3% floor area per department. The return queue, separate cashier position, staggered fixtures and 416-unit cross aisle use the physical navigation grid. A tap on a fixture or a suggested action steers the keeper to a work point. Joystick and keyboard override the route. Entering management suspends manual interaction. Night lighting, terrace planting, new signage, illustrated controls, staff activity and stock gauges use existing save data. The ten personalities, 5 / 7 / 9 / 11 / 13 limits, progression, prices and save schema 4 remain intact.
+
+**Changes.** New `assets/premium/district/`, `tools/district_import.gd`, `scripts/gameplay/walk_route.gd` and `tests/promenade.gd`. Updated department layout, shop world, player, worker, shopper, lane geometry, district, premium room and fixture views. Updated storefront, shop, management sheet, office, department plan, premium styles, stick, translations and project/export versions. The shift and department tests use the new coordinates. Department, environment and interior capture tools generate the [review evidence](visual/promenade-0413/). README, roadmap, asset provenance, QA and architecture notes accompany the build.
+
+**Godot 4.5.1 Compatibility.** The unchanged checkout passed 6,186 checks in 15 suites. After import, all 16 suites exited successfully, with 7,132 counted checks and a separate 246.9-second playable shift. No warnings or errors appeared in the final verbose test logs. The 525 new promenade checks cover projected taps, payment, cancellation, cross-store routes, lane spacing, staff duties, stock gauges, sprites and reduced-motion lights. Touch simulation reached one sale in 11.15 seconds with a balance of 247. The keyboard shift took 11.68 seconds to the first sale and recovered to ten sales in another 65.1 seconds. Layout tests include 720 × 1280, 1080 × 1920, 1080 × 2400, 1179 × 2556 and 1440 × 3200. An intermediate capture reported two resources at shutdown. The final capture scripts now release the scene before exit and completed cleanly.
+
+| Fixed seed 17, 450 simulated seconds | v0.4.12 | v0.4.13 |
+| --- | ---: | ---: |
+| Automatic receipts | 53 | 51 |
+| Revenue | 1,886 | 1,960 |
+| Available stock | 78 | 78 |
+| Estimated one-hour offline net | 4,260 | 4,250 |
+
+Run `godot --headless --fixed-fps 60 --script res://tools/route_benchmark.gd` on both revisions. A single deterministic run measures route and basket differences. It cannot establish a general revenue improvement. No economic parameters were adjusted.
+
+**Performance.** [Windows measurements](visual/promenade-0413/desktop-profile.csv) cover each stage in overview with four employees, the existing customer cap and the rush event. On a GeForce RTX 4060 Ti, 1080 × 1920, 180 timed frames per stage after 30 warm-up frames, medians were 16.66–16.67 ms and p95 ranged from 16.85 to 17.17 ms. Stage five world draws rose from [447](visual/interior-0412/desktop-0412.csv) to 639 and texture memory rose from 89,873,565 to 93,620,391 bytes. The richer exterior costs more to draw. Device performance remains open.
+
+**Android.** Debug build `org.marketrush.idleempire` 0.4.13 (13), arm64-v8a and x86_64, 89,644,247 bytes. Export, installed base and Windows Desktop copy of `market-rush-v0.4.13-beta.apk` shared SHA-256 `24c65daf36d1f018eed8ecceb86393823594b7e04034717cc3921e6a1f0189b9`. Local distribution only. Android 17 API 37, MarketRushQA x86_64, 2,048 MB requested RAM, host graphics, 720 × 1280 override and airplane mode. The update over 0.4.12 retained the existing shop. After one manual sale, Home, force-stop and restart, both slots retained one sale, 247 coins and Turkish. All five isolated stage saves loaded and retained their department count. The last stage started at 603 sales and ended at 609 including offline settlement. Both original emulator slots were restored byte for byte. [PSS snapshots](visual/promenade-0413/android.csv) ranged from 196,511 to 220,576 KiB in the five overviews. These short checks cannot rule out long-session memory pressure.
+
+**Next.** Await owner review on the feature branch. Investigate overview batching and the existing memory and SwiftShader issues before a release. Physical phones, iOS, thermal stability and sustained mobile frame rate remain unverified.
+
 # v0.4.12-beta · Supermarket interior and memory investigation
 
 The eleven product IDs now use eight empty fixture designs plus separate receiving, checkout and pendant art. Product facings track the real stock of each cabinet. The bread display changes after the existing shelf upgrade. Cabinet cutaways, localized signs, floor finishes and a wider opening view preserve the five purchased cells and the v6 exterior. The v7 management sheets release hidden content. Character resources load on demand. Economy and AI tables, customer caps 5 / 7 / 9 / 11 / 13, the ten personalities and schema 4 are unchanged.

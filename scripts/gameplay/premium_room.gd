@@ -47,28 +47,36 @@ func _draw() -> void:
 		if finish == "luxury": tint *= Color("#fff2d0")
 		draw_texture_rect(ceramic,Rect2(Vector2.ZERO,DepartmentLayout.CELL),true,tint)
 		# An inset wood band connects receiving stations. The colored tile strip marks the tills.
-		draw_texture_rect(boards,Rect2(30,82,192,390),true,Color("#f3e2c7"))
-		draw_line(Vector2(227,81),Vector2(227,474),Color("#aa916c"),3,true)
-		draw_line(Vector2(232,81),Vector2(232,474),Color("#ecdbc2"),3,true)
-		# Timber belongs to the bakery and farm stand. Cool tile picks out the cold bays.
-		var bay_left := 333.0 if i in [1,4] else 397.0
-		var upper_finish := boards if i in [0,1,2] else ceramic
-		draw_texture_rect(upper_finish,Rect2(bay_left,85,222,173),true,tint)
-		var lower_tint := Color("#def1fa") if i < 2 else tint
-		draw_texture_rect(ceramic,Rect2(bay_left,258,222,213),true,lower_tint)
-		draw_texture_rect(ceramic,Rect2(0,577,680,65),true,tint.darkened(0.08))
+		var service_depth := 545 if i == 2 else 433
+		draw_texture_rect(boards,Rect2(25,78,201,service_depth),true,Color("#ffe7c1"))
+		draw_line(Vector2(226,78),Vector2(226,78+service_depth),Color("#ac744c"),4,true)
+		draw_line(Vector2(232,78),Vector2(232,78+service_depth),Color("#fff9da"),4,true)
+		for slot in range(ShopRules.WINGS[i].size()):
+			var anchor := DepartmentLayout.anchor(i,slot)-start
+			var product: String = ShopRules.WINGS[i][slot]
+			var warm := product in ["bread","fruit","vegetables","coffee","chocolate"]
+			var patch := Rect2(anchor-Vector2(116,86),Vector2(232,145))
+			draw_texture_rect(boards if warm else ceramic,patch,true,Color("#ffedcd") if warm else Color("#c5e7f8"))
+			draw_line(patch.position+Vector2(0,patch.size.y),patch.end,Color("#bb8953") if warm else Color("#89b7bb"),3,true)
+		draw_texture_rect(ceramic,Rect2(0,712,DepartmentLayout.CELL.x,194),true,tint.lightened(0.24))
 		var lane := ShopRules.lane_head(i)-start
 		var left := clampf(lane.x-122,26,DepartmentLayout.CELL.x-247)
-		draw_texture_rect(pavement,Rect2(left,496,221,88),true,Color("#eadfd3"))
+		draw_texture_rect(pavement,Rect2(left,lane.y-124,221,119),true,Color("#eadfd3"))
 		if i == 0:
-			draw_texture_rect(boards,Rect2(122,757,130,42),true)
+			draw_texture_rect(boards,Rect2(122,DepartmentLayout.CELL.y-87,130,80),true)
 		if i == reveal_index and reveal_progress < 1.0:
 			var covered := Rect2(Vector2(0,DepartmentLayout.CELL.y*reveal_progress),DepartmentLayout.CELL*Vector2(1,1.0-reveal_progress))
 			draw_texture_rect(pavement,covered,true)
 			draw_line(covered.position,covered.position+Vector2(covered.size.x,0),Color("#ffc759"),7,true)
-		for j in range(5):
-			var place := ShopRules.queue_spot(i,j) - start
-			draw_line(place+Vector2(0,-8),place+Vector2(0,8),Color("#958464"),2.0,true)
+		# A low-contrast runner marks the bend in the queue without blocking exits.
+		var first := ShopRules.queue_spot(i,1)-start
+		var last := ShopRules.queue_spot(i,6)-start
+		var mat := Rect2(minf(first.x,last.x)-26,first.y-27,382,54)
+		draw_texture_rect(pavement,mat,true,Color("#87ab9e"))
+		for j in range(1,7):
+			var place := ShopRules.queue_spot(i,j)-start
+			var side := 1 if i == 4 else -1
+			draw_polyline(PackedVector2Array([place+Vector2(side*6,-10),place+Vector2(-side*4,0),place+Vector2(side*6,10)]),Color("#f8efca"),3.4,true)
 		for pane in [1,3,6]:
 			draw_texture_rect(PENUMBRA,Rect2(pane*85-49,76,197,205),false,Color(1.0,0.94,0.77,0.36))
 
@@ -153,8 +161,8 @@ func track(view: Viewport, feet: Vector2, delta: float, calm: bool) -> void:
 	var zoom_target := clampf(display.x/575.0,1.0,1.65)*magnification
 	# Give the checkout and both supply racks room in the introductory view.
 	if sections == 1:
-		zoom_target *= 0.93
-		focus.x = lerpf(focus.x,projected_area.get_center().x,0.34)
+		zoom_target *= 0.86
+		focus.x = lerpf(focus.x,projected_area.get_center().x,0.58)
 	# Limit drift over the exterior while keeping edge fixtures safely inside the HUD.
 	var inset := (display*Vector2(0.23,0.18)/zoom_target).min(projected_area.size*0.42)
 	focus = focus.clamp(projected_area.position+inset,projected_area.end-inset)
@@ -195,6 +203,7 @@ func track(view: Viewport, feet: Vector2, delta: float, calm: bool) -> void:
 			fixture.category_sign.visible = not overview
 		var nearby := feet.distance_squared_to(fixture.position) < 155*155
 		label.visible = not overview and (fixture.highlighted or nearby)
+		if fixture.delivery_icon: fixture.delivery_icon.visible = not overview
 		if fixture.kind == ShopFixture.Kind.TILL:
 			fixture.lane_sign.visible = not label.visible
 	for actor in walkers:

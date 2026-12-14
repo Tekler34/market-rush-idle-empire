@@ -13,10 +13,52 @@ var beds: Array[Rect2] = []
 var entry: MarketFacadeBay
 var dock: Vector2
 var sensor_time := 0.0
+var evening := false
+var lights := Node2D.new()
+var glow: GradientTexture2D
+var transition: Tween
+
+# The existing night-discount event switches on the garden and entrance lamps.
+# All of them reuse one soft 96px falloff texture.
+func set_evening(enabled: bool, calm: bool) -> void:
+	if enabled == evening and not (calm and transition and transition.is_running()): return
+	evening = enabled
+	if transition: transition.kill()
+	var dusk := Color("#6877ac") if enabled else Color.WHITE
+	var glow_alpha := 1.0 if enabled else 0.0
+	if calm:
+		self_modulate = dusk
+		lights.modulate.a = glow_alpha
+		return
+	transition = create_tween().set_parallel()
+	transition.tween_property(self,"self_modulate",dusk,0.7)
+	transition.tween_property(lights,"modulate:a",glow_alpha,0.55)
+
+func _lamp(feet: Vector2, height: float, width: float) -> void:
+	if not glow:
+		glow = GradientTexture2D.new()
+		glow.width = 96
+		glow.height = 96
+		glow.fill = GradientTexture2D.FILL_RADIAL
+		glow.fill_from = Vector2(0.5,0.5)
+		glow.fill_to = Vector2(1,0.5)
+		glow.gradient = Gradient.new()
+		glow.gradient.offsets = PackedFloat32Array([0,0.18,0.55,1])
+		glow.gradient.colors = PackedColorArray([Color("#fffcd8ed"),Color("#ffe478ae"),Color("#ffa8283d"),Color("#ff9c1600")])
+	var halo := Sprite2D.new()
+	halo.texture = glow
+	var transform_back := PremiumRoom.VIEW.affine_inverse()
+	halo.transform = Transform2D(transform_back.x,transform_back.y,feet+transform_back*Vector2(0,-height)).scaled_local(Vector2.ONE*width/96.0)
+	lights.add_child(halo)
 
 func rebuild(actors: Node2D, sections: int) -> void:
 	count = sections
-	if outside.get_parent() == null: actors.add_child(outside)
+	if outside.get_parent() == null:
+		actors.add_child(outside)
+		actors.add_child(lights)
+		lights.z_index = 2750
+		lights.modulate.a = 0.0
+	for halo in lights.get_children(): halo.free()
 	for child in outside.get_children():
 		outside.remove_child(child)
 		child.queue_free()
@@ -33,7 +75,7 @@ func rebuild(actors: Node2D, sections: int) -> void:
 			if side == Vector2i.RIGHT: start.x += DepartmentLayout.CELL.x
 			var length := DepartmentLayout.CELL.x if side.y != 0 else DepartmentLayout.CELL.y
 			var cuts := PackedFloat32Array([0,length*0.25,length*0.5,length*0.75,length])
-			if side == Vector2i.DOWN and index == 0: cuts = PackedFloat32Array([0,109,265,407,545,680])
+			if side == Vector2i.DOWN and index == 0: cuts = PackedFloat32Array([0,109,265,429,593,length])
 			for i in range(cuts.size()-1):
 				var kind := "shopfront" if side==Vector2i.DOWN else "bay"
 				if index==0 and side==Vector2i.DOWN and i==1: kind="entry"
@@ -43,39 +85,74 @@ func rebuild(actors: Node2D, sections: int) -> void:
 				bay.build(start+along*cuts[i],start+along*cuts[i+1],kind,side==Vector2i.DOWN or side==Vector2i.LEFT,index if side==Vector2i.UP and i==2 else -1)
 				bays.append(bay)
 				if kind=="entry": entry=bay
-				if kind=="dock": dock=start+along*85
-			if side==Vector2i.DOWN:
-				_prop("decorations/planter_flowers",start+Vector2(29,48),34)
-				_prop("decorations/bench_wood",start+Vector2(443,52),63)
-				_prop("decorations/lamp_street",start+Vector2(596,66),24)
-			if side==Vector2i.DOWN:
-				beds.append(Rect2(start+Vector2(497,84),Vector2(152,52)))
-				_prop("decorations/tree_round",start+Vector2(615,121),85)
-				_prop("decorations/planter_flowers",start+Vector2(549,116),52)
+				if kind=="dock": dock=start+along*length*0.125
+			if side == Vector2i.DOWN:
+				# Keep a clear path through the entrance and the crosswalk.
+				_prop("district/flowers",start+Vector2(37,56),55)
+				_prop("decorations/bench_wood",start+Vector2(458,55),67)
+				_prop("decorations/lamp_street",start+Vector2(548,53),30)
+				_lamp(start+Vector2(548,53),78,127)
+				for x in [37,301,660]: _lamp(start+Vector2(x,3),56,112)
+				_prop("district/bicycle",start+Vector2(646,63),81)
+				if index != 0:
+					_prop("district/flowers",start+Vector2(311,56),53)
+					_prop("decorations/tree_round",start+Vector2(107,80),95)
+			if side == Vector2i.RIGHT:
+				beds.append(Rect2(start+Vector2(81,0),Vector2(115,DepartmentLayout.CELL.y)))
+				for k in range(5):
+					var gap := Vector2(141,102+178*k)
+					_prop("district/cherry" if k%2==0 else "decorations/tree_round",start+gap,122)
+					_prop("decorations/shrub_tall",start+gap+Vector2(-26,36),43)
+					_prop("district/flowers",start+gap+Vector2(-34,91),59)
+			if side == Vector2i.UP:
+				# Separate the service lane from a planted northern avenue.
+				beds.append(Rect2(start+Vector2(0,-398),Vector2(DepartmentLayout.CELL.x,136)))
+				for k in range(5):
+					_prop("district/cherry" if k%3==0 else "decorations/tree_round",start+Vector2(70+150*k,-300),120)
+					_prop("decorations/shrub_tall",start+Vector2(25+150*k,-267),43)
+				if index != (2 if count >= 3 else 0):
+					_prop("district/flowers",start+Vector2(472,-30),72)
 			if side==Vector2i.LEFT:
-				beds.append(Rect2(start+Vector2(-147,90),Vector2(79,577)))
-				for y in [119,225,313,411,509,617]:
+				beds.append(Rect2(start+Vector2(-147,90),Vector2(79,755)))
+				for y in [119,225,313,411,509,617,704,800]:
 					_prop("decorations/shrub_tall",start+Vector2(-116,y),30)
 				for y in [250,454]:
 					_prop("decorations/planter_flowers",start+Vector2(-89,y),39)
-				_prop("decorations/tree_round",start+Vector2(-114,185),85)
+				_prop("district/cherry",start+Vector2(-114,185),115)
 				_prop("decorations/planter_flowers",start+Vector2(-89,204),38)
-				_prop("decorations/tree_round",start+Vector2(-114,617),78)
+				_prop("district/cherry",start+Vector2(-114,667),118)
 	# Opposite the public curb, planted islands frame the parking court.
-	for x in [-145,690]:
-		beds.append(Rect2(x-44,972,83,147))
-		_prop("decorations/tree_round",Vector2(x,1039),81)
-		_prop("decorations/plant_broadleaf",Vector2(x+8,1097),38)
-	for x in [130,390,650]:
-		_prop("decorations/tree_round",dock+Vector2(x,-273),86)
-		_prop("decorations/shrub_tall",dock+Vector2(x-36,-260),35)
-	_prop("environment/blue_car",Vector2(26,1079),109)
-	_prop("environment/yellow_car",Vector2(490,1080),101)
+	var front := DepartmentLayout.CELL.y
+	for x in [-108,727]:
+		beds.append(Rect2(x-44,front+147,88,148))
+		_prop("district/cherry",Vector2(x,front+238),129)
+		_prop("district/flowers",Vector2(x+8,front+284),63)
+	_prop("environment/blue_car",Vector2(40,front+256),109)
+	_prop("environment/yellow_car",Vector2(502,front+256),101)
+	if count >= 2:
+		_prop("environment/blue_car",Vector2(957,front+254),108)
+		_prop("environment/yellow_car",Vector2(1200,front+254),102)
+	# Permanent pedestrian garden beside the easternmost ground-floor wall.
+	var garden := Vector2(DepartmentLayout.CELL.x*mini(2,count)+318,338)
+	for i in range(3):
+		var spot := garden + Vector2(0,220*i)
+		_prop("district/terrace",spot,125)
+		_prop("district/flowers",spot+Vector2(87,34),61)
+		_prop("decorations/lamp_street",spot+Vector2(128,-83),32)
+		_lamp(spot+Vector2(128,-83),84,151)
+		_prop("district/cherry",spot+Vector2(225,-15),133)
+	_prop("district/bicycle",garden+Vector2(28,576),85)
+	# A continuous planted verge on the opposite side of the road.
+	for i in range(-2,ceili(DepartmentLayout.bounds(count).end.x/230.0)+3):
+		var x := 230*i
+		if x > 42 and x < 276: continue
+		_prop("decorations/tree_round",Vector2(x,front+690),124)
+		_prop("district/flowers",Vector2(x+86,front+676),73)
 	_prop("environment/delivery_truck",dock+Vector2(0,-107),162)
 	_prop("delivery/pallet_loaded",dock+Vector2(137,-44),55)
 	_prop("delivery/cartons_stacked",dock+Vector2(190,-42),46)
-	for x in [317,342,367]: _prop("decorations/cart_shopping",Vector2(x,870),41)
-	for x in [82,284]: _prop("decorations/bollard_safety",Vector2(x,892),14)
+	for x in [317,342,367]: _prop("decorations/cart_shopping",Vector2(x,front+46),41)
+	for x in [82,284]: _prop("decorations/bollard_safety",Vector2(x,front+68),14)
 	queue_redraw()
 
 func _prop(id: String, feet: Vector2, width: float) -> void:
@@ -83,7 +160,7 @@ func _prop(id: String, feet: Vector2, width: float) -> void:
 	if index>=0 and index<count: return
 	placements.append(feet)
 	var sprite := Sprite2D.new()
-	var ext := ".tres" if id.begins_with("environment/") else ".png"
+	var ext := ".tres" if id.begins_with("environment/") else (".webp" if id.begins_with("district/") else ".png")
 	sprite.texture = load("res://assets/premium/"+id+ext)
 	sprite.centered = false
 	sprite.offset = Vector2(-sprite.texture.get_width()*0.5,-sprite.texture.get_height())
@@ -109,13 +186,27 @@ func update_sensors(walkers: Array[Node2D],delta: float,calm: bool) -> void:
 func _draw() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	draw_texture_rect(GRASS,Rect2(-4500,-4800,12800,10300),true)
-	var front := DepartmentLayout.bounds(count).end.x if count>0 else 680.0
-	draw_texture_rect(ROAD,Rect2(-4800,1120,14500,242),true)
-	draw_texture_rect(ROAD,Rect2(-330,-3000,163,4500),true)
-	draw_texture_rect(ROAD,Rect2(-255,901,front+330,279),true)
-	draw_texture_rect(ROAD,Rect2(-250,dock.y-224,dock.x+580,225),true)
+	var front := DepartmentLayout.CELL.x*mini(2,count)
+	var street := DepartmentLayout.CELL.y
+	draw_texture_rect(PAVERS,Rect2(front+156,168,350,768),true,Color("#fee5c2"))
+	draw_texture_rect(ROAD,Rect2(-4800,dock.y-600,14500,191),true)
+	var ring := DepartmentLayout.bounds(count).end.x+667
+	draw_texture_rect(ROAD,Rect2(ring,-4200,205,8500),true)
+	draw_texture_rect(PAVERS,Rect2(front+75,street-60,ring-front-76,180),true)
+	draw_texture_rect(PAVERS,Rect2(-4800,street+538,14500,101),true)
+	draw_texture_rect(PAVERS,Rect2(137,street+538,100,2000),true)
+	draw_texture_rect(ROAD,Rect2(-4800,street+296,14500,242),true)
+	draw_texture_rect(ROAD,Rect2(-330,-4200,163,8500),true)
+	draw_texture_rect(ROAD,Rect2(-255,street+77,front+330,279),true)
+	draw_texture_rect(ROAD,Rect2(-250,dock.y-224,DepartmentLayout.CELL.x+250,225),true)
 	for i in range(-26,50):
-		draw_line(Vector2(i*148,1242),Vector2(i*148+70,1242),MARK,4,true)
+		var x := i*148
+		if x < 102 or x > 296:
+			draw_line(Vector2(x,street+418),Vector2(x+70,street+418),MARK,4,true)
+		draw_line(Vector2(x,dock.y-506),Vector2(x+70,dock.y-506),MARK,4,true)
+		if x > street+535 or x+72 < street+296:
+			for lane_x in [-251,ring+103]:
+				draw_line(Vector2(lane_x,x),Vector2(lane_x,x+72),MARK,4,true)
 	for i in range(count):
 		var r := Rect2(DepartmentLayout.origin(i),DepartmentLayout.CELL)
 		draw_texture_rect(PAVERS,r.grow(78),true)
@@ -129,20 +220,20 @@ func _draw() -> void:
 	for i in range(-1,ceili(front/114.0)):
 		var x := i*114.0
 		if x>100 and x<265: continue
-		draw_line(Vector2(x,920),Vector2(x,1100),MARK,3,true)
-		draw_line(Vector2(x-35,932),Vector2(x-8,932),Color("#d9b36c"),7,true)
+		draw_line(Vector2(x,street+96),Vector2(x,street+276),MARK,3,true)
+		draw_line(Vector2(x-35,street+108),Vector2(x-8,street+108),Color("#d9b36c"),7,true)
 	for bed in beds:
 		draw_texture_rect(PAVERS,bed.grow(6),true)
 		draw_texture_rect(GRASS,bed,true,Color("#b5cd94"))
-	for y in range(912,1158,31):
+	for y in range(int(street)+88,int(street)+530,31):
 		draw_rect(Rect2(138,y,99,15),MARK)
 	# Cart-corral rails and the clear transfer aisle are attached to the forecourt.
-	for y in [846,885]:
+	for y in [street+22,street+61]:
 		draw_line(Vector2(298,y),Vector2(392,y),Color("#657977"),5,true)
 		draw_line(Vector2(298,y-2),Vector2(392,y-2),Color("#c4d2ca"),2,true)
-	draw_line(Vector2(392,846),Vector2(392,885),Color("#657977"),4,true)
+	draw_line(Vector2(392,street+22),Vector2(392,street+61),Color("#657977"),4,true)
 	for i in range(7):
-		var y := 926+i*23
+		var y := street+102+i*23
 		draw_line(Vector2(259,y),Vector2(285,y-12),MARK,3,true)
 	for j in range(5):
 		var at := dock+Vector2(207+j*18,-87)

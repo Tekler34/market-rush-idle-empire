@@ -16,6 +16,9 @@ var training := false
 var seen_level := -1
 var seen_money := -1
 var previews: Dictionary[String, Label] = {}
+var gauges: Dictionary[String, ProgressBar] = {}
+var duties: Dictionary[String, Label] = {}
+var assignment: Callable
 
 func setup(store: StoreLedger) -> void:
 	ledger = store
@@ -29,6 +32,8 @@ func release_page() -> void:
 func clear_offers() -> void:
 	offers.clear()
 	previews.clear()
+	gauges.clear()
+	duties.clear()
 	for c in rows.get_children():
 		rows.remove_child(c)
 		c.queue_free()
@@ -67,7 +72,7 @@ func refresh(force := false) -> void:
 		if ledger.money!=seen_money:
 			for b in offers: _state(b,offers[b][0],offers[b][1])
 			seen_money = ledger.money
-		for id in previews: previews[id].text = _product_detail(id)
+		_update_live_rows()
 		return
 	seen_level = ledger.level()
 	seen_money = ledger.money
@@ -118,7 +123,7 @@ func _card(heading: String,body: String,icon := "") -> Button:
 	var skin := surface("card_cream",13).duplicate() as StyleBoxTexture
 	for side: Side in [SIDE_LEFT,SIDE_RIGHT,SIDE_TOP,SIDE_BOTTOM]: skin.set_content_margin(side,13)
 	card.add_theme_stylebox_override("panel",skin)
-	card.custom_minimum_size.y = 155 if tab=="staff" else 125
+	card.custom_minimum_size.y = 172 if tab=="staff" else 134
 	rows.add_child(card)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
@@ -159,7 +164,7 @@ func _card(heading: String,body: String,icon := "") -> Button:
 	description.visible = not body.is_empty()
 	details.add_child(description)
 	var rail := VBoxContainer.new()
-	rail.custom_minimum_size.x = 136
+	rail.custom_minimum_size.x = 149
 	rail.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(rail)
 	var b := Button.new()
@@ -173,25 +178,33 @@ func _card(heading: String,body: String,icon := "") -> Button:
 func _price(b: Button,cost: int) -> void:
 	if cost<0: return
 	var pill := PanelContainer.new()
-	pill.custom_minimum_size.y = 39
+	pill.custom_minimum_size.y = 44
 	pill.add_theme_stylebox_override("panel",surface("price_gold",15))
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	pill.add_child(line)
 	var coin := TextureRect.new()
 	illustration(coin)
-	coin.texture = preload("res://assets/premium/management/coin.png")
+	coin.texture = preload("res://assets/premium/district/coin.webp")
 	coin.custom_minimum_size = Vector2(30,30)
 	line.add_child(coin)
 	var number := Label.new()
 	number.text = str(cost)
-	label_style(number,22,Color.WHITE)
+	label_style(number,23,Color.WHITE)
 	number.autowrap_mode = TextServer.AUTOWRAP_OFF
 	number.add_theme_font_override("font",heavy_font())
 	line.add_child(number)
 	b.get_parent().add_child(pill)
 	b.get_parent().move_child(pill,0)
 	b.set_meta("price",cost)
+
+func _update_live_rows() -> void:
+	for id in previews:
+		previews[id].text = _product_detail(id)
+		gauges[id].max_value = maxi(1,ledger.capacity.get(id,0))
+		gauges[id].value = ledger.stock.get(id,0)
+	if assignment.is_valid():
+		for role in duties: duties[role].text = assignment.call(role)
 
 func _performance(id: String,rank: int) -> int:
 	if rank==0: return 0
@@ -227,7 +240,7 @@ func _offer(id: String) -> void:
 			detail = ", ".join(products)
 			metric = tr("mg_expands") % [next+1,5+next*2]
 		"product":
-			graphic = ledger.catalog.products[id].icon
+			graphic = ledger.catalog.products[id].tray
 			detail = _product_detail(id)
 			metric = tr("dept_%d"%ShopRules.wing_for(id))
 	var b := _card(tr(name_key),detail,graphic)
@@ -245,13 +258,32 @@ func _offer(id: String) -> void:
 	var details := b.get_meta("details") as VBoxContainer
 	var info := Label.new()
 	label_style(info,18,Color("#176342"))
+	info.add_theme_font_override("font",heavy_font())
 	info.text = metric
 	details.add_child(info)
 	var status := Label.new()
 	label_style(status,16,Color("#47506b"))
 	details.add_child(status)
 	b.set_meta("status",status)
-	if tab=="product": previews[id]=b.get_meta("description")
+	if tab=="product":
+		previews[id]=b.get_meta("description")
+		var fill := ProgressBar.new()
+		fill.show_percentage = false
+		fill.custom_minimum_size.y = 10
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		PremiumUI.meter(fill)
+		details.add_child(fill)
+		fill.visible = ledger.stock.has(id)
+		gauges[id] = fill
+		fill.max_value = maxi(1,ledger.capacity.get(id,0))
+		fill.value = ledger.stock.get(id,0)
+	elif tab=="staff" and rank > 0:
+		var duty := Label.new()
+		label_style(duty,18,Color("#19558a"))
+		duty.add_theme_font_override("font",heavy_font())
+		details.add_child(duty)
+		duties[id] = duty
+		if assignment.is_valid(): duty.text = assignment.call(id)
 	_price(b,cost)
 	offers[b]=[id,rank]
 	_state(b,id,rank)

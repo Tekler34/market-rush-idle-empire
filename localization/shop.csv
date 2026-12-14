@@ -1,4 +1,13 @@
 keys,en,tr
+job_idle,Ready for work,Göreve hazır
+job_scan,Checkout %d in service,Kasa %d açık
+job_round,Checking department %d,%d. bölümü denetliyor
+job_receive,Collecting · %s,Depodan alıyor · %s
+job_fill,Restocking · %s,Rafı dolduruyor · %s
+job_delivery,Receiving · %s,Teslim alıyor · %s
+go_till,Checkout %d,Kasa %d
+go_collect,Collect  ›,Ürün al  ›
+go_fill,Restock  ›,Rafa koy  ›
 store,Neighborhood Grocery,Mahalle Bakkalı
 name,Market Rush,Market Rush
 till,Checkout,Kasa
@@ -129,7 +138,7 @@ group_daily,Today's list,Günün listesi
 group_challenge,Extra challenges,Ek görevler
 group_expansion,Room to grow,Yeni reyonlar
 group_event,Market stories,Mağaza hikâyeleri
-m_move,Move a few steps with the stick or keys.,Çubukla veya yön tuşlarıyla birkaç adım at.
+m_move,Tap the bread crates or drag to walk.,Ekmek kasalarına dokun veya sürükleyerek yürü.
 m_load,Collect a product at receiving.,Depodan bir ürün al.
 m_fill,Carry a product to its shelf.,Ürünü rafına götür.
 m_receipt,Ring up your first customer.,Kasada ilk ödemeyi al.

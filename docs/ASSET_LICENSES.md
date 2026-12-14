@@ -1,3 +1,9 @@
+# Promenade and navigation illustrations · v0.4.13-beta
+
+The nine transparent WebP illustrations in `assets/premium/district/` were created for Market Rush with OpenAI image generation. A single 1,254 × 1,254 sheet supplied the shop, team, upgrade, mission and coin motifs and the bicycle, terrace, cherry tree and flower box. `tools/district_import.gd` accepts the external sheet through `MR_DISTRICT_SOURCE`. It removes the faint background matte, repairs edge colors and caps the longest edge at 192 or 248 pixels. The nine runtime files total 710,570 bytes. The sheet is unnecessary for building or playing.
+
+Google Play listing art informed the readability review only. No images, logos, sounds or code from those games are included. The cash register, departmental displays, characters, products, facade and music retain their earlier provenance.
+
 # Interior artwork · v0.4.12-beta
 
 The owner supplied Market Rush v8 as a style reference. The ZIP, concept and its twelve unisolated crops remain outside the runtime and the repository. Eleven new transparent fixture and light assets in `assets/premium/interior/` were created for this game using OpenAI image generation, then cut, cleaned and sized for the projected game view. The empty cabinets have no brand names or embedded product lists. Merchandise, floors, barriers and the basket retain their previous project provenance. Do not redistribute the supplied reference pack. [Dimensions, coverage and gaps](ASSET_VALIDATION.md)

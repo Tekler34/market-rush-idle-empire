@@ -38,21 +38,21 @@ func _draw() -> void:
 	for i in [4,3,1,2,0]:
 		var at := DepartmentLayout.origin(i)
 		var poly := PackedVector2Array()
-		for corner: Vector2 in [Vector2.ZERO,Vector2(680,0),DepartmentLayout.CELL,Vector2(0,824)]:
+		for corner: Vector2 in [Vector2.ZERO,Vector2(DepartmentLayout.CELL.x,0),DepartmentLayout.CELL,Vector2(0,DepartmentLayout.CELL.y)]:
 			poly.append(offset+PremiumRoom.VIEW*(at+corner)*factor)
 		cells[i]=poly
 		var tint := Color("#fff0d5") if i<purchased else (Color("#f7c06c") if i==purchased else Color("#77918a"))
 		draw_polygon(poly,PackedColorArray([tint]),PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]),SURFACE)
 		for k in range(4): draw_line(poly[k],poly[(k+1)%4],Color("#ffe17b") if selected==i else Color("#456454"),4 if selected==i else 2,true)
 		var fixtures: Array[Texture2D]=[CRATES,SHELF,TILL]
-		var locations := [Vector2(123,206),Vector2(510,220),ShopRules.lane_head(i)-at-ShopFixture.APPROACH]
+		var locations := [DepartmentLayout.anchor(i,0,true)-at,DepartmentLayout.anchor(i,0)-at,ShopRules.lane_head(i)-at-ShopFixture.APPROACH]
 		for j in range(3):
 			var point := offset+PremiumRoom.VIEW*(at+Vector2(locations[j]))*factor
 			var art := fixtures[j]
 			var extent := art.get_size()*32.0/art.get_width()
 			draw_texture_rect(art,Rect2(point-extent*Vector2(0.5,1),extent),false,Color.WHITE if i<=purchased else Color("#a8b8ad"))
 		if i==0:
-			var entrance := offset+PremiumRoom.VIEW*Vector2(187,824)*factor
+			var entrance := offset+PremiumRoom.VIEW*Vector2(DepartmentLayout.ENTRY.x,DepartmentLayout.CELL.y)*factor
 			draw_texture_rect(STORE,Rect2(entrance-Vector2(19,24),Vector2(38,26)),false)
 	var left := size.x*0.71
 	var width := size.x-left-12

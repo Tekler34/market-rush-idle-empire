@@ -47,6 +47,18 @@ func photograph(id: String, wing := -1) -> void:
 		await super.photograph("rush-queue")
 		world.keeper.position = start
 		await step(55)
+	elif id == "overview" and "--evening" in OS.get_cmdline_user_args():
+		ShiftEvents.finish(store,false)
+		assert(ShiftEvents.begin(store,"night",0))
+		await step(210)
+		await super.photograph("evening-map")
+		game.call("_toggle_camera")
+		world.keeper.position = DepartmentLayout.ENTRY-Vector2(0,99)
+		await step(90)
+		await super.photograph("evening")
+		game.call("_toggle_camera")
+		ShiftEvents.finish(store,false)
+		await step(90)
 	elif id == "automation":
 		# Wait for the existing employee transaction instead of posing the stocker.
 		var prev := store.stock.duplicate()

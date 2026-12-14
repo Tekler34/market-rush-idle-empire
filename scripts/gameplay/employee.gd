@@ -95,7 +95,7 @@ func _choose() -> void:
 				var shopper := world.find_customer(ticket_id)
 				if shopper and shopper.state in [MarketShopper.State.QUEUEING, MarketShopper.State.PAYING]:
 					buyer = shopper
-					_assign("scan:%d" % ticket_id, Job.SCAN, shopper.checkout_head() + Vector2(-60, 0))
+					_assign("scan:%d" % ticket_id, Job.SCAN, ShopRules.cashier_station(shopper.home))
 					return
 		"stocker", "warehouse":
 			var lowest := 1.0

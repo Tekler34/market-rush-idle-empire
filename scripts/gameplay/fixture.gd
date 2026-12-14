@@ -17,6 +17,7 @@ var plate_text := ""
 var category_sign: Label
 var lane_sign: Label
 var receiving_tray: Sprite2D
+var delivery_icon: Sprite2D
 const FINISH := {
 	"bread":"gold", "fruit":"green", "vegetables":"green", "chocolate":"purple",
 	"coffee":"gold", "juice":"teal", "electronics":"teal"
@@ -102,6 +103,11 @@ func _build_art(ledger: StoreLedger) -> void:
 		carton.scale = Vector2.ONE * 45.0 / carton.texture.get_width()
 		carton.position = Vector2(18,-91)
 		visual.add_child(carton)
+		delivery_icon = Sprite2D.new()
+		delivery_icon.texture = load(ledger.catalog.products[product].icon) as Texture2D
+		delivery_icon.scale = Vector2.ONE * 39.0/delivery_icon.texture.get_width()
+		delivery_icon.position = Vector2(-28,-77)
+		visual.add_child(delivery_icon)
 		receiving_tray = Sprite2D.new()
 		receiving_tray.texture = load(ledger.catalog.products[product].tray) as Texture2D
 		receiving_tray.scale = Vector2.ONE * 49.0 / receiving_tray.texture.get_width()

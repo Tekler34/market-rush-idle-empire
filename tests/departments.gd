@@ -113,7 +113,7 @@ func run() -> void:
 			check(not world.aisles.route(world.shelf_points[ShopRules.WINGS[wing][0]],point).is_empty(),"reachable queue %s/%s"%[wing,index])
 	game._toggle_camera()
 	world.room.track(world.get_viewport(),world.keeper.position,0.02,true)
-	for pos: Vector2 in [Vector2(0,70),Vector2(2040,-824),Vector2(2040,0),Vector2(0,824)]:
+	for pos: Vector2 in [Vector2(0,70),DepartmentLayout.origin(4)+Vector2(DepartmentLayout.CELL.x,0),DepartmentLayout.origin(4)+DepartmentLayout.CELL,Vector2(0,DepartmentLayout.CELL.y)]:
 		check(world.get_viewport().get_visible_rect().has_point(world.get_viewport().canvas_transform*pos),"map fits")
 	game._zoom_camera(1.25)
 	check(not world.room.overview and world.room.magnification>1,"zoom resumes follow")

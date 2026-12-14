@@ -1,5 +1,11 @@
 # Architecture
 
+## v0.4.20-beta · Layout and lifetime
+
+`ShopLayout` overlays existing department anchors with sparse local offsets. `ShopSave` validates an optional layout field inside the existing schema 4 digest. Missing data selects the old layout. Unknown, unlicensed or unpurchased IDs, overlapping positions and invalid coordinates invalidate that slot. The backup reader remains in charge. `ShopWorld.commit_layout` checks the candidate on the existing graph, writes the ledger before changing bodies and restores the live graph on any rejection. The shop reconnects active routes with the original tickets, queue slots and employee task keys. [Map details](MAP_EXPANSION_ARCHITECTURE.md).
+
+The floor editor is loaded when requested. It keeps at most 20 sparse undo snapshots. Pausing cancels the pointer and saves committed data only. A pending offline claim waits until the editor closes. Force-stop discards an unsaved draft. The storefront can open a temporary settings and cosmetics sheet without booting live gameplay or allocating a shop-sized viewport.
+
 ## 0.4.19-beta orders and reporting
 
 `StoreLedger` owns a bounded `TradeDay` aggregate. A shopper offers an existing ticket after the first sale. Only the first reserved product can replace that ticket's request. The order shortcut uses the shopper's home lane and `ShopWorld.walk_to_station`. The original NPC state machine, reservations, money, item collection and lane-head checks remain in charge. Checkout drops the ticket before recording the basket, quoted total and acquisition cost. Offline earnings, refunds and wallet changes bypass this path.

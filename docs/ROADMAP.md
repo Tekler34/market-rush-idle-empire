@@ -1,5 +1,11 @@
 # Roadmap
 
+## v0.4.20-beta · Free store layout
+
+Review the [layout controls](visual/layout-0420/layout.webp) and [emulator session](visual/layout-0420/android.mp4). Check small-screen placement and long sessions on a physical low-memory device when authorized. iOS validation is pending.
+
+The proposed next step is returning customers and neighborhood reputation in 0.4.21. Customer limits, prices and rewards stay unchanged for this slice. No publication or main merge.
+
 ## v0.4.19-beta · Review the order flow
 
 Check the [special order and daily close](visual/orders-0419/shift.webp) and [emulator recording](visual/orders-0419/android.mp4). Physical low-memory testing and iOS validation remain open. The owner requested emulator-only validation.

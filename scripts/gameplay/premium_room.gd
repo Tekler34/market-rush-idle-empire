@@ -5,6 +5,7 @@ extends Node2D
 const VIEW := Transform2D(Vector2(0.72,-0.35),Vector2(0.37,0.62),Vector2.ZERO)
 const FLOOR_THEMES := {"classic":"cream","garden":"wood","luxury":"cream","neon":"stone"}
 var basis := VIEW
+var layout := ShopLayout.new()
 var offset := Vector2.ZERO
 var initialized := false
 var finish := ""
@@ -52,14 +53,17 @@ func _draw() -> void:
 		draw_line(Vector2(226,78),Vector2(226,78+service_depth),Color("#ac744c"),4,true)
 		draw_line(Vector2(232,78),Vector2(232,78+service_depth),Color("#fff9da"),4,true)
 		for slot in range(ShopRules.WINGS[i].size()):
-			var anchor := DepartmentLayout.anchor(i,slot)-start
 			var product: String = ShopRules.WINGS[i][slot]
+			var anchor := layout.at(ShopLayout.RACK+product)-start
+			if layout.changes.has(ShopLayout.DOCK+product):
+				var dock := layout.at(ShopLayout.DOCK+product)-start
+				draw_texture_rect(boards,Rect2(dock-Vector2(96,85),Vector2(192,130)),true,Color("#ffe7c1"))
 			var warm := product in ["bread","fruit","vegetables","coffee","chocolate"]
 			var patch := Rect2(anchor-Vector2(116,86),Vector2(232,145))
 			draw_texture_rect(boards if warm else ceramic,patch,true,Color("#ffedcd") if warm else Color("#c5e7f8"))
 			draw_line(patch.position+Vector2(0,patch.size.y),patch.end,Color("#bb8953") if warm else Color("#89b7bb"),3,true)
 		draw_texture_rect(ceramic,Rect2(0,712,DepartmentLayout.CELL.x,194),true,tint.lightened(0.24))
-		var lane := ShopRules.lane_head(i)-start
+		var lane := layout.head(i)-start
 		var left := clampf(lane.x-122,26,DepartmentLayout.CELL.x-247)
 		draw_texture_rect(pavement,Rect2(left,lane.y-124,221,119),true,Color("#eadfd3"))
 		if i == 0:
@@ -69,12 +73,12 @@ func _draw() -> void:
 			draw_texture_rect(pavement,covered,true)
 			draw_line(covered.position,covered.position+Vector2(covered.size.x,0),Color("#ffc759"),7,true)
 		# A low-contrast runner marks the bend in the queue without blocking exits.
-		var first := ShopRules.queue_spot(i,1)-start
-		var last := ShopRules.queue_spot(i,6)-start
+		var first := layout.queue(i,1)-start
+		var last := layout.queue(i,6)-start
 		var mat := Rect2(minf(first.x,last.x)-26,first.y-27,382,54)
 		draw_texture_rect(pavement,mat,true,Color("#87ab9e"))
 		for j in range(1,7):
-			var place := ShopRules.queue_spot(i,j)-start
+			var place := layout.queue(i,j)-start
 			var side := 1 if i == 4 else -1
 			draw_polyline(PackedVector2Array([place+Vector2(side*6,-10),place+Vector2(-side*4,0),place+Vector2(side*6,10)]),Color("#f8efca"),3.4,true)
 		for pane in [1,3,6]:
@@ -90,7 +94,7 @@ func _reveal_fraction(value: float) -> void:
 	reveal_progress = value
 	queue_redraw()
 
-func ground_shadow(feet: Vector2, width: float, depth_size: float) -> void:
+func ground_shadow(feet: Vector2, width: float, depth_size: float) -> Sprite2D:
 	var shadow := Sprite2D.new()
 	shadow.texture = PENUMBRA
 	shadow.position = feet + Vector2(6,-21)
@@ -99,6 +103,7 @@ func ground_shadow(feet: Vector2, width: float, depth_size: float) -> void:
 	shadow.z_as_relative = false
 	shadow.z_index = -25
 	add_child(shadow)
+	return shadow
 
 func furnish(actors: Node2D, wing := 0, restored_count := 1) -> void:
 	sections = wing + 1
@@ -107,6 +112,7 @@ func furnish(actors: Node2D, wing := 0, restored_count := 1) -> void:
 		pavement = load("res://assets/premium/floors/surface_stone.png")
 		boards = load("res://assets/premium/floors/surface_wood.png")
 		district = MarketDistrict.new()
+		district.layout = layout
 		add_child(district)
 		district.z_index = -1
 	# Loading a five-wing save needs only the final street, not four transient perimeters.

@@ -10,6 +10,8 @@ var mark := TextureRect.new()
 var enter := Button.new()
 var preferences := Button.new()
 var locale := Button.new()
+var dock := Panel.new()
+var version := Label.new()
 var clock := 0.0
 var calm := false
 var origin := Vector2(-10,-12)
@@ -27,7 +29,6 @@ func _ready() -> void:
 	mark.size = Vector2(570,330)
 	mark.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(mark)
-	var dock := Panel.new()
 	dock.position = Vector2(45,998)
 	dock.size = Vector2(630,219)
 	dock.add_theme_stylebox_override("panel",PremiumUI.enamel("#fff6e3","#ffdc95",34))
@@ -47,7 +48,6 @@ func _ready() -> void:
 	enter.pressed.connect(play.emit)
 	preferences.pressed.connect(settings.emit)
 	locale.pressed.connect(language_changed.emit)
-	var version := Label.new()
 	version.position = Vector2(40,1217)
 	version.size = Vector2(640,32)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -58,6 +58,13 @@ func _ready() -> void:
 	add_child(version)
 	visibility_changed.connect(_update_art)
 	_update_art()
+
+func behind_settings(active: bool) -> void:
+	mark.visible = not active
+	dock.visible = not active
+	version.visible = not active
+	poster.modulate = Color("#6677a5") if active else Color.WHITE
+	set_process(not active)
 
 func _update_art() -> void:
 	var shown := is_visible_in_tree()

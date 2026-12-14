@@ -1,3 +1,15 @@
+# v0.4.20-beta · Free layout and low-memory startup
+
+Market → Layout supports drag or select-and-tap placement of shelves, deliveries and tills in all five purchased departments. The player can undo up to 20 steps, reset one department, cancel or commit at no cost. Existing prices, upgrade and expansion gates, missions, ten customer types and population caps of 5/7/9/11/13 remain unchanged. Schema 4 saves without layout use the original floor. Only committed changes survive process death.
+
+**Files.** Added `scripts/gameplay/shop_layout.gd`, `scripts/ui/floor_editor.gd`, `tests/layout.gd`, `tools/layout_capture.gd` and [captures](visual/layout-0420/). Updated shop world, premium room, district, fixture, aisle graph, shopper, employee, store, save, storefront, office, department plan, shop UI, theme, bilingual table and translations, memory probe, project and export versions. Updated README, design, architecture, map, UI, QA, visual, memory and roadmap docs.
+
+**Validation.** Godot 4.5.1 stable, Windows Compatibility. Baseline 22 suites, 8,998 counted checks. Final import and 23 suites passed, 9,227 counted checks, zero failures. The separate shift scenario finished after 247.5 simulated seconds. Windows expanded shop with 13 shoppers, 4 employees and Black Friday, 240 frames, median 16.67 ms and p95 17.23 ms. [Visual review](VISUAL_QA.md) · [Memory results and limitations](MEMORY_OPTIMIZATION.md).
+
+**Android.** `market-rush-v0.4.20-beta.apk`, 85,134,701 bytes, version 0.4.20 (20), `org.marketrush.idleempire`, arm64-v8a and x86_64. Local test signing with the release engine, v2 and v3 signatures verified. Vibration only. Test, tool, documentation, marketing and build directories excluded. Build, Windows Desktop and installed emulator SHA-256 matched `f40e369776b59ddb83c595003ab2630d881252fb6fc03293eff9bc7ab694b02b`. API 37 in-place upgrade, offline play, touch placement, blocked overlap, checkout, trim request, background, discard and restart tested. [Android walkthrough](visual/layout-0420/android.mp4).
+
+**Limitations.** Mobile PSS varies with resident code and OS pressure. A smaller graph and lower cold settings costs do not guarantee a lower whole-process footprint. The editor moves equipment within each purchased department. Cross-department moves and rotation remain outside this slice. No physical phone or iOS run. Next planned work after review is 0.4.21 returning customers and neighborhood reputation. No main merge or publication.
+
 # v0.4.19-beta · Orders, streaks and daily close
 
 After the first sale, a featured visitor's real product, remaining patience and next stop appear above the floor. Their order succeeds once at payment. Sales within 12 active seconds build a streak. Tap the clock or open Records to review current and previous shop days. The display tracks gross profit and best sellers independently of offline earnings. No changes to prices, bonuses, rewards, AI, staffing costs, map, ten personalities or caps of 5/7/9/11/13.

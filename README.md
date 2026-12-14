@@ -1,5 +1,15 @@
 # Market Rush: Idle Empire
 
+## v0.4.20-beta · Arrange your store
+
+[Android walkthrough](docs/visual/layout-0420/android.mp4) · [Visual review](docs/VISUAL_QA.md) · [Memory results](docs/MEMORY_OPTIMIZATION.md)
+
+![A shelf move, a blocked placement and the reopened store](docs/visual/layout-0420/layout.webp)
+
+Open **Market → Layout** or **Market → Yerleşim**. Drag a shelf, receiving station or checkout within its department. You can also select it and tap a destination. Use the arrows for other purchased departments. Undo steps back, Default resets the displayed department and Save applies the entire plan for free. A red cross and a localized message explain rejected placements.
+
+Run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/layout.gd` after import alongside the previous 22 suites. Set `MARKET_CAPTURE_DIR` to a temporary directory to run `tools/layout_capture.gd` with the same flags. The capture uses an isolated store.
+
 ## v0.4.19-beta · Special orders and daily reports
 
 [Android gameplay](docs/visual/orders-0419/android.mp4) · [Screens and controls](docs/VISUAL_QA.md) · [Memory measurements](docs/MEMORY_OPTIMIZATION.md)

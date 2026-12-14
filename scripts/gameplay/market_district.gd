@@ -6,6 +6,7 @@ var pavers_tile: Texture2D = load("res://assets/premium/environment/pavers.png")
 var grass_tile: Texture2D = load("res://assets/premium/environment/lawn.png")
 const MARK := Color("#f6e7bd")
 var count := 0
+var layout := ShopLayout.new()
 var outside := Node2D.new()
 var placements: Array[Vector2] = []
 var bays: Array[MarketFacadeBay] = []
@@ -105,7 +106,7 @@ func _pools() -> void:
 			reflected.draw_texture_rect(glow,Rect2(start+Vector2(88,-12),Vector2(345,298)),false,Color(1,0.90,0.77,0.58))
 			for offset in [156,606]:
 				reflected.draw_texture_rect(glow,Rect2(start+Vector2(offset-145,-475),Vector2(290,285)),false,Color(1,0.78,0.44,0.65))
-		var lane := ShopRules.lane_head(wing)
+		var lane := layout.head(wing)
 		reflected.draw_texture_rect(glow,Rect2(lane-Vector2(176,202),Vector2(340,290)),false,Color(1,0.97,0.80,0.5))
 	for x in range(0,mini(2,count)):
 		var root := DepartmentLayout.origin(x)+Vector2(0,DepartmentLayout.CELL.y)

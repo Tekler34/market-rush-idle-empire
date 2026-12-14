@@ -20,7 +20,7 @@ func setup(id: String, shop: ShopWorld) -> void:
 	role = id
 	world = shop
 	store = shop.ledger
-	position = Vector2(277 + ShopRules.ROLES.keys().find(id) * 35, 630)
+	position = world.aisles.clear_position(Vector2(277 + ShopRules.ROLES.keys().find(id) * 35, 630))
 	add_child(avatar)
 	avatar.setup(1, id)
 	wait = 0.1
@@ -95,7 +95,7 @@ func _choose() -> void:
 				var shopper := world.find_customer(ticket_id)
 				if shopper and shopper.state in [MarketShopper.State.QUEUEING, MarketShopper.State.PAYING]:
 					buyer = shopper
-					_assign("scan:%d" % ticket_id, Job.SCAN, ShopRules.cashier_station(shopper.home))
+					_assign("scan:%d" % ticket_id, Job.SCAN, store.layout.cashier(shopper.home))
 					return
 		"stocker", "warehouse":
 			var lowest := 1.0
@@ -121,7 +121,7 @@ func _choose() -> void:
 			turn = (turn + 1) % 2
 			if turn == 0: round_wing = (round_wing+1) % store.wings
 			var stop := DepartmentLayout.origin(round_wing) + Vector2(322,130 if turn==0 else 585)
-			_assign("inspection", Job.INSPECT, stop)
+			_assign("inspection", Job.INSPECT, world.aisles.clear_position(stop))
 
 func _assign(task: String, next: Job, destination: Vector2) -> void:
 	if world.tasks.reserve(task, role):
@@ -135,6 +135,17 @@ func _walk(next: Job, goal: Vector2) -> void:
 	wait = 0.45
 	if path.is_empty():
 		_finish()
+
+func relocate() -> void:
+	position = world.aisles.clear_position(position)
+	match job:
+		Job.RECEIVE,Job.DELIVER: _walk(job,world.delivery_points[product])
+		Job.FILL: _walk(job,world.shelf_points[product])
+		Job.SCAN:
+			if is_instance_valid(buyer): _walk(job,store.layout.cashier(buyer.home))
+			else: _finish()
+		Job.INSPECT:
+			if not path.is_empty(): _walk(job,world.aisles.clear_position(path[-1]))
 
 func repath() -> void:
 	position = world.aisles.clear_position(position)

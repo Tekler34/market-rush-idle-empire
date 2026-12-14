@@ -51,6 +51,11 @@ func run() -> void:
 	store.language = "tr"
 	game._settings_changed()
 	await sample("front")
+	if "--preferences" in OS.get_cmdline_user_args():
+		game._front_settings()
+		await sample("settings")
+		game._close_office()
+		await sample("back")
 	game._enter_shop()
 	await sample("opening")
 	game._open_office("staff")

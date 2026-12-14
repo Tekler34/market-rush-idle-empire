@@ -7,7 +7,9 @@ var product: String
 var caption := Label.new()
 var plate := Panel.new()
 var art: Sprite2D
+var ground_shade: Sprite2D
 var highlighted := false
+var editing := false
 var calm := false
 var pulse := 0.0
 var marker: Sprite2D
@@ -191,7 +193,7 @@ func _process(delta: float) -> void:
 	marker.position.y = _marker_top()+sin(pulse)*5.0
 
 func _draw() -> void:
-	if highlighted:
+	if highlighted and not editing:
 		draw_circle(work_point(),19,Color("#133457cc"),true,-1,true)
 		draw_arc(work_point(),16,0,TAU,32,Color("#ffdf69"),4,true)
 

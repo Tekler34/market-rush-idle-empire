@@ -22,7 +22,7 @@ static func speech() -> StyleBoxFlat:
 
 static func canopy(parent: Control, bottom: float) -> void:
 	var valance := TextureRect.new()
-	valance.texture = preload("res://assets/brand/awning.svg")
+	valance.texture = load("res://assets/brand/awning.svg")
 	valance.position = Vector2(6,bottom-13)
 	valance.size = Vector2(668,22)
 	valance.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

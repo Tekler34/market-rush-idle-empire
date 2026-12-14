@@ -2,11 +2,13 @@ class_name DepartmentPlan
 extends Control
 
 var purchased := 1
+var layout := ShopLayout.new()
 var selected := -1
 var cells: Dictionary[int,PackedVector2Array] = {}
 var floor_art := load("res://assets/premium/floors/surface_cream.png")
 var shelf_art := load("res://assets/premium/interior/gondola.webp")
 var till_art := load("res://assets/premium/interior/checkout.webp")
+var coin_art := load("res://assets/premium/management/coin.png")
 var crate_art := load("res://assets/premium/delivery/cartons_stacked.png")
 var store_art := load("res://assets/premium/decorations/storefront_market_rush.png")
 
@@ -45,7 +47,8 @@ func _draw() -> void:
 		draw_polygon(poly,PackedColorArray([tint]),PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]),floor_art)
 		for k in range(4): draw_line(poly[k],poly[(k+1)%4],Color("#ffe17b") if selected==i else Color("#456454"),4 if selected==i else 2,true)
 		var fixtures: Array[Texture2D]=[crate_art,shelf_art,till_art]
-		var locations := [DepartmentLayout.anchor(i,0,true)-at,DepartmentLayout.anchor(i,0)-at,ShopRules.lane_head(i)-at-ShopFixture.APPROACH]
+		var id: String = ShopRules.WINGS[i][0]
+		var locations := [layout.at(ShopLayout.DOCK+id)-at,layout.at(ShopLayout.RACK+id)-at,layout.head(i)-at-ShopFixture.APPROACH]
 		for j in range(3):
 			var point := offset+PremiumRoom.VIEW*(at+Vector2(locations[j]))*factor
 			var art := fixtures[j]
@@ -62,5 +65,5 @@ func _draw() -> void:
 	draw_string(font,Vector2(left,133),tr(status),HORIZONTAL_ALIGNMENT_LEFT,width,19,Color("#ffe498"))
 	draw_multiline_string(font,Vector2(left,173),tr("mg_store_level")%ShopRules.WING_LEVEL[current],HORIZONTAL_ALIGNMENT_LEFT,width,18,2,Color.WHITE)
 	if current>=purchased:
-		draw_texture_rect(preload("res://assets/premium/management/coin.png"),Rect2(left,201,26,26),false)
+		draw_texture_rect(coin_art,Rect2(left,201,26,26),false)
 		draw_string(font,Vector2(left+32,223),str(ShopRules.WING_COST[current]),HORIZONTAL_ALIGNMENT_LEFT,width-32,21,Color.WHITE)

@@ -1,3 +1,21 @@
+# v0.4.20-beta · Moving a working store
+
+[Android recording, 20 s](visual/layout-0420/android.mp4) · [Market tab](visual/layout-0420/early.webp) · [Android drag](visual/layout-0420/draft.webp) · [Checkout after moving](visual/layout-0420/checkout.webp) · [Tall fifth department](visual/layout-0420/fifth.webp)
+
+![Real Godot captures of a shelf preview, a rejected overlap and saved positions](visual/layout-0420/layout.webp)
+
+**Pass one.** The 720 × 1280 desktop run revealed that perspective guide lines crossed the shelves. A rapid multi-department unlock in the tall test also left a frozen ribbon above the editor. See [earlier and refined drag captures](visual/layout-0420/compare.webp).
+
+**Pass two.** Guides now render on a temporary ground layer. Only the check or cross remains above the artwork. The preview hides transient floor effects and actors. Replayed the Turkish move, conflict, undo and checkout placement, then the English cold department with reduced motion and Low selected at 720 × 1600. The cold department uses an isolated progressed test ledger. No new art, lower texture sizes or resolution scaling were introduced. The fixed-seed Team capture was byte-identical to the previous release. Other captures can differ as routes and the layout tab changed.
+
+**Start screen.** [0.4.19 and 0.4.20 Android settings](visual/layout-0420/settings.webp). The new settings page uses the dimmed title poster behind the controls and allows more vertical space for preferences. Entering it no longer constructs the supermarket.
+
+**Android.** MRCompare on API 37, x86_64, 720 × 1280, host graphics, airplane mode. Installed over 0.4.19 with a 282 balance. Opened Team and Market. From the [original layout](visual/layout-0420/original.webp), moved the bread display, attempted to overlap milk with bread and cleared the warning. Moved checkout 1 and saved during Black Friday. The player picked up four bread units, restocked and served customers. The first bread sale raised 274 to 279. Four editor cycles, a default reset, Home, RUNNING_CRITICAL request, resume with the same PID, [discard prompt](visual/layout-0420/discard.webp), force-stop and restart were exercised. The [reopened shop](visual/layout-0420/reopen.webp) had 291 and the [committed arrangement](visual/layout-0420/restart.webp) was intact. Android emulator screenshots include the actual mobile safe area.
+
+![Android restock, payment and reopening](visual/layout-0420/shift.webp)
+
+The recording shows the editor and return to gameplay. The subsequent sale and restart are documented by the separate screenshots above. Owner review, extended low-memory device testing and iOS checks are still open.
+
 # v0.4.19-beta · Orders and day close
 
 [Android recording, 27.6 seconds](visual/orders-0419/android.mp4) · [Customer request](visual/orders-0419/android-start.webp) · [Carrying](visual/orders-0419/android-step0.webp) · [Restocked](visual/orders-0419/android-step1.webp) · [Paid](visual/orders-0419/android-sell.webp) · [Report](visual/orders-0419/android-clocktest.webp)

@@ -1,10 +1,12 @@
 class_name ShopAisles
 extends RefCounted
 
-const CELL := 12
+# Keep exact world coordinates for endpoints and physics. The 18-unit cells
+# still have clearance on both sides of a shelf and align with the layout grid.
+const CELL := 18
 var grid := AStarGrid2D.new()
 
-func bake(fixtures: Array[ShopFixture], wings := 1) -> void:
+func bake(fixtures: Array[ShopFixture], wings := 1, draft: ShopLayout = null) -> void:
 	var area := DepartmentLayout.bounds(wings).merge(DepartmentLayout.APRON)
 	var low := Vector2i((area.position/CELL).floor())
 	var high := Vector2i((area.end/CELL).ceil())
@@ -15,24 +17,25 @@ func bake(fixtures: Array[ShopFixture], wings := 1) -> void:
 	grid.update()
 	var blockers := DepartmentLayout.walls(wings)
 	for i in range(blockers.size()): blockers[i] = blockers[i].grow(14)
-	for x in range(grid.region.position.x,grid.region.end.x):
-		for y in range(grid.region.position.y,grid.region.end.y):
-			var cell := Vector2i(x, y)
+	for fixture in fixtures:
+		var box := ShopFixture.FOOTPRINT.grow(16)
+		box.position += draft.at(ShopLayout.key_for(fixture)) if draft else fixture.position
+		blockers.append(box)
+	# Fill the open rectangle first, then paint obstacle spans. Reuse the
+	# existing grid on same-size edits, including cells cleared by the move.
+	grid.fill_solid_region(grid.region,false)
+	for x in range(low.x,high.x):
+		for y in range(low.y,high.y):
+			var cell := Vector2i(x,y)
 			var point := grid.get_point_position(cell)
 			var wing := DepartmentLayout.department(point)
-			var solid := (wing < 0 or wing >= wings) and not DepartmentLayout.APRON.has_point(point)
-			for wall in blockers:
-				if wall.has_point(point):
-					solid = true
-					break
-			if not solid:
-				for fixture in fixtures:
-					var bounds := ShopFixture.FOOTPRINT.grow(16)
-					bounds.position += fixture.position
-					if bounds.has_point(point):
-						solid = true
-						break
-			grid.set_point_solid(cell, solid)
+			if (wing<0 or wing>=wings) and not DepartmentLayout.APRON.has_point(point):
+				grid.set_point_solid(cell,true)
+	for bounds in blockers:
+		var begin := Vector2i(((bounds.position-grid.offset)/CELL).ceil())
+		var end := Vector2i(((bounds.end-grid.offset)/CELL).ceil())
+		var clipped := Rect2i(begin,end-begin).intersection(grid.region)
+		if clipped.has_area(): grid.fill_solid_region(clipped,true)
 
 func clear_position(at: Vector2) -> Vector2:
 	var cell := Vector2i((at / CELL).floor())

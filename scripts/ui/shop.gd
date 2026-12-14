@@ -50,6 +50,7 @@ var tip: Label
 var tip_detail: Label
 var store_name: Label
 var office: MarketOffice
+var planner: Control
 var office_button: Button
 @export var start_at_menu := false
 var front := MarketFront.new()
@@ -326,7 +327,6 @@ func _build() -> void:
 	stick = FloorStick.new()
 	bar = ProgressBar.new()
 	language = Button.new()
-	office = MarketOffice.new()
 	xp_bar = ProgressBar.new()
 	journal = MarketJournal.new()
 	ticker = Label.new()
@@ -383,14 +383,10 @@ func _build() -> void:
 	PlayHud.control(event_button,22,"missions",true)
 	event_button.add_theme_constant_override("icon_max_width",51)
 	event_button.pressed.connect(func() -> void: _message("e_"+event_visible," · "+tr("do_"+event_visible)))
-	sheet.add_child(office)
-	office.position = Vector2(20, 25)
-	office.setup(world.ledger)
-	office.assignment = _staff_duty
+	_mount_office()
 	office_button = navigation[1]
-	office.dismissed.connect(_close_office)
 	office.visit.connect(_visit_wing)
-	office.settings_changed.connect(_settings_changed)
+	office.arrange_requested.connect(_arrange)
 	office.journal_requested.connect(_open_journal.bind("missions"))
 	sheet.add_child(journal)
 	journal.position = Vector2(20,25)
@@ -575,15 +571,36 @@ func _prepare_floor() -> void:
 		for size_key in server.font_get_size_cache_list(face):
 			if size_key.x in [26,35]:
 				server.font_remove_size_cache(face,size_key)
+		# The title is the only user of the version caption at this point.
+		var fallback := ThemeDB.fallback_font.get_rids()[0]
+		for size_key in server.font_get_size_cache_list(fallback):
+			if size_key.x==16: server.font_remove_size_cache(fallback,size_key)
 	if not world_image: _build()
 	_layout()
 	world.open_floor()
 	_refresh()
 
+func _mount_office() -> void:
+	office = MarketOffice.new()
+	sheet.add_child(office)
+	office.setup(world.ledger)
+	office.assignment = _staff_duty
+	office.dismissed.connect(_close_office)
+	office.settings_changed.connect(_settings_changed)
+
 func _front_settings() -> void:
-	_prepare_floor()
+	if office: return
+	# Use the already visible poster. Opening preferences needs no shop render,
+	# navigation bake, gameplay HUD, or active characters.
+	audio.play("open")
+	_record_glyphs()
+	front.behind_settings(true)
+	move_child(sheet,-1)
+	_mount_office()
 	sheet.show()
-	_open_office("settings")
+	_layout()
+	office.open("settings")
+	PremiumUI.enter(office,world.ledger.reduced_motion)
 
 func _enter_shop() -> void:
 	audio.play("press")
@@ -595,12 +612,15 @@ func _enter_shop() -> void:
 		world.process_mode = Node.PROCESS_MODE_DISABLED
 		_open_journal("offline")
 
-func _management_backdrop(include_controls: bool) -> void:
+func _record_glyphs() -> void:
 	if floor_sizes.is_empty():
 		var server := TextServerManager.get_primary_interface()
 		for font: Font in [display_font,body_font]:
 			var face := font.get_rids()[0]
 			floor_sizes[face] = server.font_get_size_cache_list(face)
+
+func _management_backdrop(include_controls: bool) -> void:
+	_record_glyphs()
 	signals_layer.hide()
 	world.manual_enabled = false
 	world.keeper.velocity = Vector2.ZERO
@@ -610,6 +630,35 @@ func _management_backdrop(include_controls: bool) -> void:
 		if overlay.closing: overlay.closing.kill()
 	for child in sheet.get_children():
 		child.visible = child == world_image or (include_controls and not at_front and (child==dock or child.has_meta("management_hud")))
+
+func _arrange() -> void:
+	if planner or at_front: return
+	stick.release()
+	office.release_page()
+	_select_dock(-1)
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	for node in sheet.get_children(): node.visible = node==world_image
+	world_image.modulate = Color.WHITE
+	# Load this page only during editing. No duplicate store, actors or viewport.
+	planner = load("res://scripts/ui/floor_editor.gd").new()
+	sheet.add_child(planner)
+	planner.finished.connect(_end_layout)
+	planner.begin(world,world_image,saves)
+	audio.play("open")
+
+func _end_layout(applied: bool) -> void:
+	sheet.remove_child(planner)
+	planner.queue_free()
+	planner = null
+	_close_office()
+	if applied:
+		audio.play("upgrade",true)
+		_message("plan_saved","")
+	else: audio.play("press")
+	_refresh()
+	if not world.ledger.book.pending.is_empty():
+		world.process_mode = Node.PROCESS_MODE_DISABLED
+		_open_journal("offline")
 
 func _open_office(page := "staff") -> void:
 	audio.play("open")
@@ -632,14 +681,21 @@ func _release_menu_glyphs() -> void:
 	floor_sizes.clear()
 
 func _close_office() -> void:
+	if at_front:
+		audio.play("press")
+		office.release_page()
+		sheet.remove_child(office)
+		office.queue_free()
+		office = null
+		_release_menu_glyphs()
+		front.behind_settings(false)
+		_show_front()
+		return
 	_select_dock(-1)
 	if office.visible or journal.visible: audio.play("press")
 	office.release_page()
 	journal.release_page()
 	_release_menu_glyphs()
-	if at_front:
-		_show_front()
-		return
 	signals_layer.show()
 	world_image.modulate = Color.WHITE
 	world.manual_enabled = true
@@ -657,7 +713,7 @@ func _visit_wing(index: int) -> void:
 	if at_front: return
 	if index >= 0 and index < world.ledger.wings:
 		world.keeper.route.stop()
-		world.keeper.position = DepartmentLayout.origin(index) + Vector2(335,546)
+		world.keeper.position = world.aisles.clear_position(DepartmentLayout.origin(index) + Vector2(335,546))
 		world.keeper.velocity = Vector2.ZERO
 		_close_office()
 		world.welcome(index)
@@ -694,7 +750,7 @@ func save_now() -> void:
 		else:
 			dirty = true
 			push_warning("Could not save current shift")
-			office.feedback.text = tr("save_failed")
+			if office: office.feedback.text = tr("save_failed")
 
 func _process(delta: float) -> void:
 	toast_time = maxf(0,toast_time-delta)
@@ -725,6 +781,10 @@ func _layout() -> void:
 	front.scale = sheet.scale
 	front.position = sheet.position + Vector2(0,(sheet.size.y-1250)*factor/2)
 	front.frame_background(size)
+	if office:
+		var top := clampf(sheet.size.y*0.087,110,128)
+		_size_sheet(office,top,28 if at_front else 150)
+		if journal: _size_sheet(journal,top,150)
 	if not world_image: return
 	world_image.position = -sheet.position/factor
 	world_image.size = size/factor
@@ -734,13 +794,14 @@ func _layout() -> void:
 	dock.position.y = sheet.size.y-131
 	camera_controls.position.y = dock.position.y-108
 	activity.position.y = camera_controls.position.y
-	var top := clampf(sheet.size.y*0.087,110,128)
-	for overlay: ManagementSheet in [office,journal]:
-		overlay.position = Vector2(16,top)
-		overlay.available_height = sheet.size.y-top-150
-		overlay.size = Vector2(688,overlay.available_height)
-		overlay.fit_height()
-	for overlay: Control in [office,journal]: overlay.set_meta("rest_y",overlay.position.y)
+	if planner and not suspended: planner.frame()
+
+func _size_sheet(overlay: ManagementSheet, top: float, bottom: float) -> void:
+	overlay.position = Vector2(16,top)
+	overlay.available_height = sheet.size.y-top-bottom
+	overlay.size = Vector2(688,overlay.available_height)
+	overlay.fit_height()
+	overlay.set_meta("rest_y",overlay.position.y)
 
 func _toggle_camera() -> void:
 	world.room.overview = not world.room.overview
@@ -766,8 +827,11 @@ func _camera_controls() -> void:
 		wing_picker.get_child(i).visible = i < world.ledger.wings
 
 func _dismiss_panel() -> bool:
-	if not office or not (office.visible or journal.visible): return false
-	if journal.visible and journal.page=="offline": return true
+	if planner:
+		planner.back()
+		return true
+	if not office or not (office.visible or (journal and journal.visible)): return false
+	if journal and journal.visible and journal.page=="offline": return true
 	var page: ManagementSheet = office if office.visible else journal
 	page.dismiss_animated(world.ledger.reduced_motion,_close_office)
 	return true
@@ -839,6 +903,7 @@ func _display_cash(value: int) -> void:
 	balance.text = formatted
 
 func _refresh() -> void:
+	if planner: return
 	if not world_image:
 		front.localize(returning)
 		var quality: String = world.ledger.style.values.quality
@@ -1012,9 +1077,10 @@ func _notification(what: int) -> void:
 			suspended = false
 			_layout()
 			if not front.visible:
-				$ShopView.render_target_update_mode = SubViewport.UPDATE_ONCE if office.visible or journal.visible else SubViewport.UPDATE_ALWAYS
+				$ShopView.render_target_update_mode = SubViewport.UPDATE_ONCE if office.visible or journal.visible or planner else SubViewport.UPDATE_ALWAYS
 			_returned()
 	if not suspended and (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED):
+		if planner: planner.cancel_drag()
 		if is_instance_valid(stick) and stick.is_inside_tree():
 			stick.release()
 		if is_node_ready():
@@ -1042,6 +1108,7 @@ func _returned() -> void:
 	var s := world.ledger
 	s.book.rotate_day(Time.get_date_string_from_system())
 	if saves and s.prepare_offline(int(Time.get_unix_time_from_system()),saves):
+		if planner: return
 		world.process_mode = Node.PROCESS_MODE_DISABLED
 		if not at_front: _open_journal("offline")
 

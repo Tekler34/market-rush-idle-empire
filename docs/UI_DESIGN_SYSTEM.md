@@ -1,5 +1,11 @@
 # Market interface
 
+## v0.4.20-beta · Editing on the actual floor
+
+The Market sheet has a third tab for Layout. The editor fits the current department between a safe-area header and footer. The header names the department and position in the purchased list. Arrow keys on screen wrap at the ends. The footer switches from instructions to an illustrated fixture name and placement feedback. A check mark, a cross and localized explanations complement the teal and coral accents. The grid and footprint sit below the art. An invalid release returns the preview to its last accepted location. Undo clears a warning first.
+
+The sheet keeps the existing shop viewport. Selecting a fixture uses its actual canvas transform and depth. The movable floor uses one GUI pointer through project mouse emulation. The walk stick and live simulation are disabled. Back offers to discard an edited plan. Reduced motion skips button scaling. The title's settings use the existing office components over the dimmed shop illustration. Closing them releases the temporary sheet.
+
 ## Order strip and trading report · 0.4.19-beta
 
 The 506 × 75 order strip is one focusable button below the current objective. It uses the existing product artwork, an amber action label and the same type family as the HUD. It yields to announcements, expanded mission text, overview and management. Only a paid streak displays the time bar. The shared reaction layer reserves space for the strip, marks the tracked shopper with an atlas star, and fades flying coins as they cross it. Reduced motion skips the entry pulse and coin flights.

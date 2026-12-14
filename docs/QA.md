@@ -1,5 +1,20 @@
 # QA
 
+## v0.4.20-beta · Layout, routing and cold preferences
+
+Godot 4.5.1 import passed. All 23 suites passed, with 9,227 counted checks and no script errors or warnings in the captured logs. The separate playable shift finished after 247.5 simulated seconds with zero failures, first sale at 11.57 s and ten recovery sales in 65.8 s. The baseline had 8,998 checks across 22 suites. Added 160 layout checks. The paired language table adds 69 checks.
+
+Run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/layout.gd`. This test uses a unique temporary schema 4 save, both languages, 720 × 1280 and 720 × 1600. It covers old data, rejection of malformed changes, pointer movement, conflict recovery, undo, discard, section reset, a refused write, active reservations, checkout relocation, a real single payment, employee task ownership, graph size, expansion, all five departments, customer limits and restart. The first draft of the harness skipped activating a pooled shopper. The final run verifies the ticket and the remaining scenarios after explicitly starting that visit.
+
+Manual test sequence
+
+1. In airplane mode, open title settings, try the store studio and return. Enter the shop and select Market → Layout.
+2. Drag the bakery to a clear tile. Try dropping the milk case on top. Check that milk returns to its last valid spot. Clear the warning, move the checkout, save and sell bread.
+3. Open the layout four times, check the retained positions and close. Reset without saving, background the game and resume. Check that the draft is still visible. Discard and relaunch after force-stop. Verify the purchased layout and wallet.
+4. On a real low-memory device when authorized, repeat with a fully staffed five-department save. Exercise a power interruption, long sessions, an OS-initiated process kill and return with an offline settlement pending. On iOS check portrait insets and the native suspend/resume path.
+
+See [visual evidence](VISUAL_QA.md) and [measurements](MEMORY_OPTIMIZATION.md).
+
 ## v0.4.19-beta checkout and reporting
 
 After the Godot 4.5.1 import, run the 21 earlier scripts and `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/orders.gd`. The new script covers queued customers, denied duplicate payment, discounted prices, automatic checkout, abandoned and substituted orders, streak boundaries, payment across closing time, old schema 4 data, interrupted visits, invalid aggregates, offline separation and 100 simulated days. It opens both languages at two portrait sizes and checks navigation, touch targets, layout, motion and menu teardown.

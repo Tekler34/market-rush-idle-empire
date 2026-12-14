@@ -75,7 +75,7 @@ func enter(first: bool, visitor := "") -> void:
 		ledger.trade.offer(ticket_id,favorite,int(ledger.book.counts.playtime))
 	queue_slot = -1
 	avatar.display_goods(ledger.tickets[ticket_id].basket)
-	_walk(State.ENTERING, waiting_point + DepartmentLayout.origin(home))
+	_walk(State.ENTERING, aisles.clear_position(waiting_point + DepartmentLayout.origin(home)))
 	set_physics_process(true)
 
 func _preference() -> String:
@@ -93,7 +93,7 @@ func _preference() -> String:
 	return choice
 
 func checkout_head() -> Vector2:
-	return ShopRules.lane_head(home)
+	return ledger.layout.head(home)
 
 func deactivate() -> void:
 	visible = false
@@ -183,7 +183,7 @@ func _to_queue() -> void:
 func _follow_queue() -> void:
 	queue_slot = ledger.slot(ticket_id)
 	if queue_slot >= 0:
-		_walk(State.TO_CHECKOUT, ShopRules.queue_spot(home,queue_slot))
+		_walk(State.TO_CHECKOUT, ledger.layout.queue(home,queue_slot))
 
 func start_payment() -> bool:
 	if state != State.QUEUEING or ledger.slot(ticket_id) != 0:
@@ -223,6 +223,22 @@ func _physics_process(delta: float) -> void:
 			if waypoint == route.size():
 				_arrive()
 	avatar.animate(delta, movement, state == State.BROWSING or state == State.PAYING)
+
+func relocate() -> void:
+	position = aisles.clear_position(position)
+	var ticket := ledger.tickets.get(ticket_id) as StoreLedger.Ticket
+	match state:
+		State.TO_SHELF,State.BROWSING,State.COLLECTING:
+			if ticket and ticket.hold!="":
+				var goal := shelf_points[ticket.hold]+Vector2((ticket_id%3-1)*31,0)
+				if state==State.TO_SHELF or position.distance_to(goal)>1.0: _walk(State.TO_SHELF,goal)
+		State.TO_CHECKOUT,State.QUEUEING,State.PAYING:
+			if ticket:
+				var slot := ledger.slot(ticket_id)
+				if slot>=0 and (state==State.TO_CHECKOUT or position.distance_to(ledger.layout.queue(home,slot))>1.0):
+					_follow_queue()
+		State.ENTERING: _walk(state,aisles.clear_position(waiting_point+DepartmentLayout.origin(home)))
+		_: repath()
 
 func repath() -> void:
 	position = aisles.clear_position(position)

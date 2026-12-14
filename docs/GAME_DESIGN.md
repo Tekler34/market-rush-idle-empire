@@ -1,5 +1,9 @@
 # Market Rush: Idle Empire
 
+## v0.4.20-beta · Free layout
+
+Each purchased department keeps its checkout and the shelf and receiving station for each licensed product. Move them freely within usable parts of the department. The entrance, service clearance, future license positions, queue, and employee access must remain usable. Editing freezes the shift. Save applies all changes together, with no fee, timer, stock conversion or extra customer. Closing without saving leaves the prior arrangement in force. Reopening the shop restores the last committed layout.
+
 ## Special orders and the sales streak · 0.4.19-beta
 
 The first sale keeps its original guidance. After that, the next eligible arrival is featured. The shop shows the visitor's preference and remaining patience. If the shopper chooses an available substitute, the first actual reservation becomes their order. A gold star identifies that customer when a bubble fits on screen. The shortcut leads to receiving, shelf or checkout and uses ordinary routes. A full bag or blocked delivery uses the normal next-stop suggestion. The player can ignore orders. Only payment by that ticket counts. Walking out cancels it. After either outcome there is a 12-second break before another arrival can be featured.

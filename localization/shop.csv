@@ -1,4 +1,27 @@
 keys,en,tr
+plan_tab,Layout,Yerleşim
+plan_title,Arrange your store,Marketini düzenle
+plan_idle,Choose a fixture,Bir eşya seç
+plan_guide,Drag a shelf or counter to move it.,Rafı veya kasayı sürükleyerek taşı.
+plan_place,Drag or tap a clear floor tile.,Sürükle ya da boş bir noktaya dokun.
+plan_valid,Ready · Tap Save to open the store.,Yer uygun · Kaydet ve marketi aç.
+plan_walls,Stay inside this department.,Bu reyonun içinde kal.
+plan_queue,Leave space for the checkout line.,Kasa sırasına yer bırak.
+plan_space,Too close to a fixture or a future shelf.,Eşya ya da yeni raf yeri çok yakın.
+plan_access,Keep every aisle and checkout open.,Geçiş ve kasa yolunu açık tut.
+plan_failed,Could not save. Try again.,Kaydedilemedi. Yeniden dene.
+plan_undo,Undo,Geri al
+plan_reset,Default,Varsayılan
+plan_save,Save,Kaydet
+plan_revert,Discard your changes?,Değişiklikler silinsin mi?
+plan_discard,Discard,Vazgeç
+plan_keep,Keep editing,Düzenlemeye dön
+plan_original,Original layout for this department,Bu reyonun ilk düzeni
+plan_saved,New layout saved,Yeni yerleşim kaydedildi
+plan_earlier,Previous department,Önceki reyon
+plan_next,Next department,Sonraki reyon
+plan_close,Close layout,Yerleşimi kapat
+plan_steps,%d / %d,%d / %d
 order_wait,%d s,%d sn
 order_request,Order · %s,Sipariş · %s
 order_help,Make room  ›,Yer aç  ›

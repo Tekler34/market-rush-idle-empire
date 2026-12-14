@@ -3,6 +3,7 @@ extends ManagementSheet
 
 signal visit(index: int)
 signal journal_requested
+signal arrange_requested
 signal dismissed
 signal settings_changed
 const TABS := ["staff","upgrade","wing","product","settings","journal"]
@@ -64,6 +65,7 @@ func _tabs() -> void:
 		"wing","product":
 			for id: String in ["wing","product"]:
 				add_tab(tr("tab_"+id),tab==id,open.bind(id))
+			add_tab(tr("plan_tab"),false,arrange_requested.emit)
 		"settings","customize":
 			add_tab(tr("tab_settings"),tab=="settings",open.bind("settings"))
 			add_tab(tr("wardrobe"),tab=="customize",open.bind("customize"))
@@ -106,6 +108,7 @@ func refresh(force := false) -> void:
 		"wing":
 			var plan := DepartmentPlan.new()
 			plan.purchased = ledger.wings
+			plan.layout = ledger.layout
 			plan.custom_minimum_size.y = 295
 			rows.add_child(plan)
 			_offer("east")

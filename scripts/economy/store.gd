@@ -24,6 +24,7 @@ const STARTERS: Array[String] = ["bread", "milk"]
 var catalog := ProductCatalog.new()
 var book := ShiftBook.new()
 var trade := TradeDay.new()
+var layout := ShopLayout.new()
 var style := MarketPresentation.new()
 var money := 250
 var sales := 0

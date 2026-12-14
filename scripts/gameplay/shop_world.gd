@@ -58,6 +58,7 @@ func _ready() -> void:
 ## Restoring the ledger and visiting the title screen require no actors or scenery.
 func open_floor() -> void:
 	if built_wings != 0: return
+	room.layout = ledger.layout
 	room.furnish(actors,0,ledger.wings)
 	keeper.avatar.setup(0)
 	keeper.avatar.scale = Vector2.ONE * 0.74
@@ -68,8 +69,8 @@ func open_floor() -> void:
 	event_art.transform = PremiumRoom.VIEW.affine_inverse()
 	if seed_override >= 0: event_rng.seed = seed_override
 	for i in range(2):
-		_product_pair(ShopRules.WINGS[0][i],0,i)
-	till = _fixture(ShopFixture.Kind.TILL, "", ShopRules.lane_head(0)-ShopFixture.APPROACH)
+		_product_pair(ShopRules.WINGS[0][i])
+	till = _fixture(ShopFixture.Kind.TILL, "", ledger.layout.head(0)-ShopFixture.APPROACH)
 	decoration = Sprite2D.new()
 	decoration.position = Vector2(618,692)
 	decoration.scale = Vector2.ONE*0.42
@@ -96,7 +97,7 @@ func _fixture(kind: ShopFixture.Kind, id: String, at: Vector2) -> ShopFixture:
 	actors.add_child(fixture)
 	fixture.configure(kind, id, at, ledger)
 	room.mount(fixture.visual,fixture)
-	room.ground_shadow(at,185,90)
+	fixture.ground_shade = room.ground_shadow(at,185,90)
 	fixture.plate.set_meta("fixture",fixture)
 	room.floor_labels.append(fixture.plate)
 	fixture.plate.visible = not room.overview
@@ -124,6 +125,7 @@ func _place_product(fixture: ShopFixture, carrier: ShopAvatar) -> void:
 	unit.position = carrier.to_global(Vector2(14,-34))
 	unit.transform = Transform2D(room.basis.affine_inverse().x,room.basis.affine_inverse().y,unit.position).scaled_local(Vector2.ONE*21.0/unit.texture.get_height())
 	unit.z_index = 3060
+	unit.set_meta("floor_effect",true)
 	add_child(unit)
 	var flight := create_tween().set_trans(Tween.TRANS_SINE)
 	var landing := fixture.display.slot_in_world(ledger.stock[fixture.product]-1) if fixture.display else fixture.position+Vector2(0,-60)
@@ -387,6 +389,8 @@ func _apply_investment(kind: String, _id: String) -> void:
 		keeper.route.stop()
 		_build_floor()
 		aisles.bake(fixtures, ledger.wings)
+		if kind=="" and not ledger.layout.changes.is_empty():
+			keeper.position = aisles.clear_position(keeper.position)
 		if kind == "wing" and not ledger.reduced_motion:
 			room.reveal(ledger.wings-1)
 			for item in staged_objects:
@@ -424,7 +428,7 @@ func _build_floor() -> void:
 		ground.add_child(ornament)
 		room.mount(ornament,ground)
 		floor_displays.append(ornament)
-		_fixture(ShopFixture.Kind.TILL, "", ShopRules.lane_head(built_wings)-ShopFixture.APPROACH)
+		_fixture(ShopFixture.Kind.TILL, "", ledger.layout.head(built_wings)-ShopFixture.APPROACH)
 		for i in range(start_index,actors.get_child_count()):
 			staged_objects.append(actors.get_child(i) as CanvasItem)
 		built_wings += 1
@@ -439,19 +443,66 @@ func _build_floor() -> void:
 	for id: String in ledger.stock:
 		if shelf_points.has(id):
 			continue
-		var wing := ShopRules.wing_for(id)
-		var slot: int = ShopRules.WINGS[wing].find(id)
-		_product_pair(id,wing,slot)
+		_product_pair(id)
 
-func _product_pair(id: String, wing: int, slot: int) -> void:
-	_fixture(ShopFixture.Kind.DELIVERY, id, DepartmentLayout.anchor(wing,slot,true))
-	_fixture(ShopFixture.Kind.SHELF, id, DepartmentLayout.anchor(wing,slot))
+func _product_pair(id: String) -> void:
+	_fixture(ShopFixture.Kind.DELIVERY, id, ledger.layout.at(ShopLayout.DOCK+id))
+	_fixture(ShopFixture.Kind.SHELF, id, ledger.layout.at(ShopLayout.RACK+id))
+
+## Test the candidate in the same A* allocation, before moving a physics
+## body or a visitor. Reject a failed write without disturbing any live job.
+func commit_layout(draft: ShopLayout, saves: ShopSave) -> String:
+	var candidate := ShopLayout.decode(draft.changes,ledger.stock,ledger.wings)
+	if not candidate: return "plan_space"
+	if ledger.layout.changes==candidate.changes: return ""
+	aisles.bake(fixtures,ledger.wings,candidate)
+	if not routes_open(candidate):
+		aisles.bake(fixtures,ledger.wings)
+		return "plan_access"
+	var old := ledger.layout
+	ledger.layout = candidate
+	if saves and not saves.save(ledger):
+		ledger.layout = old
+		aisles.bake(fixtures,ledger.wings)
+		return "plan_failed"
+	for item in fixtures:
+		item.position = candidate.at(ShopLayout.key_for(item))
+		item.ground_shade.position = item.position+Vector2(6,-21)
+		item.z_index = room.depth(item.position)
+		if item.kind==ShopFixture.Kind.SHELF: shelf_points[item.product] = item.position+ShopFixture.APPROACH
+		if item.kind==ShopFixture.Kind.DELIVERY: delivery_points[item.product] = item.position+ShopFixture.APPROACH
+	room.layout = candidate
+	room.district.layout = candidate
+	room.district.reflected.queue_redraw()
+	room.queue_redraw()
+	keeper.route.stop()
+	keeper.position = aisles.clear_position(keeper.position)
+	for guest in pool:
+		if guest.active: guest.relocate()
+	for worker: MarketEmployee in workers.values(): worker.relocate()
+	ledger.changed.emit()
+	return ""
+
+func routes_open(plan: ShopLayout) -> bool:
+	var door := DepartmentLayout.ENTRY
+	for item in fixtures:
+		var point := plan.at(ShopLayout.key_for(item))
+		if aisles.route(door,point+item.work_point()).is_empty(): return false
+		if item.kind==ShopFixture.Kind.TILL:
+			if aisles.route(door,plan.cashier(item.lane)).is_empty(): return false
+			for slot in 13:
+				if aisles.route(door,plan.queue(item.lane,slot)).is_empty(): return false
+		elif item.kind==ShopFixture.Kind.SHELF:
+			for x in [-31,31]:
+				if aisles.route(door,point+ShopFixture.APPROACH+Vector2(x,0)).is_empty(): return false
+	return true
 
 func welcome(index: int) -> void:
 	var ribbon := Node2D.new()
 	var upright := PremiumRoom.VIEW.affine_inverse()
 	ribbon.transform = Transform2D(upright.x,upright.y,DepartmentLayout.origin(index) + Vector2(332,217))
 	ribbon.z_index = 3000
+	ribbon.set_meta("floor_effect",true)
 	add_child(ribbon)
 	if not ledger.reduced_motion:
 		var count := 3 if ledger.style.values.quality == "low" else 7

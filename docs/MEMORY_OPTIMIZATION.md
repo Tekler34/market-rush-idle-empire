@@ -1,3 +1,48 @@
+# Layout and phone memory · 0.4.20-beta
+
+## Work avoided
+
+The same navigation grid serves live play, connectivity checks and rollback. Filling clipped obstacle spans keeps the collision clearance and exact destinations. The layout editor loads only on demand, hides the cast and draws through the same SubViewport. No extra snapshot of the store is taken. The floor redraws on changes. Undo is capped at 20 sparse states.
+
+| Departments | 0.4.19 cells | 0.4.20 cells |
+| --- | ---: | ---: |
+| 1 | 5,166 | 2,310 |
+| 2 | 10,332 | 4,620 |
+| 3 and 4 | 20,160 | 8,988 |
+| 5 | 30,240 | 13,482 |
+
+The largest grid has **55.4% fewer cells**. This measures graph capacity only. The gameplay shift test first sale moved from 11.68 to 11.57 simulated seconds. All five floors passed reachability checks.
+
+## Godot capture
+
+Godot 4.5.1 stable on Windows, Compatibility, RTX 4060 Ti, seed 17, 720 × 1280, fixed 60 simulation. Run `tools/memory_probe.gd` with a temporary MARKET_CAPTURE_DIR. Use `-- --preferences` to include startup settings and the return to title. No resampling or asset quality changes.
+
+| Phase | Texture MiB 0.4.19 | Texture MiB 0.4.20 | Static MiB 0.4.19 | Static MiB 0.4.20 |
+| --- | ---: | ---: | ---: | ---: |
+| Title | 14.39 | 14.28 | 38.21 | 39.62 |
+| Opening | 29.04 | 28.68 | 42.25 | 43.36 |
+| Team | 33.34 | 32.98 | 47.25 | 48.35 |
+| Expanded | 39.27 | 39.07 | 50.54 | 50.78 |
+| Products | 41.60 | 41.41 | 53.96 | 54.23 |
+| Expanded return | 39.27 | 39.07 | 50.56 | 50.80 |
+
+The editor build added script and static overhead. Measured texture use fell with on-demand art and title glyph release. A separate within-0.4.20 run before and after deferring the floor on title settings reduced textures from 29.96 to 18.04 MiB, nodes from 479 to 106 and static allocations from 45.66 to 43.03 MiB. On returning to title, textures went from 26.86 to 14.67 MiB. Four returns from the editor in the expanded 720 × 1600 Low test all reported 42,721,492 texture bytes. The graphical stress test with four employees, 13 shoppers and Black Friday reported a 16.67 ms median and 17.23 ms p95 over 240 frames. These are PC timings.
+
+## Android measurements
+
+MRCompare API 37 x86_64, airplane mode, 720 × 1280, host graphics. The AVD reported 2,013,508 KiB MemTotal even with a 1,536 MiB launch request. Median of three `dumpsys meminfo` total PSS readings per step, at least 450 ms apart. Same saved game with normal progression between measurements. The order, visitor positions, stock, day and time can differ.
+
+| Step | 0.4.19 | 0.4.20 in-place update | 0.4.20 app restart | 0.4.20 AVD reboot |
+| --- | ---: | ---: | ---: | ---: |
+| Title | 146.10 | 149.90 | 147.42 | 147.09 |
+| Store | 138.78 | 155.52 | 153.13 | 150.97 |
+| Team | 137.21 | 163.96 | 159.49 | 160.55 |
+| Back | 134.67 | 161.73 | 157.66 | 157.23 |
+
+Total PSS rose on the first update. In the detailed shop snapshots the resident Code entry rose from 41,284 to 59,248 KiB and Native Heap from 75,444 to 78,424 KiB. After the emulator reboot the store snapshot had 57,644 KiB of code and 68,332 KiB of native heap with 10,590 KiB swap PSS. Android can reclaim code pages under pressure. These runs do not establish a general process RAM improvement.
+
+A separate launch straight to Settings measured 154.22 MiB on 0.4.19 and 152.62 MiB on 0.4.20. Four consecutive Layout visits on 0.4.20 measured 167.44, 167.42, 167.42 and 167.44 MiB. Corresponding returns were 165.35, 165.34, 165.36 and 165.31 MiB. The same process survived Home, a RUNNING_CRITICAL request and resume. The request does not prove a real hardware memory emergency. No physical handset, iOS or long-duration soak was tested.
+
 # Orders and phone memory · 0.4.19-beta
 
 ## Changes and desktop check

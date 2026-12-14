@@ -1,5 +1,13 @@
 # Department geometry
 
+## v0.4.20-beta · Placement within a department
+
+Keys use `rack/<product>`, `dock/<product>` and `lane/<index>`. Store only changed pairs of local integer coordinates. Return to the exact original position by snapping near its anchor or resetting that department. Departments keep their original 756 by 936 bounds, including negative world Y positions. Neither the entrance nor the decorative perimeter can be moved.
+
+The UI previews art and shadows. Before writing the layout, validate against present and future license positions, projected separation, counter clearance and queue space. Bake a candidate with the original wall and fixture clearance. Check paths from the entrance to all active service positions, both offset shelf approaches, each cashier and all thirteen queue positions per checkout. Rejection restores the previous graph. Acceptance updates physics, stock anchors, guides, queue runners, night lights, depth and actor routes. The expansion thumbnail samples the first product pair and till per department.
+
+The A* grid uses 18-unit cells, original exact endpoints and blocked rectangles clipped to the grid. A same-size edit clears solid flags before repainting obstacles. World units, collision sizes and the projection matrix stay fixed. See [memory checks](MEMORY_OPTIMIZATION.md).
+
 A purchase index addresses a 756 × 936 world-unit department. World Y decreases toward the back. Five occupied cells form a continuous supermarket around the south entrance. The northeast department houses the freezers and electronics counter.
 
 | Purchase stage | Origin (X, Y) | Retail fixtures |

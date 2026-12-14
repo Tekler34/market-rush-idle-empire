@@ -1,3 +1,37 @@
+# Full-resolution shop floor · 0.4.16-beta
+
+## Paired render probe
+
+`tools/memory_probe.gd` ran in separate processes on 0.4.15 (2f0ef5f) and 0.4.16. Godot 4.5.1 Compatibility on Windows with a GeForce RTX 4060 Ti, 720 × 1280, seed 17 and fixed 60 Hz simulation. The old instructions below also apply to this comparison. This table measures texture allocations reported by the renderer in MiB. It cannot establish total phone RAM or frame rate.
+
+| Scene | 0.4.15 | 0.4.16 | Reduction |
+| --- | ---: | ---: | ---: |
+| Title | 21.72 | 17.02 | 21.6% |
+| First store | 33.92 | 30.93 | 8.8% |
+| Team | 38.10 | 35.23 | 7.5% |
+| Achievements | 39.04 | 36.17 | 7.3% |
+| Back on floor | 36.51 | 33.64 | 7.9% |
+| Five departments with staff | 46.33 | 43.26 | 6.6% |
+| Expanded product list | 47.17 | 44.09 | 6.5% |
+
+The title defers the facade, checkout and receiving textures. Visible buttons share their normal and pressed styles. Repeated button fill columns use a nine-patch strip. An event or decor item loads its own lossless cell. The nine frequent HUD motifs share one 360 × 360 upload. The ledger revision and current locale control mission refresh. Suspension drops the inactive render target to 2 × 2 and restores its full dimensions on return. A paused management sheet requests one backdrop frame. Active gameplay resumes continuous rendering. No changes to character dimensions, stock art, resolution during play, customer counts or quality caps.
+
+## Android process memory
+
+API 37 x86_64 emulator on host graphics in airplane mode, 720 × 1280 override. Requested 1,536 MiB, guest MemTotal 2,013,508 KiB. Each cell is the median of three dumpsys meminfo TOTAL PSS samples in MiB, spaced at least 450 ms apart. Navigation started from the existing stage-one save. The two final runs used Turkish and English. The title, first store, team, missions and back sequence used the same tap positions. Events, customer mix, shader caches and allocation timing varied in the live save.
+
+| Screen | 0.4.15 EN | 0.4.16 TR | 0.4.16 EN |
+| --- | ---: | ---: | ---: |
+| Title | 152.77 | 151.32 | 151.40 |
+| Store | 161.09 | 156.63 | 158.40 |
+| Team | 164.06 | 163.92 | 165.56 |
+| Missions | 169.89 | 168.33 | 171.85 |
+| Returned | 168.46 | 166.66 | 170.69 |
+
+The final APK used less PSS at the title and on entry in both runs. The English return sample exceeded the old run by 2.23 MiB. The earlier development build's 154.39 MiB store reading preceded the wall translation fix and is excluded from the table. Renderer savings are reproducible in the fixed scene. Overall PSS varies, particularly after opening menus. No physical-device thermal, frame-rate or low-memory-killer claims.
+
+Android accepted a RUNNING_CRITICAL trim request, the same process then opened upgrades, and switching from 720 × 1280 to 1080 × 2400 preserved the live store. A trim request cannot reproduce every real system memory condition. [Android capture](visual/hud-0416/android-trim.webp) · [Tall layout](visual/hud-0416/android-tall.webp)
+
 # Working set and visual fidelity · 0.4.14-beta
 
 ## What changed

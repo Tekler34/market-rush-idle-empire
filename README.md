@@ -1,5 +1,13 @@
 # Market Rush: Idle Empire
 
+## v0.4.16-beta · On the shop floor
+
+[Before and after](docs/visual/hud-0416/compare-opening.webp) · [Five departments](docs/visual/hud-0416/compare-expanded.webp) · [Android gameplay](docs/visual/hud-0416/android.mp4) · [Memory measurements](docs/MEMORY_OPTIMIZATION.md)
+
+The guide highlights the next station. Tap the green action to walk to receiving, restock or serve the next buyer. Nearby counters show real stock. Tap Map for department shortcuts, Follow to return, and the gift for unclaimed rewards.
+
+Run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/play_hud.gd` alongside the eighteen earlier suites after importing the project. See [test and Android results](docs/PROGRESS.md).
+
 ## v0.4.15-beta · In-game menus
 
 [Team comparison](docs/visual/menus-0415/compare-hiring.webp) · [Upgrade comparison](docs/visual/menus-0415/compare-upgrade.webp) · [Mission comparison](docs/visual/menus-0415/compare-missions.webp) · [Android walkthrough](docs/visual/menus-0415/android.mp4)

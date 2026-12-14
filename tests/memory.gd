@@ -16,7 +16,7 @@ func _initialize() -> void:
 	run.call_deferred()
 
 # Transparent RGB padding can differ across image codecs. Every visible RGBA sample must match.
-func same_art(a: Image, b: Image) -> bool:
+static func same_art(a: Image, b: Image) -> bool:
 	if a.get_size() != b.get_size(): return false
 	a.convert(Image.FORMAT_RGBA8)
 	b.convert(Image.FORMAT_RGBA8)

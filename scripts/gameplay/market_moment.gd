@@ -4,8 +4,8 @@ extends Node2D
 var current := ""
 var phase := 0.0
 const ART := {
-	"chicken":"res://assets/art/fixtures/chicken.tres",
-	"cart":"res://assets/art/fixtures/cart.tres",
+	"chicken":"res://assets/premium/hud/chicken.png",
+	"cart":"res://assets/premium/hud/cart.png",
 	"delivery":"res://assets/premium/products/crates/fruit.png",
 	"outage":"res://assets/art/decor/switch.tres"
 }

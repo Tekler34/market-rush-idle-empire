@@ -1,3 +1,15 @@
+# v0.4.16-beta · Gameplay HUD and memory
+
+The gameplay overlay now uses the illustrated management controls and Nunito. The mission guide, gift, stock count, queue, contextual action, reputation and map read current game data. The screen can give up its inactive render target on pause. Costs, saves (schema 4), shopper behavior, customer caps, store geometry and quality presets remain unchanged.
+
+**Files.** The implementation is in `scripts/ui/{shop,play_hud,premium_ui,department_plan}.gd`, `scripts/gameplay/{shop_world,premium_room,fixture,facade_bay,market_moment}.gd`, shop localization, `assets/premium/hud`, packed decor, `assets/art/decor`, `tools/{hud_pack,pack_cast}.gd`, version and export settings. See the new play_hud suite and the reusable image comparison in tests/memory.gd. [Visual QA](VISUAL_QA.md) links the captures. README, UI_DESIGN_SYSTEM, ROADMAP, ASSET_LICENSES and [MEMORY_OPTIMIZATION](MEMORY_OPTIMIZATION.md) document the design and measurements.
+
+**Tests.** Godot 4.5.1 import and all 19 test scripts succeeded on the final revision. 8,218 counted checks include 150 new HUD checks and the current localization key counts. The separate 247.5-second simulated shift finished with zero failures. Three taps made a sale after 11.15 simulated seconds. The movement scenario sold after 11.68 seconds and reached ten sales after another 65.7 seconds. The first pass exposed three locale assertions in ui_map. Switching the refresh key to the active translation locale fixed them. No final test log reported script errors or warnings.
+
+**Android.** Local development-signed beta using the same lean Android template as 0.4.15. Version 0.4.16 (16), package `org.marketrush.idleempire`, arm64-v8a and x86_64. The only manifest permission is vibration. `market-rush-v0.4.16-beta.apk` is 86,507,970 bytes. The original, installed base and Desktop copy matched SHA-256 `30b15f0b4c4a74b8b5020e119cad987c062176fe35bd662895e40b225dd20419`. Android signatures v2 and v3 verified. The APK stays local.
+
+**Open work.** Owner visual review, physical budget-device memory and thermal tests, and iOS checks. Android process memory after menu navigation varied. The emulator logged shader cache recompilation and surface disconnect messages on backgrounding. The floor and team sheet resumed correctly. No main merge or store release.
+
 # v0.4.15-beta · In-game menu review
 
 **Scope.** Updated `scripts/ui/{management_sheet,office,journal,shop,premium_ui}.gd`, bilingual shop translations, project versions and export presets. New files include four menu strips, Nunito and its license, `tools/counter_import.gd`, `tests/counter.gd` and [captured menus](visual/menus-0415/compare-hiring.webp). See README, UI_DESIGN_SYSTEM, ASSET_LICENSES, VISUAL_QA and ROADMAP. No changes to simulation, store geometry, prices, population limits or save schema 4.

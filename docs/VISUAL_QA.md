@@ -1,3 +1,17 @@
+# v0.4.16-beta · HUD review
+
+[Opening comparison](visual/hud-0416/compare-opening.webp) · [Expanded comparison](visual/hud-0416/compare-expanded.webp) · [Original-size opening](visual/hud-0416/opening.webp) · [Five departments](visual/hud-0416/expanded.webp)
+
+The left frames show 0.4.15. The right frames show 0.4.16. Both are rendered by the same fixed-step probe. The expanded view uses an isolated store with purchased departments, stocked fixtures and four employees. Source frames are 720 × 1280. The comparison pairs use smaller previews.
+
+1. The first pass replaced plain cream text controls with a cream objective, an illustrated guide, enamel counters and blue, green and purple actions. Centered icons covered labels in the map, gift and station buttons. Leading alignment, fixed padding and nine-patch margins separated the text and preserved the corners.
+2. Moved receiving labels above the interaction site and put real shelf counts at the upper right. The map now suppresses guidance arrows and proximity labels. Switched from darkened stars to translucent unfilled stars. At 720 × 1280 the player, bakery, refrigerator and van sample rectangles matched the baseline at every one of 32,361 RGB pixels. The rectangles use exclusive right and bottom edges at (219,577,304,689), (383,384,492,485), (460,558,566,630) and (0,350,60,420). This checks selected world details only. The illustrated HUD, wall lettering, signs and markers intentionally differ.
+3. Switching the live Android floor between [English](visual/hud-0416/android-english.webp) and [Turkish](visual/hud-0416/android-turkish.webp) identified a wall sign that retained the previous language. It now redraws on translation changes with the same heavy face as the menus. Both locales and 720 × 1280 and 1080 × 2400 layouts passed the HUD checks.
+
+**Android evidence.** [Gameplay recording](visual/hud-0416/android.mp4) · [Carry](visual/hud-0416/android-carry.webp) · [Restock](visual/hud-0416/android-restock.webp) · [Checkout](visual/hud-0416/android-checkout.webp) · [Team](visual/hud-0416/android-crew.webp) · [Map](visual/hud-0416/android-map.webp) · [Resume](visual/hud-0416/android-resume.webp) · [Restart](visual/hud-0416/android-restored.webp) · [After trim](visual/hud-0416/android-trim.webp) · [Tall layout](visual/hud-0416/android-tall.webp)
+
+The 23.7-second recording uses Android screenrecord on the API 37 emulator, encoded at 540 × 960 and 30 fps for sharing. The video rate is an encoding setting. The game ran with airplane mode enabled. Continue restored the existing save. The wallet moved from 263 to 255 on pickup of four bread and reached 275 after checkout. The app resumed in the same process both on the floor and in the team sheet. A force-stop and restart changed process ID and restored 275 and Turkish. Android logged shader cache misses and -19 surface disconnect messages during lifecycle checks. No script or fatal exception appeared in the captured log. [Memory observations](MEMORY_OPTIMIZATION.md) include run-to-run variability. Physical phones and iOS remain untested. Owner review is pending.
+
 # v0.4.15-beta · Gameplay menus
 
 [Android walkthrough](visual/menus-0415/android.mp4) · [Team before and after](visual/menus-0415/compare-hiring.webp) · [Equipment before and after](visual/menus-0415/compare-upgrade.webp) · [Journal before and after](visual/menus-0415/compare-missions.webp)

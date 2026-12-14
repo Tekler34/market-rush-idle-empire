@@ -23,7 +23,9 @@ static func skin(id: String, margin := 33) -> StyleBoxTexture:
 	var key := "%s/%d" % [id,margin]
 	if skins.has(key): return skins[key]
 	var box := StyleBoxTexture.new()
-	box.texture = load(ROOT+id+".png") as Texture2D
+	# Button columns between both 39px borders are identical. Load only the narrow strip.
+	var path := "res://assets/premium/hud/"+id.get_file() if id.begins_with("buttons/") else ROOT+id
+	box.texture = load(path+".png") as Texture2D
 	for side: Side in [SIDE_LEFT,SIDE_TOP,SIDE_RIGHT,SIDE_BOTTOM]:
 		box.set_texture_margin(side,margin)
 		box.set_content_margin(side,0)

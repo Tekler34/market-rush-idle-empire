@@ -1,3 +1,9 @@
+# Gameplay illustrations · v0.4.16-beta
+
+OpenAI image generation produced an original transparent 1254 × 1254 sheet for the guide, reputation star, gear, shopping basket, queue, map, gift, guidance arrow and barcode scanner. The external source has SHA-256 `cc5c0d64784a1644422cdebb507b700e59ed36ad7cd4da4d37bd0747615b1f74`. The game uses the checked-in [nine-cell atlas](../assets/premium/hud/symbols.png). No external service is needed to play or export.
+
+`tools/hud_pack.gd` packs button strips and the eight occasional event sprites from existing project sources. Optionally provide the original sheet after `--` to rebuild the symbols. `tools/pack_cast.gd -- --accessories` rebuilds the six decor cells. These derived images retain the provenance of the originals. No reference screenshot is used as an interface texture.
+
 # Menu illustrations and type · v0.4.15-beta
 
 The staff break room, workshop, market and prize chest were generated for this project with OpenAI image generation in one 1,254 × 1,254 source sheet. `tools/counter_import.gd` packs the four strips with a text-safe fade and rounded alpha corners. The four independent 820 × 200 WebP files in `assets/premium/counter/` have alpha ranges 0–255 and total 651,648 bytes. The external source is optional for repacking. Gameplay and export use the committed strips. Portraits, equipment, products and dock illustrations retain their earlier provenance.

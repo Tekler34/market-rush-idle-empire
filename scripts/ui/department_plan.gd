@@ -4,9 +4,9 @@ extends Control
 var purchased := 1
 var selected := -1
 var cells: Dictionary[int,PackedVector2Array] = {}
-const SURFACE := preload("res://assets/premium/floors/surface_cream.png")
+var floor_art := load("res://assets/premium/floors/surface_cream.png")
 var shelf_art := load("res://assets/premium/interior/gondola.webp")
-const TILL := preload("res://assets/premium/interior/checkout.webp")
+var till_art := load("res://assets/premium/interior/checkout.webp")
 var crate_art := load("res://assets/premium/delivery/cartons_stacked.png")
 var store_art := load("res://assets/premium/decorations/storefront_market_rush.png")
 
@@ -42,9 +42,9 @@ func _draw() -> void:
 			poly.append(offset+PremiumRoom.VIEW*(at+corner)*factor)
 		cells[i]=poly
 		var tint := Color("#fff0d5") if i<purchased else (Color("#f7c06c") if i==purchased else Color("#77918a"))
-		draw_polygon(poly,PackedColorArray([tint]),PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]),SURFACE)
+		draw_polygon(poly,PackedColorArray([tint]),PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]),floor_art)
 		for k in range(4): draw_line(poly[k],poly[(k+1)%4],Color("#ffe17b") if selected==i else Color("#456454"),4 if selected==i else 2,true)
-		var fixtures: Array[Texture2D]=[crate_art,shelf_art,TILL]
+		var fixtures: Array[Texture2D]=[crate_art,shelf_art,till_art]
 		var locations := [DepartmentLayout.anchor(i,0,true)-at,DepartmentLayout.anchor(i,0)-at,ShopRules.lane_head(i)-at-ShopFixture.APPROACH]
 		for j in range(3):
 			var point := offset+PremiumRoom.VIEW*(at+Vector2(locations[j]))*factor

@@ -1,4 +1,11 @@
 keys,en,tr
+hud_goal,Next goal,Sıradaki hedef
+hud_map,Map,Harita
+hud_follow,Follow,Takip
+hud_rate,Reputation %d / 5,İtibar %d / 5
+hud_zone,Department %d,Reyon %d
+hud_zoom_in,Zoom in,Yakınlaştır
+hud_zoom_out,Zoom out,Uzaklaştır
 staff_price,Hiring cost,İşe alım bedeli
 one_ready,1 reward ready,1 ödül hazır
 vacancy,Open,Açık

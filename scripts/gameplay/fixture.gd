@@ -10,6 +10,7 @@ var art: Sprite2D
 var highlighted := false
 var calm := false
 var pulse := 0.0
+var marker: Sprite2D
 var visual := Node2D.new()
 var display: StockDisplay
 var lane := 0
@@ -40,15 +41,16 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	add_child(visual)
 	lane = DepartmentLayout.department(at)
 	_build_art(ledger)
-	plate.size = Vector2(90, 29)
-	plate.add_theme_stylebox_override("panel", ManagementSheet.surface("card_cream",10))
+	plate.size = Vector2(90,33)
+	plate.add_theme_stylebox_override("panel",ManagementSheet.slab("#163766","#ffda6b",15,4))
 	visual.add_child(plate)
-	plate.scale = Vector2.ONE * 0.77
+	plate.scale = Vector2.ONE*0.82
+	caption.add_theme_font_override("font",ManagementSheet.heavy_font())
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	caption.add_theme_font_size_override("font_size", 19)
-	caption.add_theme_color_override("font_color", Color("#32594d"))
+	caption.add_theme_font_size_override("font_size", 18)
+	caption.add_theme_color_override("font_color", Color("#fff6cf"))
 	plate.add_child(caption)
 	ledger.changed.connect(refresh.bind(ledger))
 	refresh(ledger)
@@ -74,7 +76,7 @@ func _build_art(ledger: StoreLedger) -> void:
 		visual.add_child(category_sign)
 		return
 	art = Sprite2D.new()
-	art.texture = preload("res://assets/premium/interior/checkout.webp") if kind == Kind.TILL else preload("res://assets/premium/interior/receiving.webp")
+	art.texture = load("res://assets/premium/interior/checkout.webp") if kind == Kind.TILL else load("res://assets/premium/interior/receiving.webp")
 	art.centered = false
 	art.offset = Vector2(-art.texture.get_width()*0.5,-art.texture.get_height()+4)
 	art.scale = Vector2.ONE * (143.0 if kind == Kind.TILL else 127.0) / art.texture.get_width()
@@ -93,9 +95,12 @@ func _build_art(ledger: StoreLedger) -> void:
 		lane_sign = Label.new()
 		lane_sign.text = "%02d" % (lane+1)
 		lane_sign.add_theme_font_override("font",ManagementSheet.heavy_font())
-		lane_sign.add_theme_font_size_override("font_size",17)
-		lane_sign.add_theme_stylebox_override("normal",ShopTheme.box("#326244",4))
-		lane_sign.position = Vector2(-9,-51)
+		lane_sign.add_theme_font_size_override("font_size",18)
+		lane_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lane_sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lane_sign.add_theme_stylebox_override("normal",ManagementSheet.slab("#15375f","#ffd16b",10,3))
+		lane_sign.position = Vector2(-18,-50)
+		lane_sign.size = Vector2(37,29)
 		visual.add_child(lane_sign)
 	if kind == Kind.DELIVERY:
 		var carton := Sprite2D.new()
@@ -139,32 +144,46 @@ func refresh(ledger: StoreLedger) -> void:
 	if plate_text != caption.text:
 		plate_text = caption.text
 		var font := caption.get_theme_font("font")
-		var text_width := font.get_string_size(plate_text,HORIZONTAL_ALIGNMENT_LEFT,-1,19).x
+		var text_width := font.get_string_size(plate_text,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x
 		plate.size.x = maxf(61,text_width+20)
 		plate.position.x = -plate.size.x*plate.scale.x*0.5
 		if kind == Kind.SHELF:
-			plate.position.y = -4
+			plate.position = Vector2(22,-display.rack.texture.get_height()*display.scale.y+5)
 		elif kind == Kind.TILL:
-			plate.position = Vector2(-27,-52)
+			plate.position.y = -art.texture.get_height()*art.scale.y-4
 		else:
-			plate.position.y = -12
-	queue_redraw()
+			plate.position.y = -139
+
+# A single upright marker moves with the current objective, away from the work point.
+func point_to(enabled: bool, reduced: bool) -> void:
+	calm = reduced
+	if enabled and not marker:
+		marker = Sprite2D.new()
+		marker.texture = PlayHud.icon(PlayHud.Motif.ARROW)
+		marker.scale = Vector2.ONE*0.43
+		marker.position = Vector2(0,_marker_top())
+		marker.z_index = 5
+		visual.add_child(marker)
+	if highlighted != enabled:
+		highlighted = enabled
+		queue_redraw()
+	if marker:
+		marker.visible = enabled
+		if calm: marker.position.y = _marker_top()
+	set_process(enabled and not reduced)
+
+func _marker_top() -> float:
+	if kind==Kind.SHELF: return -display.rack.texture.get_height()*display.scale.y-31.0
+	return -art.texture.get_height()*art.scale.y-(93.0 if kind==Kind.DELIVERY else 41.0)
 
 func _process(delta: float) -> void:
-	if not highlighted or calm:
-		set_process(false)
-		return
 	pulse = fmod(pulse+delta*4.0,TAU)
-	queue_redraw()
+	marker.position.y = _marker_top()+sin(pulse)*5.0
 
 func _draw() -> void:
 	if highlighted:
-		var point := work_point()
-		var arrow := point+Vector2(0,-31+(0.0 if calm else sin(pulse)*5.0))
-		draw_colored_polygon(PackedVector2Array([arrow+Vector2(-10,-8),arrow+Vector2(10,-8),arrow+Vector2(0,5)]),Color("#ad6538"))
-		draw_arc(point, 18, 0, TAU, 32, Color("#a86b34"), 5, true)
-		draw_circle(point, 13, Color("#ffd884"), true, -1, true)
-		draw_colored_polygon(PackedVector2Array([point+Vector2(-7,2), point+Vector2(0,-5), point+Vector2(7,2), point+Vector2(0,6)]), Color("#9a602d"))
+		draw_circle(work_point(),19,Color("#133457cc"),true,-1,true)
+		draw_arc(work_point(),16,0,TAU,32,Color("#ffdf69"),4,true)
 
 func work_point() -> Vector2:
 	return Vector2(-62, 39) if kind == Kind.TILL else APPROACH

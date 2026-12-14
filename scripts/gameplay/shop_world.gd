@@ -149,9 +149,7 @@ func _update_guide() -> void:
 	for shopper in pool: shopper.avatar.calm = ledger.reduced_motion
 	for employee: MarketEmployee in workers.values(): employee.avatar.calm = ledger.reduced_motion
 	keeper.avatar.display_goods(ledger.carried)
-	if target:
-		target.highlighted = false
-		target.queue_redraw()
+	var old_target := target
 	target = null
 	if ledger.sales == 0:
 		if not ledger.carried.is_empty() and (ledger.carried.has("bread") or ledger.carried.size() >= ledger.carry_limit()) and ledger.line.is_empty():
@@ -166,10 +164,8 @@ func _update_guide() -> void:
 			target = fixtures[0]
 	else:
 		guide = "ten" if ledger.sales < 10 else "more"
-	if target and not ledger.book.skip:
-		target.highlighted = true
-		target.set_process(not ledger.reduced_motion)
-		target.queue_redraw()
+	if old_target and old_target!=target: old_target.point_to(false,ledger.reduced_motion)
+	if target: target.point_to(not ledger.book.skip,ledger.reduced_motion)
 
 func station_for(kind: ShopFixture.Kind, product_id := "", lane_id := -1) -> ShopFixture:
 	for f in fixtures:

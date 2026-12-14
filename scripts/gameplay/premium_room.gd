@@ -204,7 +204,9 @@ func track(view: Viewport, feet: Vector2, delta: float, calm: bool) -> void:
 			fixture.category_sign.modulate.a = fixture.display.modulate.a
 			fixture.category_sign.visible = not overview
 		var nearby := feet.distance_squared_to(fixture.position) < 155*155
-		label.visible = not overview and (fixture.highlighted or nearby)
+		var in_aisle: bool = fixture.display and not fixture.display.obscured and zoom_now > 0.85 and feet.distance_squared_to(fixture.position)<380*380
+		label.visible = not overview and (fixture.highlighted or nearby or in_aisle)
+		if fixture.marker: fixture.marker.visible = fixture.highlighted and not overview
 		if fixture.delivery_icon: fixture.delivery_icon.visible = not overview
 		if fixture.kind == ShopFixture.Kind.TILL:
 			fixture.lane_sign.visible = not label.visible

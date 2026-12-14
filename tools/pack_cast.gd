@@ -4,6 +4,10 @@ const TARGET := "res://assets/premium/packed/"
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(TARGET))
+	if "--accessories" in OS.get_cmdline_user_args():
+		pack_accessories()
+		quit()
+		return
 	for kind in ["characters","customers"]:
 		var folder := "res://assets/premium/%s/" % kind
 		for file in DirAccess.get_files_at(folder):
@@ -17,12 +21,12 @@ func _initialize() -> void:
 func pack_accessories() -> void:
 	# Keep the original 224 px ornament cells and 128 px stride frames, including transparent padding.
 	var decor := (load("res://assets/art/decor.webp") as Texture2D).get_image()
-	var used := Image.create(672,448,false,decor.get_format())
+	var motifs := ["herbs","citrus","festival","marquee","receipt","switch"]
 	for i in range(6):
 		var cell := [0,1,2,3,10,9][i] as int
 		var rect := Rect2i((cell%4)*224,floori(cell/4.0)*224,224,224)
-		used.blit_rect(decor,rect,Vector2i((i%3)*224,floori(i/3.0)*224))
-	assert(used.save_png(TARGET+"decor.png")==OK)
+		var err := decor.get_region(rect).save_png(TARGET+"decor_"+motifs[i]+".png")
+		assert(err==OK)
 	var strides := (load("res://assets/art/stride.webp") as Texture2D).get_image()
 	var order := (load("res://resources/characters/cast.tres") as CharacterWardrobe).stride_order
 	for id: String in MarketPresentation.OUTFITS:

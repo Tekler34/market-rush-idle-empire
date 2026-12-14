@@ -1,5 +1,13 @@
 # Market interface
 
+## Shop-floor controls · 0.4.16
+
+`PlayHud` supplies illustrated atlas regions and uses the management typography, gold and sky rims, navy plates, cream cards and colored nine-patch actions. `Shop` keeps the same safe-area anchored layout and routes each press to an existing operation. The portrait and green meter belong to the current mission. A tap expands the reward and a second tap opens the journal. A gift and the purple timer appear only with corresponding rewards or events. The map swaps the basket, queue and next action for purchased departments. The close-up returns to the movement controls.
+
+Keep combined button icons at the leading edge with explicit left and right insets. Centering an icon under a localized button label causes overlap. The five illustrated stars also have a numeric accessibility label. Reduced motion keeps the arrow stationary and bypasses the press animation. Change the locale while playing to check shelf names, painted wall signs, the dock, camera and action labels.
+
+Individual fixtures own their contact indicator and sign. Shelf counts read the ledger and hide on the overview. The guidance sprite moves independently of the ground interaction ring. The control hierarchy stays outside the world projection.
+
 ## In-game menus · 0.4.15
 
 ManagementSheet reserves the existing safe 720-unit canvas and sizes each panel to its content up to the available height. A 162-unit illustrated header, optional tab row and scrollable list share the same frame. Four separately loaded header strips leave the left side clear for localized headings and real counts. A success label temporarily replaces the subtitle without pushing the purchase target under a finger. Reduced motion bypasses the card fade, button pulse, sheet entrance and reward coins.

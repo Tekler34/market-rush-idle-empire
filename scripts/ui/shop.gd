@@ -55,7 +55,18 @@ var cash_display := -1
 var xp_tween: Tween
 var goal_xp := -1.0
 var cash_tween: Tween
-var reputation_label: Label
+var stars: Array[TextureRect] = []
+var zoom_keys: Array[Button] = []
+var settings_button: Button
+var last_rating := -1
+var last_destination: ShopFixture
+var action_language := ""
+var action_scanner: Texture2D
+var empty_basket: Texture2D
+var hud_revision := -1
+var hud_language := ""
+var hud_skip := false
+var last_quality := ""
 var level_label: Label
 @export var save_prefix := "user://market"
 var saves: ShopSave
@@ -137,116 +148,133 @@ func _icon(parent: Control, id: String, x: int, y: int, side: int) -> void:
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_place(parent, image, x, y, side, side)
 
+func _build_header() -> void:
+	var level := _panel(sheet,19,15,317,80,"#163766",27)
+	level.set_meta("management_hud",true)
+	PlayHud.plate(level,"#163766","#8bddff",28)
+	_icon(level,PremiumUI.DISTRICT+"market.webp",-10,-8,94)
+	store_name = _text(level,86,4,224,34,22,"#ffffff",true)
+	level_label = _text(level,87,39,91,30,18,"#ffe68a",true)
+	PlayHud.gauge(xp_bar,"#8cea52")
+	_place(level,xp_bar,182,45,118,18)
+	var wallet := _panel(sheet,355,17,193,73,"#163766",33)
+	wallet.set_meta("management_hud",true)
+	PlayHud.plate(wallet,"#163766","#ffcf54",34)
+	_icon(wallet,PremiumUI.DISTRICT+"coin.webp",-16,-5,84)
+	balance = _text(wallet,62,0,126,69,32,"#fff6ca",true)
+	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ManagementSheet.shadow(balance,Color("#10203f"),5)
+	_place(sheet,language,554,14,74,78)
+	language.mouse_filter = Control.MOUSE_FILTER_STOP
+	PlayHud.control(language,22)
+	var gear := Button.new()
+	_place(sheet,gear,631,14,78,78)
+	gear.set_meta("management_hud",true)
+	gear.mouse_filter = Control.MOUSE_FILTER_STOP
+	PlayHud.control(gear,22)
+	gear.icon = PlayHud.icon(PlayHud.Motif.GEAR)
+	gear.add_theme_constant_override("icon_max_width",55)
+	gear.pressed.connect(_open_office.bind("settings"))
+	settings_button = gear
+	var rep := _panel(sheet,535,109,169,50,"#163766",22)
+	PlayHud.plate(rep,"#172e55","#ffcf54",23)
+	for index in range(5):
+		stars.append(PlayHud.picture(rep,PlayHud.Motif.STAR,Rect2(6+index*31,7,34,34)))
+	_place(sheet,mission_box,16,109,506,118)
+	PlayHud.plate(mission_box,"#fffbef","#ffa946",26)
+	var cameo := _panel(mission_box,9,9,96,98,"#bfeafa",21)
+	cameo.add_theme_stylebox_override("panel",ManagementSheet.slab("#bdefff","#81c5ef",22,4))
+	order_icon = PlayHud.picture(cameo,PlayHud.Motif.GUIDE,Rect2(-6,-12,108,111))
+	mission_title = _text(mission_box,119,5,250,27,20,"#86430b",true)
+	progress = _text(mission_box,373,7,116,28,18,"#ffffff",true)
+	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	progress.add_theme_stylebox_override("normal",ManagementSheet.slab("#254c85","#193664",14,3))
+	mission = _text(mission_box,119,31,374,58,20,"#193562",true)
+	mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mission.add_theme_constant_override("line_spacing",-3)
+	ManagementSheet.meter(bar,"#12c393")
+	bar.show_percentage = false
+	_place(mission_box,bar,119,92,367,14)
+	reward_details = _text(mission_box,16,116,474,46,22,"#1b477e",true)
+	reward_details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	reward_details.hide()
+	_place(mission_box,journal_link,0,0,506,118)
+	journal_link.mouse_filter = Control.MOUSE_FILTER_STOP
+	PlayHud.quiet(journal_link)
+	journal_link.pressed.connect(_toggle_mission)
+	_place(sheet,collect,532,165,176,75)
+	collect.mouse_filter = Control.MOUSE_FILTER_STOP
+	PlayHud.control(collect,20,"upgrade",true)
+	collect.icon = PlayHud.icon(PlayHud.Motif.GIFT)
+	collect.add_theme_constant_override("icon_max_width",51)
+	collect.add_theme_constant_override("h_separation",3)
+	collect.pressed.connect(func() -> void: _open_journal(prizes_page))
+	collect.hide()
+
+func _build_controls() -> void:
+	_place(sheet,camera_controls,12,0,696,82)
+	_place(camera_controls,camera_button,523,0,173,83)
+	camera_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	PlayHud.control(camera_button,22,"team",true)
+	camera_button.icon = PlayHud.icon(PlayHud.Motif.MAP)
+	camera_button.add_theme_constant_override("icon_max_width",53)
+	camera_button.pressed.connect(_toggle_camera)
+	camera_controls.add_child(wing_picker)
+	wing_picker.size = Vector2(509,83)
+	wing_picker.add_theme_constant_override("separation",4)
+	for i in range(5):
+		var select := Button.new()
+		wing_picker.add_child(select)
+		PlayHud.control(select,28,"missions")
+		select.custom_minimum_size = Vector2(86,82)
+		select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		select.text = str(i+1)
+		select.pressed.connect(_map_visit.bind(i))
+	for i in range(2):
+		var zoom := Button.new()
+		_place(camera_controls,zoom,619,-166+i*79,77,77)
+		zoom.mouse_filter = Control.MOUSE_FILTER_STOP
+		PlayHud.control(zoom,38)
+		zoom.text = "+" if i==0 else "−"
+		zoom.pressed.connect(_zoom_camera.bind(1.2 if i==0 else 1.0/1.2))
+		zoom_keys.append(zoom)
+	_place(sheet,activity,12,0,517,83)
+	var band := _panel(activity,0,3,269,76,"#163766",25)
+	PlayHud.plate(band,"#163766","#8bddff",26)
+	bag_icon = PlayHud.picture(band,PlayHud.Motif.BAG,Rect2(-3,7,59,59))
+	PlayHud.picture(band,PlayHud.Motif.LINE,Rect2(143,5,62,62))
+	for i in range(2):
+		var x := 57 if i==0 else 207
+		stats_labels.append(_text(band,x,8,78,24,16,"#bbecff",true))
+		stats_values.append(_text(band,x,30,78,39,24,"#ffffff",true))
+	carrying = stats_values[0]
+	queued = stats_values[1]
+	sale_chip = _panel(activity,281,3,231,76,"#163766",24)
+	PlayHud.plate(sale_chip,"#163766","#8bddff")
+	PlayHud.picture(sale_chip,PlayHud.Motif.SCAN,Rect2(8,4,67,67))
+	stats_labels.append(_text(sale_chip,82,8,130,25,18,"#bbecff",true))
+	sold = _text(sale_chip,82,31,130,34,24,"#ffffff",true)
+	_place(activity,next_action,274,-2,242,87)
+	next_action.mouse_filter = Control.MOUSE_FILTER_STOP
+	PlayHud.control(next_action,24,"market",true)
+	next_action.add_theme_constant_override("icon_max_width",62)
+	next_action.add_theme_constant_override("h_separation",7)
+	next_action.pressed.connect(_go_next)
+	for button: Button in [camera_button,next_action,collect,language,settings_button,zoom_keys[0],zoom_keys[1]]:
+		button.pivot_offset = button.size*0.5
+		button.button_down.connect(_nav_motion.bind(button,0.94))
+		button.button_up.connect(_nav_motion.bind(button,1.0))
+
 func _build() -> void:
 	world_image.texture = $ShopView.get_texture()
 	world_image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_place(sheet,world_image,0,0,720,1280)
 	_place(sheet,stick,0,0,720,1280)
 	stick.mouse_filter = Control.MOUSE_FILTER_STOP
-	var level := _panel(sheet,20,15,312,77,"#1d3b67",33)
-	level.set_meta("management_hud",true)
-	level.add_theme_stylebox_override("panel",PremiumUI.enamel("#183465","#b0edff",32))
-	_icon(level,PremiumUI.DISTRICT+"market.webp",-11,-6,89)
-	store_name = _text(level,80,5,228,35,22,"#ffffff",true)
-	level_label = _text(level,81,39,94,29,18,"#ffe68a",true)
-	var rep := _panel(sheet,539,109,162,46,"#183465",21)
-	rep.add_theme_stylebox_override("panel",PremiumUI.enamel("#172d56","#ffdb84",22))
-	reputation_label = _text(rep,0,0,162,46,24,"#ffda72",true)
-	reputation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	xp_bar.show_percentage = false
-	ManagementSheet.meter(xp_bar,"#68e656")
-	_place(level,xp_bar,180,47,116,15)
-	var wallet := _panel(sheet,353,19,198,68,"#254b34",22)
-	wallet.set_meta("management_hud",true)
-	wallet.add_theme_stylebox_override("panel",PremiumUI.enamel("#1b335b","#ffdb71",33))
-	_icon(wallet,PremiumUI.DISTRICT+"coin.webp",-13,-7,82)
-	balance = _text(wallet,62,0,128,66,32,"#fff6ca",true)
-	balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ManagementSheet.shadow(balance,Color("#10203f"),5)
-	MarketFront.make_button(sheet,language,Rect2(560,17,66,67),"#fff4d8",Color("#264930"),20)
-	var gear := Button.new()
-	MarketFront.make_button(sheet,gear,Rect2(635,17,67,67),"#fff4d8",Color("#264930"),20)
-	gear.set_meta("management_hud",true)
-	for b: Button in [gear,language]:
-		b.add_theme_font_override("font",display_font)
-		b.add_theme_stylebox_override("normal",ManagementSheet.slab("#fff6da","#eeb967",22,6))
-		b.add_theme_stylebox_override("pressed",ManagementSheet.slab("#ffdf82","#da8f40",22,3))
-	gear.icon = preload("res://assets/premium/ui/icons/settings.png")
-	gear.expand_icon = true
-	gear.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	gear.add_theme_constant_override("icon_max_width",50)
-	gear.pressed.connect(_open_office.bind("settings"))
-	_place(sheet,mission_box,14,108,510,116)
-	mission_box.add_theme_stylebox_override("panel",PremiumUI.enamel("#fff9e9","#ffc449",26))
-	_icon(mission_box,PremiumUI.DISTRICT+"missions.webp",5,11,83)
-	order_icon = mission_box.get_child(0)
-	mission_title = _text(mission_box,94,4,270,25,18,"#8b4009",true)
-	progress = _text(mission_box,364,4,127,25,18,"#17508e",true)
-	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	mission = _text(mission_box,94,26,404,58,22,"#193562",true)
-	mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mission.add_theme_constant_override("line_spacing",-4)
-	bar.show_percentage = false
-	ManagementSheet.meter(bar,"#2ec390")
-	_place(mission_box,bar,94,91,394,13)
-	reward_details = _text(mission_box,40,112,430,49,22,"#1b477e",true)
-	reward_details.hide()
-	_place(mission_box,journal_link,0,0,510,116)
-	journal_link.mouse_filter = Control.MOUSE_FILTER_STOP
-	for state: String in ["normal","hover","pressed","focus"]:
-		journal_link.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	journal_link.pressed.connect(_toggle_mission)
-	MarketFront.make_button(sheet,collect,Rect2(540,168,161,68),"#fbb541",Color.WHITE,20)
-	ManagementSheet.action_style(collect)
-	ManagementSheet.action_color(collect,"upgrade")
-	collect.add_theme_font_size_override("font_size",19)
-	collect.icon = preload("res://assets/premium/ui/icons/gift.png")
-	collect.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	collect.expand_icon = true
-	collect.add_theme_constant_override("icon_max_width",41)
-	collect.pressed.connect(func() -> void: _open_journal(prizes_page))
-	collect.hide()
-	_place(sheet,camera_controls,12,0,696,66)
-	MarketFront.make_button(camera_controls,camera_button,Rect2(485,0,207,64),"#fff2d2",Color("#304d3e"),18)
-	camera_button.icon = preload("res://assets/premium/ui/icons/map.png")
-	camera_button.expand_icon = true
-	camera_button.add_theme_constant_override("icon_max_width",42)
-	camera_button.pressed.connect(_toggle_camera)
-	camera_controls.add_child(wing_picker)
-	wing_picker.add_theme_constant_override("separation",6)
-	for i in range(5):
-		var select := Button.new()
-		MarketFront.make_button(wing_picker,select,Rect2(0,0,58,60),"#fff2d2",Color("#234f3d"),23)
-		select.custom_minimum_size = Vector2(58,60)
-		select.text = str(i+1)
-		select.pressed.connect(_map_visit.bind(i))
-	for i in range(2):
-		var zoom := Button.new()
-		MarketFront.make_button(camera_controls,zoom,Rect2(627,-143+i*67,64,62),"#fff1d5",Color("#2d4c36"),22)
-		zoom.icon = load(PremiumUI.ROOT+"icons/"+("plus" if i == 0 else "minus")+".png")
-		zoom.expand_icon = true
-		zoom.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		zoom.pressed.connect(_zoom_camera.bind(1.2 if i == 0 else 1.0/1.2))
-	_place(sheet,activity,12,0,480,57)
-	for i in range(3):
-		var left := 129*i
-		var chip := _panel(activity,left,2,124,56,"#fff1d7",19)
-		chip.add_theme_stylebox_override("panel",PremiumUI.enamel("#fff4df","#fff9e7",20))
-		if i == 2: sale_chip = chip
-		_icon(chip,["basket","queue","receipt"][i],4,7,36)
-		if i == 0: bag_icon = chip.get_child(-1)
-		stats_labels.append(_text(chip,40,0,72,23,15,"#4d6652"))
-		stats_values.append(_text(chip,40,20,72,30,21,"#244f3b",true))
-	carrying = stats_values[0]
-	queued = stats_values[1]
-	sold = stats_values[2]
-	MarketFront.make_button(activity,next_action,Rect2(257,-2,218,64),"#136350",Color.WHITE,20)
-	next_action.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	next_action.expand_icon = true
-	next_action.add_theme_constant_override("icon_max_width",46)
-	next_action.add_theme_font_override("font",display_font)
-	next_action.add_theme_stylebox_override("normal",PremiumUI.enamel("#116654","#ffda77",24))
-	next_action.pressed.connect(_go_next)
+	_build_header()
+	_build_controls()
+	action_scanner = PlayHud.icon(PlayHud.Motif.SCAN)
+	empty_basket = bag_icon.texture
 	_place(sheet,dock,10,0,700,126)
 	for i in range(4):
 		var button := Button.new()
@@ -269,10 +297,10 @@ func _build() -> void:
 	reward_badge.add_theme_stylebox_override("normal",ManagementSheet.slab("#ff424a","#fff3b3",21,3))
 	reward_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(navigation[3],reward_badge,126,-4,45,43)
-	MarketFront.make_button(sheet,event_button,Rect2(542,167,157,64),"#fff0c2",Color("#4a4d32"),20)
-	event_button.icon = preload("res://assets/premium/ui/icons/event.png")
-	event_button.expand_icon = true
-	event_button.add_theme_constant_override("icon_max_width",44)
+	_place(sheet,event_button,532,165,176,75)
+	event_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	PlayHud.control(event_button,22,"missions",true)
+	event_button.add_theme_constant_override("icon_max_width",51)
 	event_button.pressed.connect(func() -> void: _message("e_"+event_visible," · "+tr("do_"+event_visible)))
 	sheet.add_child(office)
 	office.position = Vector2(20, 25)
@@ -293,15 +321,16 @@ func _build() -> void:
 	_place(sheet,flying,0,0,720,1280)
 	sheet.add_child(ticker)
 	ticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ticker.position = Vector2(46,240)
+	ticker.position = Vector2(24,242)
 	ticker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ticker.custom_minimum_size.y = 56
-	ticker.size = Vector2(628,56)
+	ticker.size = Vector2(486,56)
 	ticker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ticker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ticker.add_theme_font_size_override("font_size",22)
+	ticker.add_theme_font_override("font",display_font)
+	ticker.add_theme_font_size_override("font_size",20)
 	ticker.add_theme_color_override("font_color",Color("#fff5da"))
-	ticker.add_theme_stylebox_override("normal",ShopTheme.box("#865837",16))
+	ticker.add_theme_stylebox_override("normal",ManagementSheet.slab("#1b3867","#86dbfc",22,5,10))
 	ticker.hide()
 	ticker.gui_input.connect(_read_celebration)
 
@@ -321,8 +350,8 @@ func _toggle_mission() -> void:
 	if mission_expanded:
 		mission_expanded = false
 		reward_details.hide()
-		mission_box.size.y = 116
-		journal_link.size.y = 116
+		mission_box.size.y = 118
+		journal_link.size.y = 118
 		_open_journal("missions")
 		return
 	mission_expanded = true
@@ -366,13 +395,16 @@ func _refresh_action() -> void:
 	var station := world.next_stop()
 	next_action.visible = station != null
 	sale_chip.visible = station == null
+	if station==last_destination and action_language==TranslationServer.get_locale(): return
+	last_destination = station
+	action_language = TranslationServer.get_locale()
 	if not station: return
 	if station.kind == ShopFixture.Kind.TILL:
 		next_action.text = tr("go_till") % (station.lane+1)
-		next_action.icon = preload("res://assets/premium/district/coin.webp")
+		next_action.icon = action_scanner
 	else:
 		next_action.text = tr("go_fill" if station.kind == ShopFixture.Kind.SHELF else "go_collect")
-		next_action.icon = load(world.ledger.catalog.products[station.product].icon)
+		next_action.icon = load(world.ledger.catalog.products[station.product].tray)
 	next_action.accessibility_name = next_action.text + (" " + tr("p_"+station.product) if station.product != "" else "")
 
 func _select_dock(index: int) -> void:
@@ -536,10 +568,10 @@ func _layout() -> void:
 	world_image.size = size/factor
 	stick.position = world_image.position
 	stick.size = world_image.size
-	$ShopView.size = Vector2i(2,2) if front.visible else Vector2i(world_image.size.ceil())
+	$ShopView.size = Vector2i(2,2) if front.visible or suspended else Vector2i(world_image.size.ceil())
 	dock.position.y = sheet.size.y-131
-	camera_controls.position.y = dock.position.y-89
-	activity.position.y = camera_controls.position.y+4
+	camera_controls.position.y = dock.position.y-108
+	activity.position.y = camera_controls.position.y
 	var top := clampf(sheet.size.y*0.087,110,128)
 	for overlay: ManagementSheet in [office,journal]:
 		overlay.position = Vector2(16,top)
@@ -566,7 +598,8 @@ func _zoom_camera(factor: float) -> void:
 	_camera_controls()
 
 func _camera_controls() -> void:
-	camera_button.text = tr("view_follow" if world.room.overview else "view_overview")
+	camera_button.text = tr("hud_follow" if world.room.overview else "hud_map")
+	camera_button.accessibility_name = tr("view_follow" if world.room.overview else "view_overview")
 	wing_picker.visible = world.room.overview
 	activity.visible = not world.room.overview and not office.visible and not journal.visible
 	for i in range(wing_picker.get_child_count()):
@@ -659,7 +692,14 @@ func _refresh() -> void:
 	var xp_floor: int = ShopRules.LEVEL_XP[level-1]
 	var cap: int = ShopRules.LEVEL_XP[mini(level,ShopRules.LEVEL_XP.size()-1)]
 	level_label.text = tr("need_level") % level
-	reputation_label.text = "★".repeat(ledger.book.stars())+"☆".repeat(5-ledger.book.stars())
+	var rating := ledger.book.stars()
+	var locale := TranslationServer.get_locale()
+	var localize := hud_language!=locale
+	if rating!=last_rating or localize:
+		last_rating = rating
+		for i in range(stars.size()):
+			stars[i].modulate = Color.WHITE if i<rating else Color(1,1,1,0.25)
+		stars[0].get_parent().accessibility_name = tr("hud_rate") % rating
 	var xp_fill := 100.0 if cap == xp_floor else 100.0*(ledger.xp-xp_floor)/(cap-xp_floor)
 	if goal_xp != xp_fill:
 		if xp_tween: xp_tween.kill()
@@ -669,33 +709,40 @@ func _refresh() -> void:
 			xp_tween.tween_property(xp_bar,"value",xp_fill,0.22)
 		goal_xp = xp_fill
 	if at_front: front.localize(returning)
-	Engine.max_fps = 30 if ledger.style.values.quality == "low" else 60
+	if last_quality!=ledger.style.values.quality:
+		last_quality = ledger.style.values.quality
+		Engine.max_fps = 30 if last_quality=="low" else 60
 	store_name.text = tr("stage_%d" % (ledger.wings - 1))
 	store_name.add_theme_font_size_override("font_size",18 if store_name.text.length()>18 else (20 if store_name.text.length()>12 else 24))
-	language.text = "EN" if TranslationServer.get_locale().begins_with("tr") else "TR"
-	_update_mission()
+	if localize:
+		hud_language = locale
+		language.text = "EN" if TranslationServer.get_locale().begins_with("tr") else "TR"
+		settings_button.accessibility_name = tr("tab_settings")
+		zoom_keys[0].accessibility_name = tr("hud_zoom_in")
+		zoom_keys[1].accessibility_name = tr("hud_zoom_out")
+		for i in range(5): wing_picker.get_child(i).accessibility_name = tr("hud_zone")%(i+1)
+		for i in range(3): stats_labels[i].text = tr(["trolley", "waiting", "sold"][i])
+		for i in range(navigation.size()):
+			navigation[i].text = tr(["nav_store","nav_team","nav_tools","nav_journal"][i])
+	if hud_revision!=ledger.book.revision or localize or ledger.book.skip!=hud_skip:
+		hud_revision = ledger.book.revision
+		hud_skip = ledger.book.skip
+		_update_mission()
 	_refresh_action()
-	var next_art := "res://assets/ui/basket.svg" if ledger.carried.is_empty() else String(ledger.catalog.products[ledger.carried.back()].icon)
+	var next_art := "" if ledger.carried.is_empty() else String(ledger.catalog.products[ledger.carried.back()].icon)
 	if bag_art != next_art:
 		bag_art = next_art
-		bag_icon.texture = load(bag_art) as Texture2D
+		bag_icon.texture = empty_basket if bag_art.is_empty() else load(bag_art) as Texture2D
 	carrying.text = "%d / %d" % [ledger.carried.size(), ledger.carry_limit()]
 	queued.text = str(ledger.line.size())
 	sold.text = str(ledger.sales)
-	for i in range(3):
-		stats_labels[i].text = tr(["trolley", "waiting", "sold"][i])
-	for i in range(navigation.size()):
-		navigation[i].text = tr(["nav_store","nav_team","nav_tools","nav_journal"][i])
 	office.refresh()
 	var book := ledger.book
 	var active := String(book.event.get("id",""))
 	if active != event_visible:
 		event_visible = active
-		var motif: String = {"friday":"badges/sales","spree":"people/millionaire","social":"people/influencer","chicken":"fixtures/chicken","cart":"fixtures/cart","outage":"goods/electronics","night":"badges/profit","delivery":"fixtures/crates_mixed","robot":"people/robot","mystery":"people/mischief"}.get(active,"badges/sales")
-		var art_path := "res://assets/art/"+motif+".tres"
-		if active == "delivery": art_path = ledger.catalog.products.fruit.crate
-		elif active == "outage": art_path = ledger.catalog.products.electronics.icon
-		event_button.icon = load(art_path) as Texture2D if not active.is_empty() else preload("res://assets/premium/ui/icons/event.png")
+		var art_path := PlayHud.event_icon(active,ledger)
+		event_button.icon = load(art_path) as Texture2D if not active.is_empty() else null
 	event_button.visible = not active.is_empty() and not office.visible and not journal.visible
 	if not active.is_empty():
 		event_button.text = "%ds" % int(book.event.left)
@@ -722,12 +769,12 @@ func _update_mission() -> void:
 	reward_badge.visible = ready>0
 	collect.text = tr("claim")
 	collect.visible = ready>0 and not office.visible and not journal.visible
-	event_button.position.y = 246 if ready>0 else 167
+	event_button.position.y = 245 if ready>0 else 165
 	if selected.is_empty():
 		if mission_tween: mission_tween.kill()
 		mission_target = -1
 		active_mission = ""
-		order_icon.texture = preload("res://assets/premium/district/missions.webp")
+		journal_link.accessibility_name = tr("j_missions")
 		mission_title.text = tr("j_missions")
 		mission.text = tr("collected")
 		progress.text = ""
@@ -738,8 +785,9 @@ func _update_mission() -> void:
 	var goal := int(row[2])
 	var value := mini(book.progress(selected),goal)
 	var complete := value >= goal
-	mission_title.text = tr("claim") if complete else tr("j_missions")
+	mission_title.text = tr("claim") if complete else tr("hud_goal")
 	mission.text = tr("m_"+selected)
+	journal_link.accessibility_name = mission.text
 	progress.text = "%d / %d" % [value,goal]
 	reward_details.text = (tr("one_coin") if row[3] == 1 else tr("coins_reward") % int(row[3])) + "   ›   " + tr("nav_journal")
 	var target := 100.0*value/goal
@@ -749,12 +797,9 @@ func _update_mission() -> void:
 		else:
 			mission_tween = create_tween()
 			mission_tween.tween_property(bar,"value",target,0.18)
-		var motif: String = MarketJournal.MOTIFS.get(selected,"")
-		var path := PremiumUI.DISTRICT+"missions.webp"
-		if not motif.is_empty(): path = ManagementSheet.ART+motif+".png"
-		elif selected in ["move","load"]: path = world.ledger.catalog.products.bread.crate
-		elif selected=="fill": path = world.ledger.catalog.products.bread.tray
-		order_icon.texture = load(path)
+		if selected!=active_mission and not world.ledger.reduced_motion and not at_front:
+			order_icon.pivot_offset = order_icon.size*0.5
+			order_icon.create_tween().tween_property(order_icon,"scale",Vector2.ONE,0.26).from(Vector2.ONE*0.88).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 		mission_target = target
 		active_mission = selected
 
@@ -778,8 +823,12 @@ func _notification(what: int) -> void:
 		_trim_spares()
 	if what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
 		get_tree().paused = false
-		if suspended and is_node_ready(): _returned()
-		suspended = false
+		if suspended and is_node_ready():
+			suspended = false
+			_layout()
+			if not front.visible:
+				$ShopView.render_target_update_mode = SubViewport.UPDATE_ONCE if office.visible or journal.visible else SubViewport.UPDATE_ALWAYS
+			_returned()
 	if not suspended and (what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED):
 		if is_instance_valid(stick) and stick.is_inside_tree():
 			stick.release()
@@ -789,6 +838,8 @@ func _notification(what: int) -> void:
 				if what == NOTIFICATION_APPLICATION_PAUSED:
 					_trim_spares()
 					suspended = true
+					$ShopView.render_target_update_mode = SubViewport.UPDATE_DISABLED
+					$ShopView.size = Vector2i(2,2)
 					get_tree().paused = true
 
 func _open_journal(tab: String) -> void:
@@ -814,6 +865,7 @@ func _message(key: String,detail: String) -> void:
 	ticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ticker.text = tr(key)+detail
 	ticker.size.y = 56
+	ticker.position.y = 292 if mission_expanded else 242
 	ticker.show()
 	toast_time = 2.8
 	if not world.ledger.reduced_motion:

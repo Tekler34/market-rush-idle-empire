@@ -1,5 +1,9 @@
 # Roadmap
 
+## v0.4.16-beta · Gameplay screen review
+
+Review the [shop-floor comparison](visual/hud-0416/compare-opening.webp) and [offline Android walk-through](visual/hud-0416/android.mp4). Next, test sustained play and app switching on a physical budget Android phone, including a busy five-department store and repeated journal visits. Check the sign and timer spacing at extreme camera zoom and confirm iOS safe areas. Keep merge and release pending owner approval.
+
 ## v0.4.15-beta · Owner review
 
 Review [the updated gameplay menus](VISUAL_QA.md) on a phone, especially the two-column prices, response to a second tap and live team assignments. Verify text size, heat and memory over longer shifts on a physical low-memory device. Test the iOS safe area and back navigation. Keep publication and merge pending review.

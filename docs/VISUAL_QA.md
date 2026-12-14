@@ -1,3 +1,19 @@
+# v0.4.19-beta · Orders and day close
+
+[Android recording, 27.6 seconds](visual/orders-0419/android.mp4) · [Customer request](visual/orders-0419/android-start.webp) · [Carrying](visual/orders-0419/android-step0.webp) · [Restocked](visual/orders-0419/android-step1.webp) · [Paid](visual/orders-0419/android-sell.webp) · [Report](visual/orders-0419/android-clocktest.webp)
+
+![Order, streak and closed day in Turkish](visual/orders-0419/shift.webp)
+
+**Desktop.** Godot 4.5.1 Compatibility, 720 × 1280 and 720 × 1600. The isolated `tools/order_capture.gd` replay uses station controls and six actual transactions. It advances the playtime counter to the closing boundary for the last shots. The basket totals were three breads and four milk, revenue 51 and product cost 22. [Order](visual/orders-0419/order.webp) · [Streak](visual/orders-0419/streak.webp) · [Closing notification](visual/orders-0419/closed.webp) · [Closed day](visual/orders-0419/report.webp) · [Tall English layout](visual/orders-0419/tall.webp)
+
+**Pass one.** The profit title wrapped to a single letter per line in the initial report. We removed automatic wrapping on fixed metric labels and kept it on the explanatory sentence. The ranked product list now fits below the metric grid. A coin crossed the new button, so flights fade at the order strip.
+
+**Pass two.** Added a small star to the tracked shopper's existing bubble so the customer remains identifiable in a crowd. The order and clock keep separate touch targets, the overlay yields to the mission ticker and the timer uses local units. Repeated screenshots from the memory replay matched 0.4.18 byte for byte at opening, team, achievements, return, expansion, products and play. The title version changed. The comparison uses original PNGs before WebP encoding.
+
+**Android.** MRCompare, API 37, airplane mode. Updated over 0.4.18 with 266 coins. The order strip guided pickup of four breads, shelf delivery and checkout. The till paid 20 across four receipts after 8 in stock purchases. The balance reached 278. After Home, a critical trim request and a force-stop/relaunch the report retained four sales, one order, a streak of four and gross profit of 12. A live 06:00 rollover reset Today and preserved those figures in Last day. The record and captures are from the emulator. [After relaunch](visual/orders-0419/android-restoreReport.webp) · [New day](visual/orders-0419/android-rolled.webp) · [Previous day](visual/orders-0419/android-last.webp) · [1080 × 2400](visual/orders-0419/android-tall.webp)
+
+The event banner temporarily takes the clock position. The reward button there opens Missions during the event. The report remains accessible through Records. Phone and iOS review remain open.
+
 # v0.4.18-beta · Market clock and passing traffic
 
 [Android recording](visual/street-0418/android.mp4) · [Morning](visual/street-0418/morning.webp) · [Day](visual/street-0418/day.webp) · [Sunset](visual/street-0418/sunset.webp) · [Night](visual/street-0418/night.webp) · [Forecourt](visual/street-0418/crossing.webp) · [Five departments](visual/street-0418/expanded.webp) · [Reduced motion](visual/street-0418/calm.webp)

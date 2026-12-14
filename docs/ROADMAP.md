@@ -1,5 +1,11 @@
 # Roadmap
 
+## v0.4.19-beta · Review the order flow
+
+Check the [special order and daily close](visual/orders-0419/shift.webp) and [emulator recording](visual/orders-0419/android.mp4). Physical low-memory testing and iOS validation remain open. The owner requested emulator-only validation.
+
+The next proposed slice is free store layout in 0.4.20. Protect navigation, fixture reach, saved inventory and the five expansion gates. Returning customers and neighborhood reputation remain planned for 0.4.21. No release publication or main merge.
+
 ## v0.4.18-beta · Time of day and street life
 
 Check the [day, sunset and night sequence](visual/street-0418/cycle.webp) and review the lighting and speed of traffic on a phone. A long physical 2–3 GB phone session and iOS validation are still outstanding. No publication or main merge.

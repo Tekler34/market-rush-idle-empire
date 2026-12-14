@@ -1,6 +1,8 @@
 class_name ShopWorld
 extends Node2D
 
+signal closed_day
+
 const FIXTURE := preload("res://scenes/objects/fixture.tscn")
 const SHOPPER := preload("res://scenes/customers/shopper.tscn")
 const REACH := 68.0
@@ -204,6 +206,22 @@ func next_stop() -> ShopFixture:
 			best = station_for(ShopFixture.Kind.DELIVERY,id)
 	return best
 
+## The order shortcut only suggests a station. Queue order, stock and budget
+## still belong to the same checkout and interaction code as manual walking.
+func order_stop(guest: MarketShopper) -> ShopFixture:
+	var id := ledger.trade.requested
+	if not guest or not guest.active or guest.ticket_id!=ledger.trade.featured: return null
+	var ticket := ledger.tickets.get(guest.ticket_id) as StoreLedger.Ticket
+	if not ticket or not ledger.stock.has(id): return null
+	if not ticket.basket.is_empty() or ticket.hold!="" or ledger.available(id)>0:
+		return station_for(ShopFixture.Kind.TILL,"",guest.home)
+	if id in ledger.carried: return station_for(ShopFixture.Kind.SHELF,id)
+	if ledger.carried.size()>=ledger.carry_limit() or ledger.stock[id]>=ledger.capacity[id]:
+		return next_stop()
+	if ledger.depot[id]+ledger.returns[id]==0 and ledger.money<int(ledger.catalog.products[id].purchase):
+		return next_stop()
+	return station_for(ShopFixture.Kind.DELIVERY,id)
+
 func _has_basket() -> bool:
 	for ticket: StoreLedger.Ticket in ledger.tickets.values():
 		if not ticket.basket.is_empty():
@@ -223,6 +241,7 @@ func _physics_process(delta: float) -> void:
 	if event_clock >= 1.0:
 		event_clock -= 1.0
 		ledger.book.add("playtime")
+		if ledger.trade.advance(int(ledger.book.counts.playtime)): closed_day.emit()
 		for shopper in pool:
 			shopper.trim_idle_costume()
 		if int(ledger.book.counts.playtime) % 30 == 0: ledger.book.rotate_day(Time.get_date_string_from_system())

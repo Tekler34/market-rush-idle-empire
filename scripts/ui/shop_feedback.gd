@@ -46,6 +46,8 @@ var request_plate := ManagementSheet.slab("#fffcf0","#173962",20,4)
 var delay_plate := ManagementSheet.slab("#fff3c4","#b8441a",20,4)
 var owner_sheet: Control
 var active_sales := 0
+var order_space := false
+var order_star: Texture2D
 var sparks := Control.new()
 
 func bind(world: ShopWorld,viewport: SubViewport,account: Control,parent: Control) -> void:
@@ -132,18 +134,25 @@ func choose() -> void:
 	var previous := visible_count
 	visible_count = 0
 	safe = Rect2(-get_parent().position+Vector2(9,235),owner_sheet.size-Vector2(18,537))
+	if order_space:
+		safe.position.y += 82
+		safe.size.y -= 82
 	if not shop.room.overview and shop.room.zoom_now>0.75:
 		var limit := 2 if shop.ledger.style.values.quality=="low" else MAX_VISIBLE
-		# Give completed visits and customers facing a shortage first use of the shared space.
-		for priority in range(2):
+		# Give the tracked guest one of the existing bubble slots.
+		var featured := shop.ledger.trade.featured if order_space else 0
+		for priority in range(-1 if featured>0 else 0,2):
 			for who in shop.pool:
 				if visible_count>=limit: break
 				if not who.active: continue
+				var special := featured>0 and who.ticket_id==featured
+				if (priority<0)!=special: continue
 				var face := face_for(who)
-				if (face>=0)!=(priority==0): continue
+				if not special and (face>=0)!=(priority==0): continue
 				var at := _anchor(who)
 				if not safe.has_point(at): continue
 				var product := who.looking_for()
+				if special and product.is_empty(): product = shop.ledger.trade.requested
 				if face<0 and product.is_empty(): continue
 				var joke := ""
 				if who.personality in ["confused","mischief","millionaire"] and who.state in [S.BROWSING,S.LEAVING]:
@@ -236,6 +245,9 @@ func _bubble(wish: Wish) -> void:
 	if wish.face>=0:
 		_stamp(wish.face,Vector2(x,-1),40)
 		x += 36
+	if order_space and wish.ticket==shop.ledger.trade.featured:
+		if not order_star: order_star = PlayHud.icon(PlayHud.Motif.STAR)
+		draw_texture_rect(order_star,Rect2(w/2-20,-32,30,30),false)
 	if not wish.quip.is_empty():
 		draw_string(title,Vector2(x-12,5),wish.quip,HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("#183962"))
 	draw_set_transform(Vector2.ZERO)
@@ -275,4 +287,9 @@ func _flight(sale: Sale) -> void:
 		var destination := _wallet()
 		var center := at.lerp(destination,f*f)+Vector2(side+52*sin(f*PI),-72)*sin(f*PI)
 		var diameter := 31+7*sin(f*PI)
-		sparks.draw_texture_rect(coin,Rect2(center-Vector2.ONE*diameter*0.5,Vector2.ONE*diameter),false)
+		var alpha := 1.0
+		if order_space:
+			# Keep the action caption readable as coins pass under the order.
+			var strip_y: float = center.y+get_parent().position.y-276
+			alpha = smoothstep(36.0,62.0,absf(strip_y))
+		sparks.draw_texture_rect(coin,Rect2(center-Vector2.ONE*diameter*0.5,Vector2.ONE*diameter),false,Color(1,1,1,alpha))

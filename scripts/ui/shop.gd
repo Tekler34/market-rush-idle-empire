@@ -63,6 +63,8 @@ var goal_xp := -1.0
 var cash_tween: Tween
 var stars: Array[TextureRect] = []
 var watch: Panel
+var clock_button: Button
+var trade_strip: TradeStrip
 var time_label: Label
 var sky_icon := AtlasTexture.new()
 var previous_time := -1
@@ -257,7 +259,7 @@ func _build_controls() -> void:
 		# Keep the exact 38 px Nunito glyphs without two dedicated font pages.
 		PlayHud.control(zoom,24)
 		var mark := AtlasTexture.new()
-		mark.atlas = preload("res://assets/premium/hud/zoom.png")
+		mark.atlas = load("res://assets/premium/hud/zoom.png")
 		mark.region = Rect2(48*i,0,48,48)
 		mark.filter_clip = true
 		zoom.icon = mark
@@ -338,6 +340,17 @@ func _build() -> void:
 	_place(sheet,stick,0,0,720,1280)
 	stick.mouse_filter = Control.MOUSE_FILTER_STOP
 	_build_header()
+	clock_button = Button.new()
+	_place(watch,clock_button,-2,-3,155,59)
+	PlayHud.quiet(clock_button)
+	clock_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	clock_button.pressed.connect(_open_journal.bind("report"))
+	trade_strip = TradeStrip.new()
+	_place(mission_box,trade_strip,0,129,506,75)
+	trade_strip.mouse_filter = Control.MOUSE_FILTER_STOP
+	trade_strip.pressed.connect(_use_strip)
+	ticker.visibility_changed.connect(_sync_strip)
+	world.closed_day.connect(_day_finished)
 	_build_controls()
 	world_image.add_child(signals_layer)
 	signals_layer.bind(world,$ShopView,balance,sheet)
@@ -426,6 +439,7 @@ func _toggle_mission() -> void:
 	reward_details.show()
 	mission_box.size.y = 171
 	journal_link.size.y = mission_box.size.y
+	_sync_strip()
 
 func _nav_motion(button: Button, value: float) -> void:
 	if button.has_meta("spring"):
@@ -452,6 +466,28 @@ func _staff_duty(role: String) -> String:
 			if employee.job == MarketEmployee.Job.DELIVER: action = "job_delivery"
 			return tr(action) % tr("p_"+employee.product)
 	return tr("job_idle")
+
+func _sync_strip() -> void:
+	if not is_inside_tree() or not trade_strip: return
+	if ticker.visible or mission_expanded or world.room.overview or office.visible or journal.visible or at_front:
+		trade_strip.hide()
+	else:
+		trade_strip.present(world)
+	if signals_layer: signals_layer.order_space = trade_strip.visible
+
+func _use_strip() -> void:
+	if trade_strip.guest_id==0:
+		_open_journal("report")
+		return
+	var target := world.order_stop(world.find_customer(trade_strip.guest_id))
+	if target and world.walk_to_station(target): audio.play("press")
+
+func _day_finished() -> void:
+	if at_front or office.visible or journal.visible: return
+	_message("order_closed","   ›")
+	celebration = "yesterday"
+	ticker.mouse_filter = Control.MOUSE_FILTER_STOP
+	toast_time = 5.0
 
 func _go_next() -> void:
 	if office.visible or journal.visible or world.room.overview: return
@@ -614,6 +650,7 @@ func _close_office() -> void:
 	collect.visible = reward_badge.visible
 	event_button.visible = not event_visible.is_empty()
 	activity.visible = not world.room.overview
+	_sync_strip()
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 
 func _visit_wing(index: int) -> void:
@@ -723,6 +760,7 @@ func _camera_controls() -> void:
 	camera_button.text = tr("hud_follow" if world.room.overview else "hud_map")
 	camera_button.accessibility_name = tr("view_follow" if world.room.overview else "view_overview")
 	wing_picker.visible = world.room.overview
+	_sync_strip()
 	activity.visible = not world.room.overview and not office.visible and not journal.visible
 	for i in range(wing_picker.get_child_count()):
 		wing_picker.get_child(i).visible = i < world.ledger.wings
@@ -888,6 +926,7 @@ func _clock(play: int, event: String, localize: bool) -> void:
 	var minutes := (360+stamp*6)%1440
 	time_label.text = "%02d:%02d"%[minutes/60,minutes%60]
 	time_label.accessibility_name = tr("hud_shop_clock")%time_label.text
+	clock_button.accessibility_name = time_label.accessibility_name+" · "+tr("j_report")
 	var phase := 0 if stamp<35 else (1 if stamp<112 else (2 if stamp<147 else 3))
 	sky_icon.region = Rect2(phase%2*72,floori(phase/2.0)*72,72,72)
 
@@ -950,6 +989,9 @@ func _trim_spares() -> void:
 	PremiumUI.skins.clear()
 	ManagementSheet.action_surfaces.clear()
 	audio.release_spares()
+	if stick and stick.finger<0:
+		stick.base = null
+		stick.thumb = null
 	if world.room.district: world.room.district.traffic.trim()
 	world.keeper.avatar.release_spares()
 	for customer in world.pool:
@@ -1019,6 +1061,9 @@ func _read_celebration(event: InputEvent) -> void:
 	if celebration == "" or not world.ledger.book.pending.is_empty(): return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var topic := celebration
+		if topic=="yesterday":
+			_open_journal("yesterday")
+			return
 		_open_journal("cards")
 		journal.preview(topic)
 

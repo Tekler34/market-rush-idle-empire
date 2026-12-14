@@ -1,5 +1,15 @@
 # Market Rush: Idle Empire
 
+## v0.4.19-beta · Special orders and daily reports
+
+[Android gameplay](docs/visual/orders-0419/android.mp4) · [Screens and controls](docs/VISUAL_QA.md) · [Memory measurements](docs/MEMORY_OPTIMIZATION.md)
+
+![An order on the floor, the sale streak and the daily report](docs/visual/orders-0419/shift.webp)
+
+After the tutorial sale, look for a star on a customer's bubble. Tap the order strip to walk to the next station. Keep checkouts within 12 seconds to build a streak. Tap the clock or open Missions → Records → Daily report. The shop day closes at 06:00. All totals come from actual receipts.
+
+Run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/orders.gd` after import alongside the 21 earlier suites. For screenshots set `MARKET_CAPTURE_DIR` to a temporary directory and run `tools/order_capture.gd` with the same flags.
+
 ## v0.4.18-beta · Day and night in the neighborhood
 
 [Android game recording](docs/visual/street-0418/android.mp4) · [Lighting review](docs/VISUAL_QA.md) · [Memory results](docs/MEMORY_OPTIMIZATION.md)

@@ -6,6 +6,13 @@ signal shortcut(destination: String)
 signal collected(at: Vector2)
 const PATHS := {"tools":"upgrade","shelf":"upgrade","team":"staff","newwing":"wing","branch":"wing","range":"product"}
 const MOTIFS := {"receipt":"scan","collect":"coin","tools":"efficiency","team":"crew_medal","shelf":"shelf","ten":"traffic","fifty":"carry","basket":"carry","thousand":"coin","shift":"scan","range":"depot"}
+# One set of static surfaces per open page. Content margins replace a separate
+# layout node on every card without changing the 14 px inset.
+var paper: StyleBoxFlat
+var gold_paper: StyleBoxFlat
+var metals: Dictionary[String,StyleBoxFlat] = {}
+var rails: StyleBox
+var ink: StyleBox
 var tickets: Dictionary[String,Button] = {}
 var payable: Array[String] = []
 signal message(key: String,detail: String)
@@ -32,6 +39,11 @@ func _action(b: Button) -> void:
 	action_style(b)
 
 func _clear() -> void:
+	paper = null
+	gold_paper = null
+	metals.clear()
+	rails = null
+	ink = null
 	tickets.clear()
 	payable.clear()
 	watchers.clear()
@@ -58,8 +70,18 @@ func open(tab: String) -> void:
 	header("purple",tr("j_"+tab),tr("card_totals") % [store.sales,store.stock.size()])
 	close.visible = tab != "offline"
 	buttons.visible = tab != "offline"
-	for key: String in ["missions","badges","stats","cards"]:
-		add_tab(tr("j_"+key),key==tab,open.bind(key))
+	if tab in ["report","yesterday"]:
+		add_tab(tr("order_today"),tab=="report",open.bind("report"))
+		if not store.trade.previous.is_empty():
+			add_tab(tr("order_last"),tab=="yesterday",open.bind("yesterday"))
+		add_tab(tr("j_stats"),false,open.bind("stats"))
+		var report := TradeReport.new()
+		rows.add_child(report)
+		report.build(subtitle)
+		watchers.append(report.sync.bind(store,tab=="yesterday"))
+	else:
+		for key: String in ["missions","badges","stats","cards"]:
+			add_tab(tr("j_"+key),key==tab,open.bind(key))
 	match tab:
 		"offline": _offline()
 		"missions":
@@ -82,6 +104,9 @@ func open(tab: String) -> void:
 						var available := store.book.reward("%s_%d"%[metric,tier],store.book.day)>0
 						if collectable==available: _badge(metric,tier)
 		"stats":
+			var report_link := _row(tr("j_report"),"",ART+"scan.png")
+			report_link.text = tr("order_report")
+			report_link.pressed.connect(open.bind("report"))
 			for key: String in ShiftBook.STAT_KEYS:
 				var number := _row(tr("stat_"+key),"","")
 				number.disabled = true
@@ -116,23 +141,24 @@ func _heading(value: String) -> void:
 
 func _row(name_text: String,body: String,icon: String,metal := "") -> Button:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",slab("#fffbf0","#e4c79e",25,6))
+	if not paper: paper = slab("#fffbf0","#e4c79e",25,6,14)
+	panel.add_theme_stylebox_override("panel",paper)
 	rows.add_child(panel)
-	var pad := MarginContainer.new()
-	for side: String in ["left","right","top","bottom"]: pad.add_theme_constant_override("margin_"+side,14)
-	panel.add_child(pad)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation",12)
-	pad.add_child(line)
+	panel.add_child(line)
 	if icon != "":
 		var art := TextureRect.new()
 		art.texture = load(icon if icon.begins_with("res://") else "res://assets/ui/"+icon+".svg") as Texture2D
 		art.custom_minimum_size = Vector2(107,106)
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if metal != "":
-			var backing := ShopTheme.box(metal,20)
-			backing.set_border_width_all(2)
-			backing.border_color=Color("#ffedce")
+			if not metals.has(metal):
+				var band := ShopTheme.box(metal,20)
+				band.set_border_width_all(2)
+				band.border_color = Color("#ffedce")
+				metals[metal] = band
+			var backing := metals[metal]
 			var mount := PanelContainer.new()
 			mount.add_theme_stylebox_override("panel",backing)
 			mount.size_flags_vertical=Control.SIZE_SHRINK_CENTER
@@ -171,7 +197,13 @@ func _progress_bar(action: Button) -> ProgressBar:
 	bar.show_percentage = false
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.custom_minimum_size.y = 17
-	meter(bar,"#9c69ef")
+	if not rails:
+		meter(bar,"#9c69ef")
+		rails = bar.get_theme_stylebox("background")
+		ink = bar.get_theme_stylebox("fill")
+	else:
+		bar.add_theme_stylebox_override("background",rails)
+		bar.add_theme_stylebox_override("fill",ink)
 	(action.get_meta("details") as VBoxContainer).add_child(bar)
 	return bar
 
@@ -187,7 +219,7 @@ func _mission(id: String) -> void:
 	(b.get_meta("details") as VBoxContainer).add_child(meta)
 	var coin := TextureRect.new()
 	illustration(coin)
-	coin.texture = preload("res://assets/premium/district/coin.webp")
+	coin.texture = load("res://assets/premium/district/coin.webp")
 	coin.custom_minimum_size = Vector2(32,32)
 	meta.add_child(coin)
 	var prize := Label.new()
@@ -223,7 +255,8 @@ func _highlight(b: Button,active: bool) -> void:
 	var mount := b.get_meta("card") as PanelContainer
 	if mount.get_meta("ready",false)==active: return
 	mount.set_meta("ready",active)
-	mount.add_theme_stylebox_override("panel",slab("#fff3c9","#ffb42e",25,6) if active else slab("#fffbf0","#e4c79e",25,6))
+	if not gold_paper: gold_paper = slab("#fff3c9","#ffb42e",25,6,14)
+	mount.add_theme_stylebox_override("panel",gold_paper if active else paper)
 
 func _badge(metric: String,tier: int) -> void:
 	var id := "%s_%d" % [metric,tier]
@@ -274,7 +307,7 @@ func _offline() -> void:
 	reward.add_child(stack)
 	var seal := TextureRect.new()
 	illustration(seal)
-	seal.texture = preload("res://assets/premium/district/coin.webp")
+	seal.texture = load("res://assets/premium/district/coin.webp")
 	seal.custom_minimum_size.y = 196
 	stack.add_child(seal)
 	var result := Label.new()
@@ -321,7 +354,10 @@ func refresh() -> void:
 		open(page)
 		return
 	seen = store.book.revision
-	if buttons.visible and buttons.get_child_count()>=2:
+	if page=="report" and buttons.get_child_count()==2 and not store.trade.previous.is_empty():
+		open(page)
+		return
+	if buttons.visible and buttons.get_child_count()==4:
 		_reward_tabs()
 	for callback in watchers: callback.call()
 	if page in ["missions","badges"]:

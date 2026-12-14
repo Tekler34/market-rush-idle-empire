@@ -9,8 +9,8 @@ var offset := Vector2.ZERO
 var initialized := false
 var finish := ""
 var district: MarketDistrict
-var pavement := preload("res://assets/premium/floors/surface_stone.png")
-var boards := preload("res://assets/premium/floors/surface_wood.png")
+var pavement: Texture2D
+var boards: Texture2D
 var ceramic: Texture2D
 const DEPARTMENT_TINTS := [Color("#fbefdc"),Color("#d7ecd9"),Color("#f4dfc3"),Color("#d8e9ed"),Color("#e2dcf0")]
 const TRIMS := ["#32654c","#417858","#ac6335","#366e86","#635680"]
@@ -104,13 +104,15 @@ func furnish(actors: Node2D, wing := 0, restored_count := 1) -> void:
 	sections = wing + 1
 	projected_area = DepartmentLayout.projected_bounds(sections,VIEW)
 	if wing == 0:
+		pavement = load("res://assets/premium/floors/surface_stone.png")
+		boards = load("res://assets/premium/floors/surface_wood.png")
 		district = MarketDistrict.new()
 		add_child(district)
 		district.z_index = -1
 	# Loading a five-wing save needs only the final street, not four transient perimeters.
 	if sections >= restored_count: district.rebuild(actors,sections)
 	var pendant := Sprite2D.new()
-	pendant.texture = preload("res://assets/premium/interior/pendant.webp")
+	pendant.texture = load("res://assets/premium/interior/pendant.webp")
 	var support := Node2D.new()
 	support.position = DepartmentLayout.origin(wing)+Vector2(258,45)
 	actors.add_child(support)

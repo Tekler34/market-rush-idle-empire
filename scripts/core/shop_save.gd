@@ -15,6 +15,7 @@ func snapshot(s: StoreLedger) -> Dictionary:
 	# Customers and routes restart at the door. Move their unpaid goods and the
 	# stocker's load back to receiving in the snapshot only.
 	s.style.sync(s)
+	s.trade.advance(int(s.book.counts.playtime))
 	var refunds := s.returns.duplicate()
 	for ticket: StoreLedger.Ticket in s.tickets.values():
 		for id in ticket.basket:
@@ -25,7 +26,7 @@ func snapshot(s: StoreLedger) -> Dictionary:
 		"xp": s.xp, "level": s.level(), "wings": s.wings, "staff": s.staff.duplicate(),
 		"upgrades": s.upgrades.duplicate(), "stock": s.stock.duplicate(), "returns": refunds,
 		"depot": s.depot.duplicate(), "carried": s.carried.duplicate(), "language": s.language,
-		"reduced_motion": s.reduced_motion, "style":s.style.values.duplicate(), "book":s.book.snapshot(), "utc": maxi(s.last_active_utc,int(Time.get_unix_time_from_system()))}
+		"reduced_motion": s.reduced_motion, "style":s.style.values.duplicate(), "book":s.book.snapshot(), "trade":s.trade.snapshot(), "utc": maxi(s.last_active_utc,int(Time.get_unix_time_from_system()))}
 
 func save(s: StoreLedger) -> bool:
 	if read_only:
@@ -89,6 +90,7 @@ func restore(s: StoreLedger) -> bool:
 		s.depot[id] = int(d.depot[id])
 	s.carried.assign(d.carried)
 	s.book.load_data(d.book)
+	s.trade.restore(d.get("trade",{}),int(s.book.counts.playtime))
 	s.style.values = d.style.duplicate()
 	for key: String in ["master","effects","music","unlocks"]: s.style.values[key] = int(s.style.values[key])
 	s.style.sync(s)
@@ -160,6 +162,7 @@ func _read(path: String, s: StoreLedger) -> Dictionary:
 	if not d.get("book") is Dictionary or not s.book.valid(d.book): return {}
 	if not _valid(d, s):
 		return {}
+	if d.has("trade") and not TradeDay.valid(d.trade,d.stock,int(d.book.counts.playtime)): return {}
 	return {"generation": int(envelope.generation), "data": d}
 
 func _number(value: Variant, minimum := 0, maximum := 9007199254740991) -> bool:

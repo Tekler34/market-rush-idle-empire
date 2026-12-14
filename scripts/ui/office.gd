@@ -186,7 +186,7 @@ func _price(b: Button,cost: int) -> void:
 	pill.move_child(line,0)
 	var coin := TextureRect.new()
 	illustration(coin)
-	coin.texture = preload("res://assets/premium/district/coin.webp")
+	coin.texture = load("res://assets/premium/district/coin.webp")
 	coin.custom_minimum_size = Vector2(37,37)
 	line.add_child(coin)
 	var number := Label.new()
@@ -500,8 +500,8 @@ func _volume(channel: String) -> void:
 	track.content_margin_bottom=9
 	slider.add_theme_stylebox_override("slider",track)
 	slider.add_theme_stylebox_override("grabber_area",ShopTheme.box("#3b95ee",9))
-	slider.add_theme_icon_override("grabber",preload("res://assets/premium/management/slider_knob.png"))
-	slider.add_theme_icon_override("grabber_highlight",preload("res://assets/premium/management/slider_knob.png"))
+	slider.add_theme_icon_override("grabber",load("res://assets/premium/management/slider_knob.png"))
+	slider.add_theme_icon_override("grabber_highlight",load("res://assets/premium/management/slider_knob.png"))
 	slider.step = 5
 	slider.value = ledger.style.values[channel]
 	action_color(b,"team")

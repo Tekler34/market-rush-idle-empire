@@ -1,4 +1,32 @@
 keys,en,tr
+order_wait,%d s,%d sn
+order_request,Order · %s,Sipariş · %s
+order_help,Make room  ›,Yer aç  ›
+order_served,Special order served!,Özel sipariş tamam!
+order_run,%d sales in a row,Üst üste %d satış
+order_best,Best streak today · %d,Günün en iyi serisi · %d
+order_report,Report  ›,Rapor  ›
+order_closed,Day closed · See the report,Gün kapandı · Raporu gör
+j_report,Daily report,Günlük rapor
+j_yesterday,Daily report,Günlük rapor
+order_today,Today,Bugün
+order_last,Last day,Önceki gün
+order_day,Day %d  ·  Live checkouts,%d. gün  ·  Kasa satışları
+order_partial,Day %d  ·  Since the update,%d. gün  ·  Güncellemeden beri
+order_orders,Special orders,Özel siparişler
+order_streak,Longest streak,En uzun seri
+order_expense,Cost of goods,Ürün maliyeti
+order_margin,Gross profit,Brüt kâr
+order_top,Best sellers,En çok satanlar
+order_empty,Your first sale will appear here.,İlk satışın burada görünecek.
+order_quiet,No sales this day.,Bugün satış olmadı.
+order_hint,Keep sales within %d s to build a streak. The next day starts at 06:00.,Seri için satışlar arasında en fazla %d sn olsun. Yeni gün 06:00’da başlar.
+who_regular,Regular customer,Mahalle sakini
+who_impatient,In a hurry,Acelesi var
+who_bargain,Bargain hunter,Fırsat avcısı
+who_bulk,Bulk shopper,Toptan alıcı
+who_confused,Lost shopper,Kafası karışık
+who_mischief,Prankster,Şakacı müşteri
 hud_shop_clock,Market time %s,Market saati %s
 hud_goal,Next goal,Sıradaki hedef
 hud_demand,%s · Waiting %d,%s · Bekleyen %d

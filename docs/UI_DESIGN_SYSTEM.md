@@ -1,5 +1,11 @@
 # Market interface
 
+## Order strip and trading report · 0.4.19-beta
+
+The 506 × 75 order strip is one focusable button below the current objective. It uses the existing product artwork, an amber action label and the same type family as the HUD. It yields to announcements, expanded mission text, overview and management. Only a paid streak displays the time bar. The shared reaction layer reserves space for the strip, marks the tracked shopper with an atlas star, and fades flying coins as they cross it. Reduced motion skips the entry pulse and coin flights.
+
+The shop clock opens the illustrated report. While an event occupies the clock slot, use Missions → Records → Daily report. The closing notice links to the previous day. The tabs share the journal scroll container. Profit, six compact metric cards and up to three ranked products are rebuilt only on page entry. Values update when a new sale or shop day arrives. The first partial day of an older save is labeled in both languages.
+
 ## Market clock · 0.4.18-beta
 
 The clock is a non-interactive child of the reputation card. The sky icon reads a 72 px cell of a shared atlas. Time follows the play counter on the six-minute grid. The accessible label is localized. Active event actions take precedence and the gift button returns to its original row during events. The signed zoom controls keep their existing touch areas and translated names. Two baked Nunito symbols replace the two dedicated 38 px font pages.

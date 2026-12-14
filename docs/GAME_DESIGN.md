@@ -1,5 +1,13 @@
 # Market Rush: Idle Empire
 
+## Special orders and the sales streak · 0.4.19-beta
+
+The first sale keeps its original guidance. After that, the next eligible arrival is featured. The shop shows the visitor's preference and remaining patience. If the shopper chooses an available substitute, the first actual reservation becomes their order. A gold star identifies that customer when a bubble fits on screen. The shortcut leads to receiving, shelf or checkout and uses ordinary routes. A full bag or blocked delivery uses the normal next-stop suggestion. The player can ignore orders. Only payment by that ticket counts. Walking out cancels it. After either outcome there is a 12-second break before another arrival can be featured.
+
+Each live manual or staffed checkout counts once. The next one continues the streak if the shop clock has advanced by at most 12 whole seconds. The count resets on a longer gap or a new shop day. Orders and streaks are performance goals with no price, reward, XP, reputation, spawn or AI changes.
+
+06:00 closes a 240-second day. The report tracks customers, units, actual revenue, purchase cost of sold goods, gross profit, orders, longest streak and the top three products by units. Ties use stable product IDs. Unpaid stock, capital spending and offline payouts stay out of the report. An order crossing 06:00 belongs to its payment day. Daily missions still use the calendar date.
+
 ## A day in the neighborhood · 0.4.18-beta
 
 The market opens at 06:00. A full day lasts four minutes of the existing foreground playtime counter. Morning, noon, evening and night blend continuously. The clock advances six market minutes per second. Closing the app stops the visual clock. Returning recovers the saved second. Story progression, daily missions and offline earnings keep their existing time sources.

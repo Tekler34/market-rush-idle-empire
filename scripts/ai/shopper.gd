@@ -71,6 +71,8 @@ func enter(first: bool, visitor := "") -> void:
 	ticket_id = ledger.open_ticket(12 if first else rng.randi_range(price+int(profile[1]), price+int(profile[2])))
 	ledger.tickets[ticket_id].personality = personality
 	ledger.tickets[ticket_id].guest = event_guest
+	if ledger.sales>0 and ledger.stock.has(favorite):
+		ledger.trade.offer(ticket_id,favorite,int(ledger.book.counts.playtime))
 	queue_slot = -1
 	avatar.display_goods(ledger.tickets[ticket_id].basket)
 	_walk(State.ENTERING, waiting_point + DepartmentLayout.origin(home))

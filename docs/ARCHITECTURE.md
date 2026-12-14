@@ -1,5 +1,13 @@
 # Architecture
 
+## 0.4.19-beta orders and reporting
+
+`StoreLedger` owns a bounded `TradeDay` aggregate. A shopper offers an existing ticket after the first sale. Only the first reserved product can replace that ticket's request. The order shortcut uses the shopper's home lane and `ShopWorld.walk_to_station`. The original NPC state machine, reservations, money, item collection and lane-head checks remain in charge. Checkout drops the ticket before recording the basket, quoted total and acquisition cost. Offline earnings, refunds and wallet changes bypass this path.
+
+`MarketDistrict.DAY` and the report use `TradeDay.LENGTH` and the same playtime counter. The clock advances with simulation, including while reading management pages. The report refreshes in place if a sale or rollover occurs. The previous day replaces the one older archive. Storage is bounded by twice the number of licensed products and fixed-size counters.
+
+The schema 4 envelope carries an optional top-level `trade` block. Both slot writes include it in the same digest as the ledger. Validate day numbers, product membership, bounded integer amounts, item sums, streak and order counts before accepting a slot. Convert decoded JSON numbers back to integers. Older slots open with an empty partial report when already mid-day. In-flight visitors clear on restore, with their unpaid goods returned through the existing snapshot path. Completed orders, current streak and cooldown persist.
+
 ## v0.4.9 world and control layers
 
 DepartmentLayout maps the five permanent purchase indices into physical cells. Both wall colliders and the navigation bake consume its boundary rectangles. PremiumRoom fits projected cell corners to the viewport. PremiumUI provides localized HUD component skins, sheet motion and status meters. The store ledger remains the sole owner of prices, inventory, staff and reward state.

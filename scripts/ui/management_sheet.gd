@@ -149,7 +149,7 @@ func build_shell(on_close: Callable) -> void:
 	close.size = Vector2(76,76)
 	for state: String in ["normal","hover","pressed","hover_pressed"]:
 		close.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	close.icon = preload("res://assets/premium/management/close.png")
+	close.icon = load("res://assets/premium/management/close.png")
 	close.expand_icon = true
 	close.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bind_press(close)

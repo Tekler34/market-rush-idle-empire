@@ -23,6 +23,7 @@ const CARRY_LIMIT := 4
 const STARTERS: Array[String] = ["bread", "milk"]
 var catalog := ProductCatalog.new()
 var book := ShiftBook.new()
+var trade := TradeDay.new()
 var style := MarketPresentation.new()
 var money := 250
 var sales := 0
@@ -209,6 +210,8 @@ func reserve(ticket_id: int, id: String) -> bool:
 	var price_now := current_price(id)
 	if ticket.total + price_now > ticket.budget:
 		return false
+	# An out-of-stock substitution becomes the guest's real order.
+	if trade.featured==ticket_id and ticket.basket.is_empty(): trade.requested = id
 	holds[id] += 1
 	ticket.quoted = price_now
 	ticket.hold = id
@@ -264,6 +267,7 @@ func checkout(ticket_id: int) -> int:
 	var line_length := line.size()-1
 	line.erase(ticket_id)
 	tickets.erase(ticket_id)
+	trade.paid(ticket_id,ticket.basket,amount,cost,int(book.counts.playtime))
 	book.add("sales")
 	book.add("units",ticket.basket.size())
 	book.add("revenue",amount)
@@ -287,6 +291,7 @@ func abandon(ticket_id: int) -> void:
 		returns[id] += 1
 	line.erase(ticket_id)
 	tickets.erase(ticket_id)
+	trade.release(ticket_id,int(book.counts.playtime))
 	book.score(ticket.wait,ticket.missed,line.size(),0,false)
 	abandoned += 1
 	changed.emit()

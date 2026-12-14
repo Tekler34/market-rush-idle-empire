@@ -1,9 +1,9 @@
 class_name MarketDistrict
 extends Node2D
 
-const ROAD := preload("res://assets/premium/environment/asphalt.png")
-const PAVERS := preload("res://assets/premium/environment/pavers.png")
-const GRASS := preload("res://assets/premium/environment/lawn.png")
+var road_tile: Texture2D = load("res://assets/premium/environment/asphalt.png")
+var pavers_tile: Texture2D = load("res://assets/premium/environment/pavers.png")
+var grass_tile: Texture2D = load("res://assets/premium/environment/lawn.png")
 const MARK := Color("#f6e7bd")
 var count := 0
 var outside := Node2D.new()
@@ -17,7 +17,7 @@ var evening := false
 var lights := Node2D.new()
 var glow: GradientTexture2D
 ## A four-minute day follows cumulative open-store play time. All values are cosmetic.
-const DAY := 240.0
+const DAY := float(TradeDay.LENGTH)
 const TIMES := [0.0,45.0,97.0,132.0,158.0,181.0,209.0,228.0,240.0]
 const GROUND := [
 	Color("#ffecd3"),Color.WHITE,Color.WHITE,Color("#ffbb8e"),Color("#8470a7"),
@@ -305,21 +305,21 @@ func update_sensors(walkers: Array[Node2D],delta: float,calm: bool) -> void:
 
 func _draw() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	draw_texture_rect(GRASS,Rect2(-4500,-4800,12800,10300),true)
+	draw_texture_rect(grass_tile,Rect2(-4500,-4800,12800,10300),true)
 	var front := DepartmentLayout.CELL.x*mini(2,count)
 	var street := DepartmentLayout.CELL.y
-	draw_texture_rect(PAVERS,Rect2(front+156,168,350,768),true,Color("#fee5c2"))
-	draw_texture_rect(ROAD,Rect2(-4800,dock.y-600,14500,191),true)
+	draw_texture_rect(pavers_tile,Rect2(front+156,168,350,768),true,Color("#fee5c2"))
+	draw_texture_rect(road_tile,Rect2(-4800,dock.y-600,14500,191),true)
 	var ring := DepartmentLayout.bounds(count).end.x+667
-	draw_texture_rect(ROAD,Rect2(ring,-4200,205,8500),true)
-	draw_texture_rect(PAVERS,Rect2(front+75,street-60,ring-front-76,180),true)
-	draw_texture_rect(PAVERS,Rect2(-4800,street+538,14500,101),true)
-	draw_texture_rect(PAVERS,Rect2(137,street+538,100,2000),true)
-	draw_texture_rect(ROAD,Rect2(-4800,street+296,14500,242),true)
-	draw_texture_rect(ROAD,Rect2(-330,-4200,163,8500),true)
-	draw_texture_rect(ROAD,Rect2(-255,street+77,front+330,279),true)
-	draw_texture_rect(ROAD,Rect2(-250,dock.y-224,DepartmentLayout.CELL.x+250,225),true)
-	draw_texture_rect(PAVERS,Rect2(0,dock.y-270,DepartmentLayout.CELL.x,48),true)
+	draw_texture_rect(road_tile,Rect2(ring,-4200,205,8500),true)
+	draw_texture_rect(pavers_tile,Rect2(front+75,street-60,ring-front-76,180),true)
+	draw_texture_rect(pavers_tile,Rect2(-4800,street+538,14500,101),true)
+	draw_texture_rect(pavers_tile,Rect2(137,street+538,100,2000),true)
+	draw_texture_rect(road_tile,Rect2(-4800,street+296,14500,242),true)
+	draw_texture_rect(road_tile,Rect2(-330,-4200,163,8500),true)
+	draw_texture_rect(road_tile,Rect2(-255,street+77,front+330,279),true)
+	draw_texture_rect(road_tile,Rect2(-250,dock.y-224,DepartmentLayout.CELL.x+250,225),true)
+	draw_texture_rect(pavers_tile,Rect2(0,dock.y-270,DepartmentLayout.CELL.x,48),true)
 	for i in range(-26,50):
 		var x := i*148
 		if x < 102 or x > 296:
@@ -330,7 +330,7 @@ func _draw() -> void:
 				draw_line(Vector2(lane_x,x),Vector2(lane_x,x+72),MARK,4,true)
 	for i in range(count):
 		var r := Rect2(DepartmentLayout.origin(i),DepartmentLayout.CELL)
-		draw_texture_rect(PAVERS,r.grow(78),true)
+		draw_texture_rect(pavers_tile,r.grow(78),true)
 		for side: Vector2i in [Vector2i.UP,Vector2i.DOWN,Vector2i.LEFT,Vector2i.RIGHT]:
 			if DepartmentLayout.adjacent(i,side,count): continue
 			var normal := Vector2(side)
@@ -344,8 +344,8 @@ func _draw() -> void:
 		draw_line(Vector2(x,street+96),Vector2(x,street+276),MARK,3,true)
 		draw_line(Vector2(x-35,street+108),Vector2(x-8,street+108),Color("#d9b36c"),7,true)
 	for bed in beds:
-		draw_texture_rect(PAVERS,bed.grow(6),true)
-		draw_texture_rect(GRASS,bed,true,Color("#b5cd94"))
+		draw_texture_rect(pavers_tile,bed.grow(6),true)
+		draw_texture_rect(grass_tile,bed,true,Color("#b5cd94"))
 	for y in range(int(street)+88,int(street)+530,31):
 		draw_rect(Rect2(138,y,99,15),MARK)
 	# Cart-corral rails and the clear transfer aisle are attached to the forecourt.

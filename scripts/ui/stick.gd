@@ -14,6 +14,8 @@ var finger := -1
 var origin := Vector2.ZERO
 var knob := Vector2.ZERO
 const RADIUS := 57.0
+var base: Texture2D
+var thumb: Texture2D
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
@@ -97,7 +99,8 @@ func release() -> void:
 func _draw() -> void:
 	if finger == -1 or secondary != -1:
 		return
-	var base := preload("res://assets/premium/ui/controls/joystick_base.png")
-	var thumb := preload("res://assets/premium/ui/controls/joystick_knob.png")
+	if not base:
+		base = load("res://assets/premium/ui/controls/joystick_base.png")
+		thumb = load("res://assets/premium/ui/controls/joystick_knob.png")
 	draw_texture_rect(base,Rect2(origin-Vector2.ONE*RADIUS,Vector2.ONE*RADIUS*2),false)
 	draw_texture_rect(thumb,Rect2(origin+knob-Vector2(25,25),Vector2(50,50)),false)

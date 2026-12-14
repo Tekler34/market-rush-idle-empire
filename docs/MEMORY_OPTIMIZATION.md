@@ -1,3 +1,48 @@
+# Orders and phone memory · 0.4.19-beta
+
+## Changes and desktop check
+
+The day book stores two aggregate rows, each with at most eleven product totals. The 100-day test with 24,000 single-item transactions retained days 99 and 100 in less than 550 serialized characters. One touch control draws the order, countdown and action. Featured shoppers reuse an existing response slot and the star atlas. The shopping report exists only while open. The journal uses shared paper, metal and bar styles and content padding instead of a margin node per row. The achievement screen dropped from 894 to 848 nodes including the new HUD controls. Street and fixture textures load on floor entry. The joystick loads its two original textures on first use and can drop them during an idle trim.
+
+Identical Godot 4.5.1 Compatibility runs of `tools/memory_probe.gd`, Windows RTX 4060 Ti, 720 × 1280, seed 17. MiB values for renderer textures and Godot static allocation are separate metrics. The version label differs at the title. The other seven corresponding PNG files were byte-identical. No sprite resizing or quality setting change.
+
+| Scene | Textures 0.4.18 | Textures 0.4.19 | Static 0.4.18 | Static 0.4.19 |
+| --- | ---: | ---: | ---: | ---: |
+| Title | 15.29 | 14.39 | 37.58 | 38.17 |
+| First shop | 29.25 | 29.04 | 41.50 | 42.22 |
+| Crew | 33.54 | 33.34 | 46.56 | 47.22 |
+| Achievements | 34.49 | 34.28 | 52.64 | 52.54 |
+| Return | 30.20 | 30.00 | 44.69 | 45.22 |
+| All departments | 39.47 | 39.27 | 49.90 | 50.49 |
+| Products | 41.80 | 41.60 | 53.34 | 53.93 |
+| Expanded play | 39.47 | 39.27 | 49.94 | 50.53 |
+
+Renderer texture usage fell. Static allocations rose by roughly 0.5–0.7 MiB in most scenes with the new scripts and controls. The achievement page used slightly less of both.
+
+## In-place emulator update
+
+MRCompare API 37 x86_64, host graphics, 720 × 1280, airplane mode. Android reported 2,013,508 KiB MemTotal despite a 1536 MiB command-line request. Each comparison uses the median of three total PSS readings at least 450 ms apart. Android recorded LOW_MEMORY on the first 0.4.18 launch. Its successful retry had markedly fewer resident code pages. After the update, first-shop PSS went from 128.53 to 159.07 MiB. Detailed snapshots showed code moving from 38,444 to 64,552 KiB and native heap from 71,956 to 78,408 KiB. The change in system pressure and residency limits the comparison.
+
+| Step | 0.4.18 retry | 0.4.19 update |
+| --- | ---: | ---: |
+| Title | 124.29 | 152.45 |
+| Shop | 128.53 | 159.07 |
+| Team | 128.44 | 165.87 |
+| Return | 117.28 | 162.82 |
+
+0.4.19 with four receipts showed 161.74 MiB inside the report. An event covered the clock during a repeat-tap run, opening Missions. The first and fourth returns to the floor measured 159.28 and 156.06 MiB. After a critical trim request and after Home/return the same process measured 155.94 and 155.41 MiB. Relaunch measured 140.61 MiB at the title and 144.31 MiB on the floor. After rollover, the first and sixth archived report views measured 147.82 and 147.92 MiB. Short runs cannot establish leak freedom or sustained physical phone performance.
+
+## Controlled opening scene
+
+We repeated on a fresh, independent API 37 x86_64 AVD with the same MemTotal, host GPU, airplane mode and resolution. Both installed packages matched their local SHA-256. A system LOW_MEMORY exit also interrupted the initial 0.4.18 warmup here. For each build we completed a warmup and then force-stopped, started, waited eight seconds, sampled the title three times, tapped Continue, waited 3.5 seconds and sampled three times. The system's first-use fullscreen guidance overlaid the same starting scene in both runs. Neither build had completed its first sale.
+
+| Median total PSS (MiB) | 0.4.18 | 0.4.19 |
+| --- | ---: | ---: |
+| Title | 155.21 | 160.08 |
+| Opening floor | 156.89 | 159.85 |
+
+The measured opening increase was 2.96 MiB. Detailed floor samples showed 64,104 → 67,292 KiB Code and 74,396 → 75,264 KiB Native Heap. This run does not demonstrate a total RAM reduction. Both emulators used host graphics. Android PSS is sensitive to shared pages, swap and system activity. Keep actual low-RAM phone validation open. No physical phone was used.
+
 # Street life and phone memory · 0.4.18-beta
 
 ## Where the memory went

@@ -1,3 +1,15 @@
+# v0.4.19-beta · Orders, streaks and daily close
+
+After the first sale, a featured visitor's real product, remaining patience and next stop appear above the floor. Their order succeeds once at payment. Sales within 12 active seconds build a streak. Tap the clock or open Records to review current and previous shop days. The display tracks gross profit and best sellers independently of offline earnings. No changes to prices, bonuses, rewards, AI, staffing costs, map, ten personalities or caps of 5/7/9/11/13.
+
+**Files.** Added `scripts/core/trade_day.gd`, `scripts/ui/trade_strip.gd`, `scripts/ui/trade_report.gd`, `tests/orders.gd`, `tools/order_capture.gd` and [captures](visual/orders-0419/). Updated save, shopper, ledger, fixture, district, room, world, shop HUD, feedback, stick, journal, management sheet, office, translations, project and export versions. See README, game design, architecture, interface, QA, visual, memory and roadmap notes.
+
+**Validation.** Godot 4.5.1 stable, Windows Compatibility. The baseline passed 21 suites and 8,737 counted checks. The final import and 22 suites passed with 8,998 checks including 177 new order checks and 84 additional CSV checks. The playable shift also completed 247.6 simulated seconds without a failure. Fixed an early UI type inference error, wrapped profit label and a save round-trip bug where numeric JSON fields remained floats. The new optional analytics block uses the existing schema 4 digest and backup slots.
+
+**Android.** Local test-signed release engine, `market-rush-v0.4.19-beta.apk`, package `org.marketrush.idleempire`, 0.4.19 (19), arm64-v8a and x86_64, 85,109,785 bytes. Verified APK signature schemes v2 and v3. The APK requests vibration only. No test, tool, build or documentation directories in the game assets. SHA-256 matched between build, Windows Desktop and installed emulator package at `4e05f14fc17c7375981cadc41f350a010238b2111d1e7879266b9f899ea9fa56`. In-place update, touch routing, order delivery, automated day close, flight mode, Home, critical trim request, force-stop and relaunch checked on API 37. [Emulator footage](visual/orders-0419/android.mp4) · [Test notes](VISUAL_QA.md) · [Memory](MEMORY_OPTIMIZATION.md)
+
+**Open work.** Android process memory varies with system pressure. No physical phone or iOS run for this version. Old saves have no retrospective receipt breakdown. Unpaid visitors restart at the entrance as before. The next planned milestone is 0.4.20 free layout after review. No main merge, store submission or APK publication.
+
 # v0.4.18-beta · Neighborhood day and night
 
 A four-minute cycle uses the saved playtime counter. The clock, window light, exterior palette, interior lamps and headlights follow time. Four vehicle designs and sidewalk walkers move on separate decorative routes around all five layouts. Reduced motion removes those travelers. No changes to customer behavior, ten personalities, population limits, economy, daily timing, offline calculation, schema 4 or progression.

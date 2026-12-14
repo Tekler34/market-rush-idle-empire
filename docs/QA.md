@@ -1,5 +1,11 @@
 # QA
 
+## v0.4.19-beta checkout and reporting
+
+After the Godot 4.5.1 import, run the 21 earlier scripts and `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/orders.gd`. The new script covers queued customers, denied duplicate payment, discounted prices, automatic checkout, abandoned and substituted orders, streak boundaries, payment across closing time, old schema 4 data, interrupted visits, invalid aggregates, offline separation and 100 simulated days. It opens both languages at two portrait sizes and checks navigation, touch targets, layout, motion and menu teardown.
+
+For a manual run, sell bread once. Follow a star visitor from the request to payment. Let another order time out. Verify the same product sold to a different ticket cannot complete it. Check the clock shortcut, the Records link during a street event and the previous-day tab after 06:00. Background the game and relaunch with a partly filled order. Check the previous day's sales and ensure the refunded goods remain available. Use [visual evidence](VISUAL_QA.md) and [measurements](MEMORY_OPTIMIZATION.md) for the tested scope.
+
 ## v0.4.14 memory regression
 
 Run the previous suites and `godot --headless --fixed-fps 60 --script res://tests/memory.gd`. The latter rebuilds original frame canvases, tests idle and active costumes under simulated memory warnings, checks event resource cleanup and exercises boot and viewport transitions. Run the graphical `tests/render.gd` suite for the 1080 × 1920 postcards. For the memory comparison procedure, Android build choice, actual CSVs and open hardware risks see [memory QA](MEMORY_OPTIMIZATION.md). Never run fixture injection on a player device.

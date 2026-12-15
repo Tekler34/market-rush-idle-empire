@@ -12,6 +12,45 @@ func check(value: bool,subject: String) -> void:
 func _initialize() -> void:
 	run.call_deferred()
 
+func read_ground(view: SubViewport, district: MarketDistrict) -> PackedByteArray:
+	district.queue_redraw()
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await process_frame
+	await RenderingServer.frame_post_draw
+	return view.get_texture().get_image().get_data()
+
+func verify_road_window(world: ShopWorld) -> void:
+	var district := world.room.district
+	var view := world.get_viewport() as SubViewport
+	var transform_before := view.canvas_transform
+	var mode_before := world.process_mode
+	var update_before := view.render_target_update_mode
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	var street := DepartmentLayout.CELL.y + 418
+	var ring := DepartmentLayout.bounds(5).end.x + 770
+	var centers := [Vector2(740,street),district.dock+Vector2(0,-506),Vector2(-251,0),Vector2(ring,0)]
+	for center: Vector2 in centers:
+		var basis := PremiumRoom.VIEW
+		basis.origin = Vector2(view.size)*0.5 - basis*center
+		view.canvas_transform = basis
+		district.update_road_view(view)
+		var region := district.road_region
+		check(region.encloses(basis.affine_inverse()*view.get_visible_rect()),"projected corners inside painted region")
+		view.canvas_transform = basis.translated(Vector2(20,30))
+		district.update_road_view(view)
+		check(district.road_region == region,"small pans reuse the draw list")
+		if DisplayServer.get_name() == "headless": continue
+		var bounded := await read_ground(view,district)
+		district.road_region = Rect2(-10000,-10000,20000,20000)
+		var whole := await read_ground(view,district)
+		check(not bounded.is_empty() and bounded == whole,"bounded stripes match full draw at "+str(center))
+		district.road_region = Rect2()
+		check(whole != await read_ground(view,district),"comparison includes visible street markings")
+	view.canvas_transform = transform_before
+	district.update_road_view(view)
+	view.render_target_update_mode = update_before
+	world.process_mode = mode_before
+
 func run() -> void:
 	var game := preload("res://scenes/main/shop.tscn").instantiate()
 	game.save_prefix = ""
@@ -57,6 +96,7 @@ func run() -> void:
 		world.keeper.position = Vector2(336,240)
 		district.entry.update_view([world.keeper],true,1)
 		check(district.entry.door_open==0 and district.entry.modulate.a==1,"clear doors close and restore")
+	await verify_road_window(world)
 	var temp := ShopSave.new("user://district-%d"%OS.get_process_id())
 	var restored := StoreLedger.new()
 	check(temp.save(store) and temp.restore(restored) and restored.wings==5 and restored.money==store.money,"layout rebuild preserves saved ledger")
@@ -82,7 +122,6 @@ func run() -> void:
 			var body: VBoxContainer = action.get_meta("details")
 			check(body.get_global_rect().end.x<=action.get_global_rect().position.x and card.get_global_rect().encloses(body.get_global_rect()),"wrapped text and icons fit")
 		game._close_office()
-	game.queue_free()
-	await process_frame
+	check(await preload("res://tests/fixtures/shop_teardown.gd").release(self,game), "release shop and audio playbacks")
 	print("Environment: ",passed," passed, ",failed," failed")
 	quit(int(failed>0))

@@ -87,9 +87,11 @@ func exterior_photo(subject: String,feet: Vector2) -> void:
 	var size := viewport.get_visible_rect().size
 	basis.origin = size*0.5-basis*feet
 	viewport.canvas_transform = basis
+	world.room.district.update_road_view(viewport)
 	await process_frame
 	await process_frame
 	await RenderingServer.frame_post_draw
 	assert(root.get_texture().get_image().save_webp(folder.path_join(subject+".webp"),false,0.90)==OK)
 	viewport.canvas_transform = previous
+	world.room.district.update_road_view(viewport)
 	world.set_physics_process(true)

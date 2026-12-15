@@ -67,7 +67,10 @@ func open(tab: String) -> void:
 	scroll.scroll_vertical = 0
 	seen = -1
 	last_date = store.book.day
-	header("purple",tr("j_"+tab),tr("card_totals") % [store.sales,store.stock.size()])
+	if tab == "stats":
+		header("green",tr("neighbor_title"),tr("stage_%d" % (store.wings - 1)))
+	else:
+		header("purple",tr("j_"+tab),tr("card_totals") % [store.sales,store.stock.size()])
 	close.visible = tab != "offline"
 	buttons.visible = tab != "offline"
 	if tab in ["report","yesterday"]:
@@ -104,9 +107,26 @@ func open(tab: String) -> void:
 						var available := store.book.reward("%s_%d"%[metric,tier],store.book.day)>0
 						if collectable==available: _badge(metric,tier)
 		"stats":
-			var report_link := _row(tr("j_report"),"",ART+"scan.png")
-			report_link.text = tr("order_report")
-			report_link.pressed.connect(open.bind("report"))
+			var neighbors := NeighborhoodPanel.new()
+			rows.add_child(neighbors)
+			neighbors.build()
+			watchers.append(neighbors.sync.bind(store))
+			var links := HBoxContainer.new()
+			rows.add_child(links)
+			var heading := Label.new()
+			letter(heading,25,Color("#ffe291"))
+			heading.text = tr("j_stats")
+			heading.size_flags_horizontal = SIZE_EXPAND_FILL
+			links.add_child(heading)
+			var report_link := Button.new()
+			_action(report_link)
+			report_link.custom_minimum_size.x = 262
+			report_link.icon = load(ART+"scan.png")
+			report_link.expand_icon = true
+			report_link.add_theme_constant_override("icon_max_width",39)
+			report_link.text = tr("j_report") + "  ›"
+			links.add_child(report_link)
+			bind_navigation(report_link,open.bind("report"))
 			for key: String in ShiftBook.STAT_KEYS:
 				var number := _row(tr("stat_"+key),"","")
 				number.disabled = true
@@ -115,7 +135,7 @@ func open(tab: String) -> void:
 			for id: String in ["team","wing","revenue","rare","rush","compare"]:
 				var b := _row(MarketStory.title_for(id),"","")
 				b.text = tr("preview")
-				b.pressed.connect(preview.bind(id))
+				bind_navigation(b,preview.bind(id))
 				watchers.append(func() -> void: b.disabled = not card_available(id))
 	refresh()
 	reveal_cards()

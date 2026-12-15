@@ -22,11 +22,13 @@ func snapshot(s: StoreLedger) -> Dictionary:
 			refunds[id] += 1
 	for id in s.staff_bag:
 		refunds[id] += 1
-	return {"version": VERSION, "money": s.money, "sales": s.sales, "units": s.units_sold,
+	var data := {"version": VERSION, "money": s.money, "sales": s.sales, "units": s.units_sold,
 		"xp": s.xp, "level": s.level(), "wings": s.wings, "staff": s.staff.duplicate(),
 		"upgrades": s.upgrades.duplicate(), "stock": s.stock.duplicate(), "returns": refunds,
 		"depot": s.depot.duplicate(), "carried": s.carried.duplicate(), "language": s.language,
 		"reduced_motion": s.reduced_motion, "style":s.style.values.duplicate(), "book":s.book.snapshot(), "trade":s.trade.snapshot(), "layout":s.layout.changes.duplicate(true), "utc": maxi(s.last_active_utc,int(Time.get_unix_time_from_system()))}
+	if s.visits.size() > 0: data["visits"] = s.visits.snapshot()
+	return data
 
 func save(s: StoreLedger) -> bool:
 	if read_only:
@@ -90,6 +92,7 @@ func restore(s: StoreLedger) -> bool:
 		s.depot[id] = int(d.depot[id])
 	s.carried.assign(d.carried)
 	s.layout = chosen.layout
+	s.visits = chosen.visits
 	s.book.load_data(d.book)
 	s.trade.restore(d.get("trade",{}),int(s.book.counts.playtime))
 	s.style.values = d.style.duplicate()
@@ -166,7 +169,10 @@ func _read(path: String, s: StoreLedger) -> Dictionary:
 	if d.has("trade") and not TradeDay.valid(d.trade,d.stock,int(d.book.counts.playtime)): return {}
 	var layout := ShopLayout.decode(d.get("layout",{}),d.stock,int(d.wings))
 	if not layout: return {}
-	return {"generation": int(envelope.generation), "data": d, "layout":layout}
+	# Earlier saves have no visitor attribution. Never infer names from sales.
+	var visits := VisitBook.decode(d.get("visits",{}),d.stock,int(d.sales))
+	if not visits: return {}
+	return {"generation": int(envelope.generation), "data": d, "layout":layout, "visits":visits}
 
 func _number(value: Variant, minimum := 0, maximum := 9007199254740991) -> bool:
 	return ((value is int or value is float) and value >= minimum and value <= maximum and int(value) == value)

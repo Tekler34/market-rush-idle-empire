@@ -185,6 +185,7 @@ func track(view: Viewport, feet: Vector2, delta: float, calm: bool) -> void:
 	offset = offset.lerp(desired,blend)
 	initialized = true
 	view.canvas_transform = Transform2D(VIEW.x*zoom_now,VIEW.y*zoom_now,offset)
+	district.update_road_view(view)
 	if overview:
 		var inverse := VIEW.affine_inverse().scaled_local(Vector2.ONE/zoom_now)
 		for pin in map_pins:

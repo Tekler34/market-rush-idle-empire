@@ -5,6 +5,11 @@ var road_tile: Texture2D = load("res://assets/premium/environment/asphalt.png")
 var pavers_tile: Texture2D = load("res://assets/premium/environment/pavers.png")
 var grass_tile: Texture2D = load("res://assets/premium/environment/lawn.png")
 const MARK := Color("#f6e7bd")
+# Keep three extra intervals beyond the visible ground. Godot culls a CanvasItem
+# as a whole, so the grass spanning the district otherwise keeps every dash live.
+const DASH_SPACING := 148
+const ROAD_MARGIN := 3.0 * DASH_SPACING
+var road_region := Rect2()
 var count := 0
 var layout := ShopLayout.new()
 var outside := Node2D.new()
@@ -304,6 +309,15 @@ func update_sensors(walkers: Array[Node2D],delta: float,calm: bool) -> void:
 	for bay in bays: bay.update_view(walkers,calm,sensor_time)
 	sensor_time = 0.0
 
+func update_road_view(view: Viewport) -> void:
+	# Inverse projection includes all four corners, also in the floor editor.
+	# Reuse the same draw list between camera moves. Shrink it after overview.
+	var ground := view.canvas_transform.affine_inverse() * view.get_visible_rect()
+	if road_region.encloses(ground) and road_region.get_area() <= ground.grow(ROAD_MARGIN).get_area() * 2.0:
+		return
+	road_region = ground.grow(ROAD_MARGIN)
+	queue_redraw()
+
 func _draw() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	draw_texture_rect(grass_tile,Rect2(-4500,-4800,12800,10300),true)
@@ -321,13 +335,18 @@ func _draw() -> void:
 	draw_texture_rect(road_tile,Rect2(-255,street+77,front+330,279),true)
 	draw_texture_rect(road_tile,Rect2(-250,dock.y-224,DepartmentLayout.CELL.x+250,225),true)
 	draw_texture_rect(pavers_tile,Rect2(0,dock.y-270,DepartmentLayout.CELL.x,48),true)
+	# Test the start point with room for the entire 72-unit stripe and AA edge.
+	var painted := road_region.grow(80.0)
+	var lanes := [-251,ring+103]
 	for i in range(-26,50):
-		var x := i*148
-		if x < 102 or x > 296:
+		var x := i*DASH_SPACING
+		if (x < 102 or x > 296) and painted.has_point(Vector2(x,street+418)):
 			draw_line(Vector2(x,street+418),Vector2(x+70,street+418),MARK,4,true)
-		draw_line(Vector2(x,dock.y-506),Vector2(x+70,dock.y-506),MARK,4,true)
+		if painted.has_point(Vector2(x,dock.y-506)):
+			draw_line(Vector2(x,dock.y-506),Vector2(x+70,dock.y-506),MARK,4,true)
 		if x > street+535 or x+72 < street+296:
-			for lane_x in [-251,ring+103]:
+			for lane_x in lanes:
+				if not painted.has_point(Vector2(lane_x,x)): continue
 				draw_line(Vector2(lane_x,x),Vector2(lane_x,x+72),MARK,4,true)
 	for i in range(count):
 		var r := Rect2(DepartmentLayout.origin(i),DepartmentLayout.CELL)

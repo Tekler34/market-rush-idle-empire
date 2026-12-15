@@ -1,5 +1,43 @@
 # QA
 
+## v0.4.21-beta · Local package, 15 December 2026
+
+- Import with Godot 4.5.1 stable. The [per-suite results](metrics/neighborhood-0421/release-tests.csv) name the runner and timing for every top-level test script. Use `--rendering-method gl_compatibility` for compatibility rows and `--headless` otherwise. Add `--fixed-fps 60` for fixed60, then `--script res://tests/<suite>.gd`. The final run passed 27 suites, 9,957 counted checks, zero failures. The shift reports completion separately. It ended at 246.8 simulated seconds and reached ten sales 65.1 seconds after restoration.
+- During earlier runs two graphical tests intermittently reported retained Ogg playback resources on exit. The [teardown helper](../tests/fixtures/shop_teardown.gd) follows weak references while the driver drains after scene deletion. It allows at least 100 ms on a real display and fails at 1.5 s. Eight consecutive verbose runs of each affected suite exited cleanly. The game still plays audio. An untyped layout-test local also failed parsing once and was corrected to `Button` before the full rerun.
+- Android used a 2 GiB MRCompare API 37 x86_64 emulator, 720 × 1280, host graphics and airplane mode. On a cold emulator boot Android killed the old 0.4.20 process under memory pressure. Once boot completed the old package opened the saved shop. Install 0.4.21 over it using `adb -s <emulator> install -r`. All candidates used the same signing identity and retained app data. The first upgrade kept level 1, 299 coins, four carried bread and the relocated shelf. Eleven earlier sales stayed anonymous. Only new paid visits contributed to the board.
+- The first Android editor test logged `can_process` on a detached node. Delaying hardware Back alone did not fix it. Sampling logcat before and after each action isolated the error to replacing controls during touch dispatch, including Product and Layout tabs and the editor close button. The final rerun covered both tabs, three entries to the editor, two Back requests and one red close button. A swipe starting on a portrait card also reached the daily report. The report and tabs opened with no detached controls. Host OpenGL warned that the cached shader had to be recompiled on launch. No run-time script or fatal error appeared in the tested flows.
+- The delivered application advanced from 396 coins at level 2 to 400 at level 3 through normal gameplay. It recorded two further paid returns. After switching to English and back, opening page two, pressing Home, force-stopping the application and relaunching with a new process, the player still had 400 coins, level 3, five regulars, eleven returns and 46/100 reputation (35 service + 11 loyalty). The restored floor retained the edited shelf and the running event. [Screenshots](VISUAL_QA.md) and [process memory](MEMORY_OPTIMIZATION.md).
+- The test APK uses the Godot 4.5.1 release engine with local debug signing, following the previous memory protocol. The template override was temporary. `aapt` verified `org.marketrush.idleempire`, version 0.4.21, code 21, API 24 minimum, target 35, arm64-v8a and x86_64, vibration permission and no internet permission. `apksigner` verified v2 and v3 signatures with the 0.4.20 certificate. Development folders were absent. See [local delivery](PROGRESS.md) for the verified digest. No physical phone, signing for distribution or iOS build.
+
+## v0.4.21 · Verifying low-memory rendering
+
+Use the Godot 4.5.1 editor executable and import first. These probes use isolated ledgers. Do not add `--fixed-fps` to wall-clock benchmarks.
+
+~~~text
+godot --headless --fixed-fps 60 --script res://tests/memory.gd
+godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/environment.gd
+godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/live_floor.gd
+godot --headless --fixed-fps 60 --script res://tests/promenade.gd
+godot --rendering-method gl_compatibility --script res://tools/neighborhood_benchmark.gd
+godot --rendering-method gl_compatibility --script res://tools/neighborhood_benchmark.gd -- --low
+~~~
+
+Require live road readback on all four sides of a five-department shop. A headless run skips the pixel comparisons. Check both direct shop entry and title → Continue. The title starts small, but the first rendered floor must preserve gesture targets and bubble placement. For each of two journal visits verify the active tab has art, closing releases the menu textures and reopening restores them. Check the [memory report and raw measurements](MEMORY_OPTIMIZATION.md) for the Android comparison protocol. Use an emulator by explicit serial, preserve app data and verify each installed hash. After Godot imports or exports, wait for the emulator to reappear in ADB before sampling.
+
+## v0.4.21-beta · Local visit history
+
+Run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/neighborhood_ui.gd`. Check both the stars and Journal → Records, a first visit, a repeat order, the last actual item after substitution, the receipt count, urgent stock requests, hiding bubbles in overview and a mid-trip language switch. The second scenario uses synthetic history for all 20 identities to verify paging in both languages. It checks all register shortcuts, named progress bars, disabled motion, separate clock and rating hit targets, the retained daily report and releasing portrait textures.
+
+To reproduce the [gameplay captures](VISUAL_QA.md), set `MARKET_CAPTURE_DIR` to a temporary folder and run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tools/neighborhood_capture.gd`. The tool never opens a player save. It starts a cashier-equipped test store with 60 prior anonymous sales. New receipts come from the live simulation.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/neighborhood.gd`. The recovery case starts with two returning customers, drives service down through delays and walkouts, then completes 25 good purchases. The permanent portion should survive the decline. A separate pair of stores processes the same 60 receipts with and without attributed identities. Star and effective reputation must match after every payment. All save fields except the timestamp and visit history must match. Restart tests cover a legacy store, invalid history, an invalid service rating, interrupted offline settlement, refused writes, a backward clock, a claimed reward and the next live receipt.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/regulars.gd` for arrival, checkout and pool reuse. Fixed examples cover simultaneous customers, substitutions, duplicate service, a receipt callback attempting a second payment, queue timeout, a forced pool return, a new actor returning with the same identity and restoring a save with shoppers on the floor. Paired random streams check that history preserves demand and budgets. The final seed-17 scenario lets the regular spawner, navigation, shelf collection and staffed checkout run until a second paid trip or 120 simulated seconds. Its test scene disables normal saves. Restart checks use a separate temporary file.
+
+Run `godot --headless --fixed-fps 60 --script res://tests/visits.gd` for one real cashier receipt per personality, including special guests and multi-item baskets. Each receipt should produce one visit.
+
+After importing the project, run `godot --headless --fixed-fps 60 --script res://tests/visit_book.gd` alongside the previous suites. The test uses a private temporary save folder. It exercises anonymous gaps, identity separation, stale sale rejection, detached snapshots, malformed values, long histories, upgrades from schemas 1–4, a newer corrupted slot with a valid digest, interrupted writes and offline settlement without invented visits. The 50,000 writes directly exercise the data model. Live shopping and payment integration are tracked separately.
+
 ## v0.4.20-beta · Layout, routing and cold preferences
 
 Godot 4.5.1 import passed. All 23 suites passed, with 9,227 counted checks and no script errors or warnings in the captured logs. The separate playable shift finished after 247.5 simulated seconds with zero failures, first sale at 11.57 s and ten recovery sales in 65.8 s. The baseline had 8,998 checks across 22 suites. Added 160 layout checks. The paired language table adds 69 checks.

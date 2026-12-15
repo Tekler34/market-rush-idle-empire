@@ -79,6 +79,7 @@ func verify_cast() -> void:
 
 func run() -> void:
 	var game := preload("res://scenes/main/start.tscn").instantiate()
+	check(game.get_node("ShopView").size == Vector2i(2,2),"no temporary store render target before entering the tree")
 	game.save_prefix = ""
 	var world := game.get_node("ShopView/Store") as ShopWorld
 	world.seed_override = 17
@@ -108,6 +109,17 @@ func run() -> void:
 	game.notification(NOTIFICATION_OS_MEMORY_WARNING)
 	check(customer.avatar.pack==null and game.office.rows.get_child_count()>0,"drop spares under pressure")
 	game._close_office()
+	for cycle in range(2):
+		game._open_journal("badges")
+		await process_frame
+		check(not ManagementSheet.action_surfaces.is_empty() and game.journal.rows.get_child_count() > 0,"live cards regain shared surfaces")
+		check(ResourceLoader.has_cached(ManagementSheet.ART+"tab_selected.png"),"active tab artwork is loaded")
+		game._close_office()
+		await process_frame
+		await process_frame
+		check(ManagementSheet.action_surfaces.is_empty(),"closed journal releases action skin variants")
+		check(not ResourceLoader.has_cached(ManagementSheet.ART+"tab_selected.png"),"closed tab art returns to the loader")
+		check(not ResourceLoader.has_cached(ManagementSheet.ART+"action_green.png"),"closed action art returns to the loader")
 	for id: String in ["chicken","cart","delivery","outage","robot"]:
 		world.ledger.book.event = {"id":id,"left":5,"wing":0}
 		world.event_art.update_moment(world.ledger,Vector2.ZERO,0)

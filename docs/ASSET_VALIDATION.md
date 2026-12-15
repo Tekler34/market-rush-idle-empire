@@ -1,3 +1,9 @@
+# Returning customer portraits · v0.4.21-beta
+
+Run `godot --headless --script res://tools/pack_neighbors.gd` after importing the character assets, then reimport. The tool copies ten 86-pixel-high crops into 112 × 88 cells, including transparent guards around the artwork. The 560 × 176 RGBA atlas requires 394,240 uncompressed pixel bytes. The source is each existing customer's front idle frame referenced by `cast.tres`. The journal requests this atlas only when a regular appears on the open page. It never has to load a walking sheet to display a portrait.
+
+The first packing trial allowed 94 pixels for the widest portrait, cropping accessories at the sides. The final tool centers each full-width pose and rejects a source wider than 110 pixels. Visual review checked all ten portraits and the in-game rows. The UI suite checks distinct regions, filtering, deferred loading and release on close.
+
 # Lossless runtime art · v0.4.14-beta
 
 The original six staff, owner and assistant sheets and ten customer sheets are still present in Git. The Android and iOS presets exclude those source sheets. The existing SpriteFrames now address separate lossless PNGs under `assets/premium/packed/`. Each AtlasTexture retains a two-pixel transparent guard where available and restores the original canvas with its margin. The normalized pivot, source height, timing, animation names, pixel scale and filtering are unchanged.

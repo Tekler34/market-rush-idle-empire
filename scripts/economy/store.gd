@@ -8,6 +8,7 @@ signal investment(kind: String, id: String)
 
 class Ticket:
 	var personality := "regular"
+	var visitor_id := ""
 	var missed := false
 	var wait := 0.0
 	var guest := false
@@ -21,9 +22,11 @@ class Ticket:
 
 const CARRY_LIMIT := 4
 const STARTERS: Array[String] = ["bread", "milk"]
+const RETURN_POINTS_CAP := 20
 var catalog := ProductCatalog.new()
 var book := ShiftBook.new()
 var trade := TradeDay.new()
+var visits := VisitBook.new()
 var layout := ShopLayout.new()
 var style := MarketPresentation.new()
 var money := 250
@@ -51,6 +54,17 @@ var boost_time := 0.0
 
 func effective_reputation() -> int:
 	return mini(100,book.reputation + (8 if book.event.get("id","") == "social" else 0))
+
+## Recent service can recover after poor visits. Paid returns are permanent.
+## Only the original service rating affects traffic, stars and offline trading.
+func neighborhood_service() -> int:
+	return roundi(book.reputation * (100 - RETURN_POINTS_CAP) / 100.0)
+
+func return_points() -> int:
+	return mini(RETURN_POINTS_CAP, visits.repeat_visits())
+
+func neighborhood_reputation() -> int:
+	return neighborhood_service() + return_points()
 
 func level() -> int:
 	return ShopRules.level_for(xp)
@@ -268,6 +282,10 @@ func checkout(ticket_id: int) -> int:
 	var line_length := line.size()-1
 	line.erase(ticket_id)
 	tickets.erase(ticket_id)
+	# Both cashier and manual sales come through this single commit point.
+	# Record the actual last item, including a substitute, before any notices.
+	if not ticket.visitor_id.is_empty():
+		visits.record(ticket.visitor_id, ticket.basket[-1], sales, stock)
 	trade.paid(ticket_id,ticket.basket,amount,cost,int(book.counts.playtime))
 	book.add("sales")
 	book.add("units",ticket.basket.size())

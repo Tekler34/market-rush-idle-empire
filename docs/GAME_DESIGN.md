@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.21-beta · Neighborhood reputation
+
+Recent service contributes up to 80 points. A second paid visit from the same customer earns the store one lasting point, as does each further paid visit, up to 20 points across the store. A customer who visits four times counts as one regular and contributes three points. A cart with several items still counts as one visit.
+
+Long waits and empty shelves can hurt the service component. Restocking and serving the queue promptly can restore it. Earned return points remain intact during a bad shift or a break. The five-star service rating, customer arrivals, payouts and mission requirements keep their existing behavior. The neighborhood score is a record of progress with no currency value.
+
 ## v0.4.20-beta · Free layout
 
 Each purchased department keeps its checkout and the shelf and receiving station for each licensed product. Move them freely within usable parts of the department. The entrance, service clearance, future license positions, queue, and employee access must remain usable. Editing freezes the shift. Save applies all changes together, with no fee, timer, stock conversion or extra customer. Closing without saving leaves the prior arrangement in force. Reopening the shop restores the last committed layout.

@@ -82,6 +82,14 @@ static func illustration(node: TextureRect) -> void:
 # Shared button textures. Inactive buttons are blue slate, pending confirmations amber.
 static var action_surfaces: Dictionary[String, StyleBoxTexture] = {}
 
+static func release_card_art() -> void:
+	# Page switches reuse these. Once play resumes, keep only the textures
+	# actually referenced by live controls and the separate HUD skin cache.
+	action_surfaces.clear()
+	for key: String in PremiumUI.skins.keys():
+		if key.begins_with("../management/"):
+			PremiumUI.skins.erase(key)
+
 static func action_surface(state: String,skin_id := "market") -> StyleBoxTexture:
 	var variant := "pressed" if state in ["pressed","hover_pressed"] else ("disabled" if state=="disabled" else "normal")
 	var key := skin_id+variant
@@ -211,9 +219,16 @@ func add_tab(caption: String,selected: bool,callback: Callable) -> void:
 		b.add_theme_color_override("font_"+("" if key=="normal" else key+"_")+"color",Color("#593511") if active else Color("#e2f5ff"))
 	buttons.add_child(b)
 	bind_press(b)
-	b.pressed.connect(callback)
+	bind_navigation(b,callback)
+
+static func bind_navigation(b: Button, callback: Callable) -> void:
+	# Let the viewport finish dispatching the touch before replacing its
+	# target. Ignore an old tap if another navigation already won this frame.
+	var selected := b.button_pressed
 	b.pressed.connect(func() -> void:
-		if is_instance_valid(b) and not b.is_queued_for_deletion(): b.button_pressed = selected)
+		if not is_instance_valid(b) or not b.is_visible_in_tree() or b.is_queued_for_deletion(): return
+		if b.toggle_mode: b.set_pressed_no_signal(selected)
+		callback.call(), CONNECT_DEFERRED)
 
 static func bind_press(button: Button) -> void:
 	button.button_down.connect(_press_scale.bind(button,0.96))

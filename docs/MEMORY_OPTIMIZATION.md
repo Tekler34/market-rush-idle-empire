@@ -1,3 +1,84 @@
+# v0.4.21 · Low-memory profile, 15 December 2026
+
+## Final APK verification at 07.00
+
+The [21 additional readings](metrics/neighborhood-0421/release-android-kib.csv) are for the delivered 0.4.21 code 21 package. The test used the same MRCompare emulator as the earlier comparison, in airplane mode. Each entry below is the median of three `dumpsys meminfo` samples 550 ms apart. Values are in MiB. The second launch follows Home, force-stop and a new process. The final APK was installed as an update, preserving the existing shop.
+
+| Screen | First PSS | Restart PSS | First native allocated | Restart native allocated |
+| --- | ---: | ---: | ---: | ---: |
+| Title | 152.31 | 152.13 | 70.67 | 70.67 |
+| Shop | 158.28 | 154.99 | 77.36 | 76.60 |
+| Neighborhood records | 165.81 | 163.38 | 84.61 | 83.94 |
+| Shop after three editor visits | 162.67 | — | 79.05 | — |
+
+These spot checks cover a shop with five regulars, active events, inventory changes and progression from level 2 to 3. They are separate from the controlled comparison below. The final APK's first shop median exceeded the earlier 0.4.20 median. The measurements do not demonstrate a decrease on every launch. The emulator does not provide a reliable mobile GPU memory figure. Test cold starts, repeated navigation and longer shifts on a low-memory phone when authorized.
+
+## What changed at 06.00
+
+- The Compatibility renderer now reserves 4,096 entries per canvas instance buffer. Godot 4.5.1 previously reserved 16,384. At 128 bytes per entry this removes 1.5 MiB of initial CPU staging and 4.5 MiB across the three initial graphics buffers. The renderer can allocate additional buffers when needed. These are allocation sizes and cannot be added to an Android PSS reading. See the engine's [buffer allocation](https://github.com/godotengine/godot/blob/4.5.1-stable/drivers/gles3/rasterizer_canvas_gles3.cpp#L2522-L2549) and [buffer rollover](https://github.com/godotengine/godot/blob/4.5.1-stable/drivers/gles3/rasterizer_canvas_gles3.cpp#L1395-L1430).
+- The title scene starts with a 2 × 2 inactive store target. Continuing sizes it to the full game view before opening the floor. Applying this override to the shared shop scene initially broke the direct-entry camera, a request bubble and the three-tap sale. The override now lives on the title scene only. The direct shop scene retains its original initial dimensions.
+- The district previously submitted every distant road stripe because the entire surrounding ground shared one draw list. The camera now projects all four viewport corners into ground coordinates. The cached area extends three stripe intervals past those bounds plus an extra 80 units for stripe length and antialiasing. Small pans reuse the list. Returning from overview shrinks oversized lists. The floor editor and capture cameras use the same calculation.
+- The last management sheet to close releases the shared card/button art cache alongside transient glyphs. HUD skins remain available. After visiting Team and Stamps, two inactive images leave the cache, reducing texture use by 258,664 bytes in the return and expanded gameplay samples. Reopening loads the original textures.
+
+No changes to sprite scale, texture resolution, filtering, antialiasing, world resolution, effects presets, population, navigation, prices, demand or progression.
+
+## What caused the 0.4.20 store increase?
+
+The historical 0.4.19 and first 0.4.20 shop snapshots below showed 41,284 and 59,248 KiB in Android's Code category. Within the detailed memory maps, shared-library PSS rose from 42,292 to 59,120 KiB. Native heap allocated rose from 83,646 to 86,238 KiB, then measured 84,300 KiB on restart. These categories measure different things and overlap.
+
+The desktop 0.4.19 and 0.4.20 APKs and the pre-optimization profiling build contained byte-identical x86_64 engine and C++ libraries. The Godot library measured 73,402,080 bytes with SHA-256 `10E4A3A3C12F32185436EFA68A094F3FF7D114C9EFD1EBFA6DDE100E351327D0`. The older increase was largely associated with resident mapped pages. Its exact cause remains uncertain. A larger engine binary and growth in texture dimensions do not explain it.
+
+## Android results
+
+MRCompare API 37 x86_64, host graphics, airplane mode, 720 × 1280, 2,013,508 KiB reported RAM. All installs used the same package, code 20, the release engine and existing local signing configuration. Each install used `adb install -r` and a package hash check. The saved one-department shop continued across launches. No data clear, physical phone or production distribution. All tests here used temporary comparison builds. The previous 0.4.20 APK was restored in place and its hash verified before shutting down the emulator.
+
+Each series ran three process restarts. Sample after 5 seconds at title, then 3 seconds after Continue, Team and closing Team. Take three `dumpsys meminfo` readings 550 ms apart per phase, then capture the screen. The order was original 0.4.20, A, B, B, A, corrected scene. A contains the neighborhood work through 05.00. B includes the optimizations before moving the initial viewport override into the title scene. The corrected scene was measured separately. An ADB server restart interrupted one start before the first reading. That trial restarted from the title. All 72 completed screen samples matched the expected screen probes. [216 readings in KiB](metrics/neighborhood-0421/android-kib.csv). The second A and B series have a B suffix in the raw data.
+
+| Median MiB | 0.4.20 | A | B | Corrected scene |
+| --- | ---: | ---: | ---: | ---: |
+| Readings per screen | 9 | 18 | 18 | 9 |
+| Title PSS | 148.76 | 152.51 | 148.78 | 148.83 |
+| Shop PSS | 152.63 | 157.21 | 152.75 | 151.75 |
+| Team PSS | 161.26 | 163.76 | 160.40 | 160.19 |
+| Back to shop PSS | 158.81 | 161.79 | 156.99 | 158.12 |
+| Shop native heap allocated | 82.11 | 82.87 | 76.62 | 76.63 |
+| Shop native heap in App Summary | 74.66 | 76.93 | 74.37 | 71.74 |
+| Shop Code in App Summary | 57.54 | 58.95 | 60.18 | 60.55 |
+
+The A/B comparison shows a 6.25 MiB drop in allocated native heap and a 4.46 MiB reduction in median shop PSS. The corrected build's shop PSS ranged from 150.97 to 157.95 MiB, overlapping the original 152.19–158.83 MiB range. The title median rose by 0.07 MiB against 0.4.20. PSS varies with code residency, process age, events, stock and the Android allocator. The emulator reported zero in Graphics, so it cannot establish mobile GPU memory consumption. These results do not establish physical-device FPS or a universal RAM reduction.
+
+## Full-store and image checks on Windows
+
+Godot 4.5.1 Compatibility, RTX 4060 Ti, 720 × 1600, real frame intervals. The [benchmark](../tools/neighborhood_benchmark.gd) starts five departments, eleven stocked categories, four employees, thirteen customers and Black Friday, with a synthetic full register of twenty regulars. It samples 240 follow frames and 120 overview frames after separate 30-frame warmups. It also cycles Records, Stamps, Products and the live floor three times per run. [Phase measurements](metrics/neighborhood-0421/windows-stress.csv) include the original 05.00 build once per quality and three runs after the fix. The table reports ranges across the three later runs.
+
+| Mode | Median ms | p95 ms | Peak objects before → after | Peak reported buffer bytes before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Standard follow | 16.655–16.674 | 17.043–17.223 | 7,712 → 3,032 | 7,277,456 → 2,558,864 |
+| Standard overview | 16.658–16.661 | 17.286–17.308 | 8,407 → 6,247 | 7,287,584 → 4,141,856 |
+| Low follow | 33.267–33.330 | 34.327–34.436 | 7,708 → 3,028 | 7,277,456 → 2,558,864 |
+| Low overview | 33.334–33.381 | 34.050–34.155 | 8,451 → 6,291 | 7,287,584 → 4,141,856 |
+
+Peak follow draw calls remained 434 Standard and 430 Low. Overview added one call at each quality. Follow and overview texture bytes matched their respective baselines. Counters include the entire rendered frame. Oversized menus and overview can grow the buffer pool. The short page cycles are a cache check, not a long-session leak test.
+
+In the isolated 720 × 1280 [eight-phase probe](metrics/neighborhood-0421/windows-probe.csv), shop static allocations fell from 46,270,202 to 44,364,582 bytes against 05.00. Opening texture use stayed at 30,074,514 bytes. The original 0.4.20 baseline at 02.00 measured 45,428,254 static bytes. All eight probe PNG hashes and all [nine neighborhood captures](metrics/neighborhood-0421/visitors.csv) matched the final 05.00 captures. Live pixel tests also compared four street views against full road rendering and confirmed that each view contained visible stripes.
+
+# v0.4.21-beta · Visit history baseline
+
+The 02.00 step compared commit `452a9d1` against the isolated save-model change. Both runs used Godot 4.5.1 stable on Windows, RTX 4060 Ti, Compatibility, `tools/memory_probe.gd`, seed 17, fixed 60 simulation and 720 × 1280. The snapshots contained no assigned visits. File hashes matched for all eight PNG pairs. Each phase retained the same node count, loaded texture dimensions and reported texture memory. The new revision increased Godot static allocations by 361,700 to 366,204 bytes across these phases. These numbers include the development runtime and scripts.
+
+| Phase | Texture bytes, both runs | Static bytes before | Static bytes after |
+| --- | ---: | ---: | ---: |
+| Title | 14,973,262 | 41,512,828 | 41,874,528 |
+| Opening | 30,074,514 | 45,428,254 | 45,794,458 |
+| Team | 34,578,922 | 50,670,881 | 51,032,581 |
+| Achievements | 35,567,088 | 56,256,269 | 56,622,473 |
+| Return | 31,075,920 | 48,580,989 | 48,942,689 |
+| Expanded | 40,969,548 | 53,212,150 | 53,573,850 |
+| Products | 43,416,844 | 56,829,578 | 57,191,278 |
+| Expanded return | 40,969,548 | 53,240,890 | 53,602,590 |
+
+In a separate headless model test, 50,000 updates across all 20 identities produced 647 UTF-8 JSON bytes for the visit dictionary. The same roster with long sale ordinals and electronics identifiers stayed below 1,536 bytes. These are serialized sizes only. Android process measurements are pending.
+
 # Layout and phone memory · 0.4.20-beta
 
 ## Work avoided

@@ -4,3 +4,6 @@
 
 [node name="MarketRush" instance=ExtResource("1")]
 start_at_menu = true
+
+[node name="ShopView" parent="." index="0"]
+size = Vector2i(2, 2)

@@ -1,3 +1,43 @@
+# v0.4.21-beta · Neighborhood and regulars
+
+## Android emulator checks
+
+| Returning customer | Two regulars who share a portrait | Same list in English |
+| --- | --- | --- |
+| ![Turkish greeting at the entrance](visual/neighborhood-0421/android-greeting.webp) | ![Two Turkish shopper cards with stable numbers](visual/neighborhood-0421/android-tr.webp) | ![English Records with matching visit counts](visual/neighborhood-0421/android-en.webp) |
+
+These lossless captures come from the second emulator build of 0.4.21, before the touch navigation fixes. The [live order](visual/neighborhood-0421/android-floor.webp) and [first page of four regulars](visual/neighborhood-0421/android-regulars.webp) use the existing saved shop. Each WebP was checked against the decoded RGBA of the corresponding ADB screenshot.
+
+1. A first run showed two different shoppers with the same portrait, last item and number of visits. Both matched the regular personality. Their cards looked identical. The revised board shows a stable number only when another regular uses the same portrait. The accessible label includes it. The UI suite checks all twenty IDs across pages in both languages.
+2. Tapping the five service stars after restocking and checkout showed four regulars and five repeat visits. A later receipt moved local shopper #1 to the front page with three visits and bread as the last item. The second local shopper retained #2 on the following page. The score can fall when stock runs out even while loyalty rises. During this run service fell from 66 to 59 while loyalty rose from 2 to 5.
+
+3. On the fourth candidate a [third visit at checkout](visual/neighborhood-0421/android-checkout.webp) showed a visit number next to the actual product. Six taps on the contextual action took the shop from four regulars and five returns to five regulars and nine returns. The two local shoppers had five and three visits respectively. A swipe from a card failed to move the page, although a swipe from the page counter did. The daily report button also removed its own touch target too early. The panel now passes drags through the portrait, card and banner. Navigation waits for touch dispatch to finish.
+
+### Delivered build
+
+| [Editor](visual/neighborhood-0421/apk-editor.webp) | [Records after restart](visual/neighborhood-0421/apk-records.webp) | [Next page](visual/neighborhood-0421/apk-page2.webp) |
+| --- | --- | --- |
+| ![Saved bread aisle in the layout editor](visual/neighborhood-0421/apk-editor.webp) | ![Saved customers after relaunch](visual/neighborhood-0421/apk-records.webp) | ![Other customers on page two](visual/neighborhood-0421/apk-page2.webp) |
+
+Dragging on a visitor card now scrolls to the [report shortcut](visual/neighborhood-0421/apk-scroll.webp). The [daily report](visual/neighborhood-0421/apk-report.webp) opened in Turkish. In the [checkout run](visual/neighborhood-0421/apk-floor.webp) the shop advanced to level 3 and recorded two more returns. The two shoppers changed places as new receipts arrived. Compare [English](visual/neighborhood-0421/apk-english.webp), [Turkish before stopping](visual/neighborhood-0421/apk-before.webp) and the Turkish page above after restart. Both local numbers stayed with the same visit counts and baskets. All APK captures above were taken at 720 × 1280 on the MRCompare emulator in airplane mode.
+
+Owner review and native screen reader listening remain open.
+
+## Windows simulation and memory comparisons
+
+At 06.00 the eight seeded shop probe images and nine neighborhood images matched the 05.00 final PNG hashes, including both languages and the second page in reduced motion. Four additional graphical checks compared bounded and full street markings at the forecourt, receiving road and both side roads. Each pair matched pixel-for-pixel. Removing all stripes changed each image, confirming that all four tests exercised visible markings. The low-memory comparison also checked the opening shop and Team screen in the 720 × 1280 emulator. These were profiling builds with the previous version number. [Measurements and limitations](MEMORY_OPTIMIZATION.md).
+
+| Turkish, 720 × 1280 | English, 720 × 1600 |
+| --- | --- |
+| [First visit help](visual/neighborhood-0421/empty.webp) · [Returning customer order](visual/neighborhood-0421/order.webp) | [Reduced-motion greeting](visual/neighborhood-0421/welcome-en.webp) |
+| [Second checkout](visual/neighborhood-0421/paid.webp) · [Three customer records](visual/neighborhood-0421/regulars.webp) | [Fourth regular and paging](visual/neighborhood-0421/page-en.webp) |
+
+Windows, Godot 4.5.1 Compatibility, RTX 4060 Ti, fixed 60 simulation. [Capture script](../tools/neighborhood_capture.gd) with seed 17, a staffed shop and 60 prior anonymous sales. The script controls arrival order, advances the simulation, restocks bread through the ledger, switches language and taps the stars. The same regular, VIP and bargain hunter each completed two cashier purchases. Their three returns raised the loyalty component to 3. The combined score was 73. The fourth return in English opened a second page at 78. All six lossless WebPs decoded to the same RGB hashes as the corresponding game PNGs.
+
+1. The first pass exposed an oversized daily report row that pushed its action below the visible area. The second pass fit the shortcut beside the Records heading, clarified the empty state and added a post-payment visit number.
+2. Two shoppers in the same aisle could speak the same greeting at once. The revised bubble selector shows one greeting at a time, reserves extra space by the featured order star and falls back to the product in tight spaces. A second language and longer list run showed the original English checkout text losing its arrow. The compact “Till 1” label and fitted action text keep the arrow visible.
+3. The final review covered the first-visit state, order, receipt, portrait list, live language change and both paging directions. The automated input run covers the 20-profile limit, both languages and four portrait sizes. Accessible names and reduced motion were checked in Godot. Device screen readers and physical touch remain unverified. Owner review is pending.
+
 # v0.4.20-beta · Moving a working store
 
 [Android recording, 20 s](visual/layout-0420/android.mp4) · [Market tab](visual/layout-0420/early.webp) · [Android drag](visual/layout-0420/draft.webp) · [Checkout after moving](visual/layout-0420/checkout.webp) · [Tall fifth department](visual/layout-0420/fifth.webp)

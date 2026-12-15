@@ -41,6 +41,8 @@ func run() -> void:
 			if not customer.active: break
 		verify(not customer.active and not s.tickets.has(serial) and s.line.is_empty(),"guest leaves "+id)
 		verify(s.sales==61 and s.units_sold>60 and s.book.counts.auto==1,"real cashier payment "+id)
+		var visitor := VisitBook.identity(id, 1)
+		verify(s.visits.size()==1 and s.visits.count_for(visitor)==1 and s.visits.last_sale_for(visitor)==61,"one paid visit per basket "+id)
 		verify(s.stock.bread+s.stock.milk+(s.units_sold-60)==16 and s.holds.bread+s.holds.milk==0,"no invented/lost stock "+id)
 		if id in ["bulk","millionaire"]: verify(s.units_sold-60==wanted and wanted>=3,"valid large basket "+id)
 		if event_id!="": verify(s.book.event.is_empty() and s.book.counts.events==1,"actual event receipt "+event_id)

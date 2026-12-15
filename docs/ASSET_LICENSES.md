@@ -1,3 +1,7 @@
+# Neighborhood portraits · v0.4.21-beta
+
+The [portrait sheet](../assets/premium/hud/neighbors.png) contains the ten existing characters from the owner-supplied customer pack. [The packing tool](../tools/pack_neighbors.gd) copies the top of each packed front idle pose at original scale. It introduces no new character designs or external dependency. The storefront banner, guide, product icons and speech graphics reuse existing project assets.
+
 # Neighborhood art · v0.4.18-beta
 
 The built-in OpenAI ImageGen tool produced the original transparent vehicle and daylight sheets. The runtime files are [traffic.png](../assets/premium/district/traffic.png) and [daylight.png](../assets/premium/hud/daylight.png). The production [packing script](../tools/pack_street.gd) accepts the external vehicle source after `--`, or `-- --hud <sky-source>` in a graphical Godot session for the daylight page and zoom glyphs. Both sources are optional for building and playing the game.

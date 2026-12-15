@@ -1,5 +1,29 @@
 # Architecture
 
+## v0.4.21-beta · Local visit history
+
+`StoreLedger.visits` owns a `VisitBook`. Each of the ten existing personalities has two stable local identity slots, such as `regular/1` and `regular/2`. The slots are independent of pooled actor indices and transient ticket numbers. They carry no device, account or player identifiers. This is a limit on saved profiles only. Live shopper limits remain 5, 7, 9, 11 and 13.
+
+Schema 4 omits the optional `visits` field until the first attributed sale. A row contains `[visit_count, last_sale, last_product_id]`. A later payment replaces the last two values and increments the first. Pass the lifetime sale ordinal and the store's licensed products to `VisitBook.record`. Identical and older ordinals are rejected, even for a different identity. Anonymous and offline sales can leave gaps. Only the checkout caller can determine which real sale belongs to a visitor.
+
+`ShopSave` validates each candidate slot before changing the ledger. It checks canonical identities, products against that slot's licenses, integer bounds, distinct final receipt numbers and the cumulative number of visits possible by each final receipt. JSON numbers are normalized back to integers. An absent field restores an empty book on all supported versions. A malformed field disqualifies that generation so the ordinary backup reader can recover.
+
+### Arrival, payment and departure
+
+`MarketShopper.enter` follows the existing spawn, event, personality, preference and budget rules. Once a ticket opens, `VisitBook.arrive` looks for a free identity of that personality. It chooses the earliest last payment among known visitors, then an unused slot. If both slots are occupied, the shopper completes a normal anonymous trip. Matching consumes no random numbers. The actor holds the count at arrival in `previous_visits` until it leaves. The ticket holds the same `visitor_id` even if another shopper exits during the trip.
+
+Manual and staffed lanes settle through `StoreLedger.checkout`. After removing the ticket from the queue and ledger, the transaction records one visit with the last actual basket item and the new lifetime sale number. Synchronous observers see the committed visit and cannot settle that ticket again. Reservations, abandoned baskets, anonymous sales and offline totals add no identity history.
+
+The temporary presence index maps at most 20 identities to their active ticket numbers. A shopper walking to the exit still occupies a slot. `deactivate` cancels any outstanding order, releases only its own slot and clears the pooled actor's local fields. A restart restores only paid history. The old trip's unpaid goods follow the usual refund path, and new tickets can safely reuse session serials.
+
+### Neighborhood reputation
+
+`VisitBook.regular_count()` counts identities with two or more paid visits. `repeat_visits()` counts all their receipts after the first for each identity. The model updates these totals only after accepting a sale. It rebuilds them in the existing validation pass on restore, using the sum of paid visits less the number of rows for the repeat count. The two integer counters take constant space and each read takes constant time. Neither adds bytes to the save.
+
+`StoreLedger.neighborhood_reputation()` sums `neighborhood_service()` and `return_points()`. Recent service is the existing persistent `ShiftBook.reputation` scaled to 80 points and rounded once. The remaining 20 points come from the first 20 paid returns. Actual repeat counts keep growing. The existing service formula continues to score delays, substitutions, queue length, efficiency and abandonment. Its smoothing lets good service restore the score. The temporary influencer bonus stays outside the calculation.
+
+Only the original inputs are saved. A restart recalculates the score from one validated generation. Legacy saves use their service rating with zero attributed returns. Offline settlement preserves both inputs. Demand, shopper probabilities, star ratings, reward thresholds and the offline planner still use their original rules. Read the score on the ledger's `changed` or `receipt` signal after service scoring has finished.
+
 ## v0.4.20-beta · Layout and lifetime
 
 `ShopLayout` overlays existing department anchors with sparse local offsets. `ShopSave` validates an optional layout field inside the existing schema 4 digest. Missing data selects the old layout. Unknown, unlicensed or unpurchased IDs, overlapping positions and invalid coordinates invalidate that slot. The backup reader remains in charge. `ShopWorld.commit_layout` checks the candidate on the existing graph, writes the ledger before changing bodies and restores the live graph on any rejection. The shop reconnects active routes with the original tickets, queue slots and employee task keys. [Map details](MAP_EXPANSION_ARCHITECTURE.md).

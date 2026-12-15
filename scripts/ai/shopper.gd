@@ -14,6 +14,8 @@ var ledger: StoreLedger
 var aisles: ShopAisles
 var shelf_points: Dictionary[String, Vector2] = {}
 var ticket_id := 0
+var visitor_id := ""
+var previous_visits := 0
 var patience := 0.0
 var speed := 150.0
 var wanted := 1
@@ -41,6 +43,7 @@ func setup(index: int, store: StoreLedger, map: ShopAisles, fronts: Dictionary[S
 	deactivate()
 
 func enter(first: bool, visitor := "") -> void:
+	if active: return
 	idle_ticks = 0
 	active = true
 	visible = true
@@ -69,12 +72,16 @@ func enter(first: bool, visitor := "") -> void:
 	favorite = "bread" if first else _preference()
 	var price := int(ledger.catalog.products[favorite].sale)
 	ticket_id = ledger.open_ticket(12 if first else rng.randi_range(price+int(profile[1]), price+int(profile[2])))
-	ledger.tickets[ticket_id].personality = personality
-	ledger.tickets[ticket_id].guest = event_guest
+	visitor_id = ledger.visits.arrive(personality, ticket_id)
+	previous_visits = ledger.visits.count_for(visitor_id)
+	var ticket := ledger.tickets[ticket_id]
+	ticket.personality = personality
+	ticket.visitor_id = visitor_id
+	ticket.guest = event_guest
 	if ledger.sales>0 and ledger.stock.has(favorite):
 		ledger.trade.offer(ticket_id,favorite,int(ledger.book.counts.playtime))
 	queue_slot = -1
-	avatar.display_goods(ledger.tickets[ticket_id].basket)
+	avatar.display_goods(ticket.basket)
 	_walk(State.ENTERING, aisles.clear_position(waiting_point + DepartmentLayout.origin(home)))
 	set_physics_process(true)
 
@@ -96,6 +103,12 @@ func checkout_head() -> Vector2:
 	return ledger.layout.head(home)
 
 func deactivate() -> void:
+	if active:
+		# A forced pool return must also cancel any outstanding reservation.
+		if ledger.tickets.has(ticket_id): ledger.abandon(ticket_id)
+		ledger.visits.depart(visitor_id, ticket_id)
+	visitor_id = ""
+	previous_visits = 0
 	visible = false
 	active = false
 	reaction_left = 0.0

@@ -63,6 +63,8 @@ var xp_tween: Tween
 var goal_xp := -1.0
 var cash_tween: Tween
 var stars: Array[TextureRect] = []
+var neighborhood_button: Button
+var last_neighborhood := -1
 var watch: Panel
 var clock_button: Button
 var trade_strip: TradeStrip
@@ -190,7 +192,16 @@ func _build_header() -> void:
 	var rep := _panel(sheet,535,109,169,50,"#163766",22)
 	PlayHud.plate(rep,"#172e55","#ffcf54",23)
 	for index in range(5):
-		stars.append(PlayHud.picture(rep,PlayHud.Motif.STAR,Rect2(6+index*31,7,34,34)))
+		stars.append(PlayHud.picture(rep,PlayHud.Motif.STAR,Rect2(5+index*27,8,31,31)))
+	var more := _text(rep,140,-4,21,50,32,"#ffe29a",true)
+	more.text = "›"
+	more.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	neighborhood_button = Button.new()
+	_place(rep,neighborhood_button,-2,-6,173,60)
+	PlayHud.quiet(neighborhood_button)
+	neighborhood_button.add_theme_stylebox_override("focus",ManagementSheet.slab("#00000000","#fff2ab",26,2))
+	neighborhood_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	neighborhood_button.pressed.connect(_open_journal.bind("stats"))
 	watch = _panel(rep,9,58,151,51,"#163766",25)
 	PlayHud.plate(watch,"#173769","#94d9ff",24)
 	watch.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -642,7 +653,9 @@ func _arrange() -> void:
 	# Load this page only during editing. No duplicate store, actors or viewport.
 	planner = load("res://scripts/ui/floor_editor.gd").new()
 	sheet.add_child(planner)
-	planner.finished.connect(_end_layout)
+	# Both the close button and Android Back can end a layout. Keep the input
+	# target in the tree until the viewport finishes dispatching either one.
+	planner.finished.connect(_end_layout, CONNECT_DEFERRED)
 	planner.begin(world,world_image,saves)
 	audio.play("open")
 
@@ -671,7 +684,9 @@ func _open_office(page := "staff") -> void:
 	office.open(page)
 	PremiumUI.enter(office,world.ledger.reduced_motion)
 
-func _release_menu_glyphs() -> void:
+func _release_menu_caches() -> void:
+	if floor_sizes.is_empty(): return
+	ManagementSheet.release_card_art()
 	# Never evict shared floor glyphs or the live sheet. Reopening shapes at the original size.
 	var server := TextServerManager.get_primary_interface()
 	for face: RID in floor_sizes:
@@ -687,7 +702,7 @@ func _close_office() -> void:
 		sheet.remove_child(office)
 		office.queue_free()
 		office = null
-		_release_menu_glyphs()
+		_release_menu_caches()
 		front.behind_settings(false)
 		_show_front()
 		return
@@ -695,7 +710,7 @@ func _close_office() -> void:
 	if office.visible or journal.visible: audio.play("press")
 	office.release_page()
 	journal.release_page()
-	_release_menu_glyphs()
+	_release_menu_caches()
 	signals_layer.show()
 	world_image.modulate = Color.WHITE
 	world.manual_enabled = true
@@ -926,6 +941,12 @@ func _refresh() -> void:
 	var rating := ledger.book.stars()
 	var locale := TranslationServer.get_locale()
 	var localize := hud_language!=locale
+	var local_score := ledger.neighborhood_reputation()
+	if rating!=last_rating or localize or local_score!=last_neighborhood:
+		last_neighborhood = local_score
+		neighborhood_button.accessibility_name = tr("hud_rate") % rating + " · " + tr("neighbor_rating") + " %d / 100" % local_score
+		neighborhood_button.accessibility_description = tr("neighbor_open")
+		neighborhood_button.tooltip_text = tr("neighbor_open")
 	if rating!=last_rating or localize:
 		last_rating = rating
 		for i in range(stars.size()):

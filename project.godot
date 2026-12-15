@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="Market Rush: Idle Empire"
-config/version="0.4.20"
+config/version="0.4.21"
 boot_splash/image="res://assets/brand/splash.png"
 boot_splash/bg_color=Color(0.075,0.235,0.18,1)
 boot_splash/fullsize=false
@@ -33,6 +33,7 @@ pointing/android/enable_pan_and_scale_gestures=true
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+gl_compatibility/item_buffer_size=4096
 textures/vram_compression/import_etc2_astc=true
 limits/opengl/max_lights_per_object=2
 limits/opengl/max_renderable_lights=4

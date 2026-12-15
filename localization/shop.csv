@@ -1,4 +1,26 @@
 keys,en,tr
+neighbor_title,Neighborhood,Mahallem
+neighbor_rating,Neighborhood reputation,Mahalle itibarı
+neighbor_open,Open neighborhood,Mahallemi aç
+neighbor_service,Service,Hizmet
+neighbor_loyalty,Loyalty,Sadakat
+neighbor_regulars,Regulars (%d),Müdavimler (%d)
+neighbor_trips,Return visits · %d,Tekrar ziyaret · %d
+neighbor_basket,Last purchase · %s,Son alışveriş · %s
+neighbor_visits,%d visits,%d ziyaret
+neighbor_empty,Customers appear here after their second purchase.,Müşteriler ikinci alışverişlerinden sonra burada görünür.
+neighbor_tip,Keep shelves full and lines short. Each repeat purchase earns one permanent point up to %d.,"Rafları dolu, kuyrukları kısa tut. Müdavimlerin her alışverişi 1 kalıcı puan kazandırır (en fazla %d)."
+neighbor_full,All %d loyalty points are yours. Full shelves and short lines keep service high.,%d sadakat puanının hepsini aldın. Hizmet puanını korumak için rafları dolu ve kuyrukları kısa tut.
+neighbor_recent,Most recent first,Son ziyarete göre
+neighbor_prev,Previous regulars,Önceki müdavimler
+neighbor_next,Next regulars,Sonraki müdavimler
+neighbor_hi,I'm back!,Yine ben!
+neighbor_again,Hi again!,Selam!
+neighbor_paid,Visit %d,%d. ziyaret
+neighbor_order,Regular · %s,Müdavim · %s
+neighbor_visitor,Local shopper,Mahalle sakini
+neighbor_profile,%s #%d,%s #%d
+order_till,Till %d  ›,Kasa %d  ›
 plan_tab,Layout,Yerleşim
 plan_title,Arrange your store,Marketini düzenle
 plan_idle,Choose a fixture,Bir eşya seç

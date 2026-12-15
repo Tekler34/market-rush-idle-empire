@@ -4,6 +4,7 @@ extends Button
 var title := ""
 var detail := ""
 var action := ""
+var action_pixels := 20
 var artwork: Texture2D
 var art_key := ""
 var guest_id := 0
@@ -22,6 +23,7 @@ func _init() -> void:
 
 func present(world: ShopWorld) -> void:
 	var ledger := world.ledger
+	var prior_action := action
 	var trade := ledger.trade
 	var play := int(ledger.book.counts.playtime)
 	var guest := world.find_customer(trade.featured) if trade.featured>0 else null
@@ -34,10 +36,11 @@ func present(world: ShopWorld) -> void:
 		guest_id = guest.ticket_id
 		var id := trade.requested
 		key = ledger.catalog.products[id].icon
-		title = tr("order_request")%tr("p_"+id)
-		detail = tr("who_"+guest.personality)+"   ·   "+tr("order_wait")%maxi(0,ceili(guest.patience))
+		title = tr("neighbor_order" if guest.previous_visits > 0 else "order_request")%tr("p_"+id)
+		var kind := tr("neighbor_visitor" if guest.personality == "regular" else "who_"+guest.personality)
+		detail = kind+"   ·   "+tr("order_wait")%maxi(0,ceili(guest.patience))
 		if station.kind==ShopFixture.Kind.TILL:
-			action = tr("go_till")%(station.lane+1)+"  ›"
+			action = tr("order_till") % (station.lane + 1)
 		elif station.product!=id: action = tr("order_help")
 		else: action = tr("go_collect" if station.kind==ShopFixture.Kind.DELIVERY else "go_fill")
 	elif done or trade.streak>=2:
@@ -51,6 +54,10 @@ func present(world: ShopWorld) -> void:
 		artwork = null
 		art_key = ""
 		return
+	if action != prior_action:
+		for px: int in [20, 18, 16]:
+			action_pixels = px
+			if font.get_string_size(action, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= 109: break
 	if ledger.reduced_motion and pulse:
 		pulse.kill()
 		pulse = null
@@ -79,6 +86,6 @@ func _draw() -> void:
 	draw_string(font,Vector2(76,31),title,HORIZONTAL_ALIGNMENT_LEFT,-1,pixels,Color.WHITE)
 	draw_string(font,Vector2(76,56),detail,HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("#a6efef"))
 	draw_style_box(capsule,Rect2(375,11,121,48))
-	draw_string(font,Vector2(377,42),action,HORIZONTAL_ALIGNMENT_CENTER,117,20,Color("#4e301d"))
+	draw_string(font,Vector2(377,42),action,HORIZONTAL_ALIGNMENT_CENTER,117,action_pixels,Color("#4e301d"))
 	if timer_ratio>0: draw_line(Vector2(76,65),Vector2(76+282*timer_ratio,65),Color("#ffd758"),4)
 	draw_set_transform(Vector2.ZERO)

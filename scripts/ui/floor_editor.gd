@@ -157,6 +157,7 @@ func frame() -> void:
 	focus = Transform2D(MAP.x*factor,MAP.y*factor,Vector2(360,mid)-(MAP*origin+bounds.get_center())*factor)
 	var ratio := Vector2(view.size)/surface.size
 	view.canvas_transform = Transform2D(focus.x*ratio,focus.y*ratio,(focus.origin-surface.position)*ratio)
+	world.room.district.update_road_view(view)
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	counter.text = tr("dept_%d"%wing)+"    ·    "+tr("plan_steps")%[wing+1,world.ledger.wings]
 	grid.queue_redraw()

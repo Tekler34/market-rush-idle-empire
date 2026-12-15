@@ -1,10 +1,14 @@
 # Roadmap
 
+## v0.4.21-beta · Review the neighborhood board
+
+Returning customers, the neighborhood rating and low-memory rendering changes are ready for owner review. Check the [board and return greetings](VISUAL_QA.md), especially how two regulars with the same portrait are distinguished. Before broader distribution, check cold starts and longer sessions on a low-memory device when authorized, verify screen-reader announcements and run the iOS build and suspension checks on macOS. Keep publishing and merging into main on hold.
+
 ## v0.4.20-beta · Free store layout
 
 Review the [layout controls](visual/layout-0420/layout.webp) and [emulator session](visual/layout-0420/android.mp4). Check small-screen placement and long sessions on a physical low-memory device when authorized. iOS validation is pending.
 
-The proposed next step is returning customers and neighborhood reputation in 0.4.21. Customer limits, prices and rewards stay unchanged for this slice. No publication or main merge.
+The following release added returning customers and neighborhood reputation without changing customer limits, prices or rewards.
 
 ## v0.4.19-beta · Review the order flow
 

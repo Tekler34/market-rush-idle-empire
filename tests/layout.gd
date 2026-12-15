@@ -29,7 +29,9 @@ func compatibility(s: StoreLedger) -> void:
 func start_editor() -> void:
 	tap(game.navigation[0])
 	for i in 26: await process_frame
-	tap(game.office.buttons.get_child(2))
+	var layout_tab: Button = game.office.buttons.get_child(2)
+	tap(layout_tab)
+	check(layout_tab.is_inside_tree() and game.planner == null, "layout tab stays attached while handling input")
 	await layout_frames()
 	check(game.planner!=null and not world.can_process(),"floor frozen")
 	check(game.planner.view==world.get_viewport(),"one shop viewport")
@@ -82,6 +84,19 @@ func ui(s: StoreLedger) -> void:
 	game.planner.finish(false)
 	await layout_frames()
 	check(s.layout.at(BREAD)==POS and fixture(BREAD).position==POS,"cancel preserves layout")
+	await start_editor()
+	var closing: Control = game.planner
+	game.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(is_instance_valid(closing) and closing.is_inside_tree(), "native back keeps editor attached during notification")
+	await layout_frames()
+	check(game.planner == null and not is_instance_valid(closing) and world.can_process(), "native back releases editor and resumes play")
+	check(fixture(BREAD).position == POS and s.layout.at(BREAD) == POS, "native back preserves saved shelf")
+	await start_editor()
+	var close_button: Button = game.planner.close
+	tap(close_button)
+	check(close_button.is_inside_tree(), "close target stays attached during dispatch")
+	await layout_frames()
+	check(game.planner == null and not is_instance_valid(close_button) and world.can_process(), "close releases editor and resumes play")
 
 func route_tests(s: StoreLedger) -> void:
 	var guest := world.pool[0]

@@ -29,6 +29,7 @@ class Wish:
 	var offset := 0.0
 	var bounds := Rect2()
 	var quip := ""
+	var returning := false
 
 var shop: ShopWorld
 var view: SubViewport
@@ -44,6 +45,7 @@ var next_read := 0.0
 var safe := Rect2()
 var request_plate := ManagementSheet.slab("#fffcf0","#173962",20,4)
 var delay_plate := ManagementSheet.slab("#fff3c4","#b8441a",20,4)
+var welcome_plate := ManagementSheet.slab("#fff4c8","#d57513",20,4)
 var owner_sheet: Control
 var active_sales := 0
 var order_space := false
@@ -139,6 +141,7 @@ func choose() -> void:
 		safe.size.y -= 82
 	if not shop.room.overview and shop.room.zoom_now>0.75:
 		var limit := 2 if shop.ledger.style.values.quality=="low" else MAX_VISIBLE
+		var greeted := false
 		# Give the tracked guest one of the existing bubble slots.
 		var featured := shop.ledger.trade.featured if order_space else 0
 		for priority in range(-1 if featured>0 else 0,2):
@@ -155,12 +158,23 @@ func choose() -> void:
 				if special and product.is_empty(): product = shop.ledger.trade.requested
 				if face<0 and product.is_empty(): continue
 				var joke := ""
-				if who.personality in ["confused","mischief","millionaire"] and who.state in [S.BROWSING,S.LEAVING]:
+				var welcome := not greeted and who.previous_visits > 0 and face < 0 and who.state in [S.ENTERING,S.TO_SHELF]
+				if welcome:
+					joke = tr("neighbor_hi" if who.previous_visits % 2 == 1 else "neighbor_again")
+				elif who.previous_visits > 0 and who.state == S.LEAVING and face >= 0:
+					welcome = true
+					joke = tr("neighbor_paid") % shop.ledger.visits.count_for(who.visitor_id)
+				elif who.personality in ["confused","mischief","millionaire"] and who.state in [S.BROWSING,S.LEAVING]:
 					joke = tr("quip_"+who.personality)
 				var extent := Vector2(94 if product!="" and face>=0 else 58,55)
-				if not joke.is_empty(): extent.x += title.get_string_size(joke,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x+6
+				var icon_bounds := extent
+				if not joke.is_empty(): extent.x += title.get_string_size(joke,HORIZONTAL_ALIGNMENT_LEFT,-1,16).x + (20 if special else 6)
 				var bounds := Rect2(at-extent*0.5,extent)
 				var shift := 0.0
+				# Keep the requested product visible in tighter aisles.
+				if welcome and (bounds.size.x > 227 or not safe.encloses(bounds) or _blocked(bounds,who)):
+					joke = ""
+					bounds = Rect2(at-icon_bounds*0.5,icon_bounds)
 				if _blocked(bounds,who):
 					# A customer walking past the till often passes behind the owner.
 					# Slide the bubble to the free side, keeping its tail by the speaker.
@@ -168,6 +182,7 @@ func choose() -> void:
 					bounds.position.x += shift
 					if _blocked(bounds,who): continue
 				if not safe.encloses(bounds): continue
+				if welcome and not joke.is_empty() and face < 0: greeted = true
 				var wish := bubbles[visible_count]
 				if wish.ticket!=who.ticket_id or wish.face!=face or wish.product!=product: wish.age = 0.0
 				wish.shopper = who
@@ -177,6 +192,7 @@ func choose() -> void:
 					wish.icon = shop.station_for(ShopFixture.Kind.DELIVERY,product).delivery_icon.texture if product!="" else null
 					wish.product = product
 				wish.quip = joke
+				wish.returning = welcome
 				wish.offset = shift
 				wish.center = at+Vector2(shift,0)
 				wish.bounds = bounds
@@ -235,7 +251,7 @@ func _bubble(wish: Wish) -> void:
 	var pop := 1.0 if shop.ledger.reduced_motion else 1.0-0.23*pow(maxf(0.0,1.0-wish.age*6),2)
 	draw_set_transform(at,0,Vector2.ONE*pop)
 	var worried := wish.face==Face.WORRIED or wish.face==Face.ANGRY
-	var plate := delay_plate if worried else request_plate
+	var plate := delay_plate if worried else (welcome_plate if wish.returning else request_plate)
 	draw_circle(Vector2(-wish.offset*0.46,29),5,Color("#fff8dc"),true,-1,true)
 	draw_style_box(plate,Rect2(-w/2,-26,w,51))
 	var x := 29-w/2

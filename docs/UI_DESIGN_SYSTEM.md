@@ -1,5 +1,15 @@
 # Market interface
 
+## v0.4.21-beta · Neighborhood
+
+Keep passive panel containers on the Records page set to pass input so that a drag over a portrait, basket or banner scrolls the journal. Use `ManagementSheet.bind_navigation` for tabs and links that rebuild the page. It waits until the current press has reached its target and ignores stale taps. The editor also defers removing its overlay until the close button or Android Back finishes dispatching.
+
+The existing five stars open Records through a 173 × 60 target. The stars continue to show service. A chevron, keyboard focus ring and localized accessible name identify the action and expose both ratings. Journal → Records and the clock's daily report also lead here. On the Records page the illustrated storefront heads a card with a score out of 100. Service and loyalty have separate labels, meters and numeric totals. A guide explains the second purchase when there are no regulars.
+
+The most recent paid visits appear first. Each row pairs a character portrait with their last purchased product, its name and an exact paid visit count. Separate totals count people and repeat purchases. If two regulars share a personality illustration, both names include a stable number in the visual and spoken labels. It stays with the person when a new sale changes the list order or page. A single regular with that portrait needs no suffix. The pager reuses three cards. The daily report and lifetime totals remain below the neighborhood section.
+
+Returning shoppers can greet the player in one of the existing speech bubbles. Only one greeting appears at a time. Product requests, reactions and urgent stock information have priority in crowded aisles. The checkout bubble can show the new visit number after payment. Overview hides bubbles. Reduced motion retains the text without the pop effect. A returning customer's special order uses the same route and tap action as before.
+
 ## v0.4.20-beta · Editing on the actual floor
 
 The Market sheet has a third tab for Layout. The editor fits the current department between a safe-area header and footer. The header names the department and position in the purchased list. Arrow keys on screen wrap at the ends. The footer switches from instructions to an illustrated fixture name and placement feedback. A check mark, a cross and localized explanations complement the teal and coral accents. The grid and footprint sit below the art. An invalid release returns the preview to its last accepted location. Undo clears a warning first.

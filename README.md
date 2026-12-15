@@ -1,5 +1,15 @@
 # Market Rush: Idle Empire
 
+## v0.4.21-beta · Meet the regulars
+
+Tap the service stars or open **Missions → Records** (**Görevler → İstatistik**). Customers join the neighborhood board after a second paid visit. See what they bought, how often they returned and how service and loyalty contribute to the neighborhood score. Repeated visits add up to 20 lasting points. Existing prices, rewards, arrival rates and the five store limits stay the same.
+
+[Android screenshots](docs/VISUAL_QA.md) · [Tests and reproduction](docs/QA.md) · [Low-memory measurements](docs/MEMORY_OPTIMIZATION.md) · [Save compatibility](docs/ARCHITECTURE.md)
+
+![The neighborhood board with three returning shoppers](docs/visual/neighborhood-0421/regulars.webp)
+
+Existing schema 4 saves start with an empty local history. No accounts or network access are required. To run the new checks in Godot 4.5.1, use the headless suites `tests/visit_book.gd`, `tests/regulars.gd` and `tests/neighborhood.gd` and run `tests/neighborhood_ui.gd` with Compatibility rendering. See the QA notes for graphics, capture and stress commands.
+
 ## v0.4.20-beta · Arrange your store
 
 [Android walkthrough](docs/visual/layout-0420/android.mp4) · [Visual review](docs/VISUAL_QA.md) · [Memory results](docs/MEMORY_OPTIMIZATION.md)

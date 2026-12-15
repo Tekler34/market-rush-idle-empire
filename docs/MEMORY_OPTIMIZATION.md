@@ -1,3 +1,20 @@
+# v0.4.23 · Product handling, 15 December 2026
+
+The basket reuses the existing art with two texture draws plus visible units. Units come from each avatar's reusable pool. Hidden sprites relinquish their texture, and the memory warning hook also releases cached product references. A moving product occupies its actual rack facing. Each rack stops its animation clock after the last landing. Each belt draws from borrowed textures and clears them with its ticket. No additional image sheet or viewport.
+
+[Full shop benchmark](metrics/parcels-0423/stress.csv) · [Previous run](metrics/motion-0422/stress.csv) · [Android samples in KiB](metrics/parcels-0423/release-android-kib.csv)
+
+| Mode | Frames | Median ms | p95 ms | Peak calls |
+| --- | ---: | ---: | ---: | ---: |
+| Standard follow | 240 | 16.664 | 17.209 | 449 |
+| Standard overview | 120 | 16.675 | 17.320 | 773 |
+| Low follow | 240 | 33.304 | 34.338 | 450 |
+| Low overview | 120 | 33.337 | 33.977 | 798 |
+
+Godot 4.5.1, Windows, RTX 4060 Ti, Compatibility, batch 4,096. The existing neighborhood stress script runs with five departments, four employees, 13 shoppers and Black Friday. One pass per tier. Standard follow reported the same 47,428,242 texture bytes and 449 peak draw calls as 0.4.22. Reported static memory rose by 792,684 bytes. Low overview peaked 19 calls above the previous run. No art was downsampled.
+
+MRCompare reported 2,013,508 KiB of RAM. Median total PSS over three readings per phase was 150.64 MiB at the title, 151.96 in the shop, 159.32 on Records, 161.68 after play and 151.27 after restarting. The previous in-shop median was 155.04 MiB and the previous post-play value was 159.99. Different shifts, video recording and short samples prevent a reliable prediction of net memory savings or sustained phone FPS.
+
 # v0.4.22 · Character rendering, 15 December 2026
 
 [Initial shadows](metrics/motion-0422/first-shadows.csv) · [Final stress run](metrics/motion-0422/stress.csv) · [APK process samples](metrics/motion-0422/release-android-kib.csv)

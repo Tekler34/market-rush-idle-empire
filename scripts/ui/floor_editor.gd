@@ -133,6 +133,7 @@ func begin(shop: ShopWorld, image: TextureRect, saves: ShopSave) -> void:
 		f.plate.hide()
 		if f.marker: f.marker.hide()
 		if f.display:
+			f.display.settle()
 			f.display.modulate.a = 1.0
 			f.category_sign.modulate.a = 1.0
 			f.category_sign.show()

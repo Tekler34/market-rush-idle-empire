@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.23-beta · From receiving to checkout
+
+The red hand basket follows the carrier. Watch a stocker unload a batch, then watch the same products move over the scanner. The belt follows the register's service clock and stops when unattended. Reduced motion keeps the goods in place.
+
+[Eight seconds of gameplay](docs/visual/parcels-0423/transfer.mp4) · [Before and after](docs/VISUAL_QA.md) · [Test runs](docs/metrics/parcels-0423/release-tests.csv) · [Memory measurements](docs/MEMORY_OPTIMIZATION.md)
+
 ## v0.4.22-beta · Watch the shop crew at work
 
 The owner and team now take steps in time with their movement. Watch for the shelf reach, scanner sweep and a small nod when the receipt clears. These poses reuse the existing illustrations. Reduced motion keeps the poses still.

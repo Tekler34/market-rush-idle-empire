@@ -2,6 +2,9 @@ class_name MarketShopper
 extends Node2D
 
 signal reacted
+signal picked(shopper: MarketShopper, product: String)
+
+const SCAN_TIME := 0.65
 
 enum State { ENTERING, SELECTING, TO_SHELF, BROWSING, COLLECTING, SEARCHING, TO_CHECKOUT, QUEUEING, PAYING, LEAVING, UNHAPPY }
 
@@ -147,6 +150,7 @@ func think(delta: float) -> void:
 		if state in [State.QUEUEING,State.SELECTING,State.SEARCHING] and ledger.tickets.has(ticket_id): ledger.tickets[ticket_id].wait += delta
 		if patience <= 0:
 			ledger.abandon(ticket_id)
+			avatar.display_goods([])
 			reacted.emit()
 			avatar.gesture("disappointed",0.85)
 			reaction_left = 1.9
@@ -180,6 +184,7 @@ func think(delta: float) -> void:
 			if dwell <= 0 and ledger.collect(ticket_id):
 				reaction_left = 0.85
 				avatar.display_goods(ledger.tickets[ticket_id].basket)
+				picked.emit(self,ledger.tickets[ticket_id].basket[-1])
 				if ledger.tickets[ticket_id].basket.size() >= wanted:
 					_to_queue()
 				else:
@@ -201,8 +206,8 @@ func _follow_queue() -> void:
 func start_payment() -> bool:
 	if state != State.QUEUEING or ledger.slot(ticket_id) != 0:
 		return false
-	_idle(State.PAYING, 0.65)
-	scan_remaining = 0.65
+	_idle(State.PAYING, SCAN_TIME)
+	scan_remaining = SCAN_TIME
 	return true
 
 func service(delta: float) -> void:

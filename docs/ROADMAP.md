@@ -7,7 +7,7 @@ Use one slot per version, in Istanbul time. Finish an unfinished build first. Ke
 | Order | Scope and visual check |
 | --- | --- |
 | 0.4.22 | [Local preview delivered](VISUAL_QA.md). Checked walking, idle, reaching, scanning, thanking and celebration. Awaiting visual review. |
-| 0.4.23 | Hand-to-product contact. The current stack still floats outside the hand in profile. Follow the grip during travel, use the real rack slot for transfer, then animate the actual basket on the conveyor. Avoid duplicate visual items or payments. |
+| 0.4.23 | [Local preview delivered](VISUAL_QA.md) in the 12.00 slot. Hand basket, rack transfers and ticket-driven checkout tested. Awaiting visual review. |
 | 0.4.24 | Interior. Give bakery, dairy, produce, groceries, drinks, frozen, electronics, receiving and checkout separate material and signage details. Keep editable aisles and live stock readable. |
 | 0.4.25 | Light. Extend the existing time of day to window light, glass, cabinet glow and soft shadows. Bound overdraw and verify night legibility. |
 | 0.4.26 | Play HUD. Collapse secondary goals and reserve space for orders and events. Check touch targets, safe areas and both languages. |

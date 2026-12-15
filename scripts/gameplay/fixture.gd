@@ -9,12 +9,16 @@ var plate := Panel.new()
 var art: Sprite2D
 var ground_shade: Sprite2D
 var highlighted := false
-var editing := false
+var editing := false:
+	set(value):
+		editing = value
+		if belt: belt.visible = not value
 var calm := false
 var pulse := 0.0
 var marker: Sprite2D
 var visual := Node2D.new()
 var display: StockDisplay
+var belt: CheckoutBelt
 var lane := 0
 var plate_text := ""
 var scarce := false
@@ -90,6 +94,9 @@ func _build_art(ledger: StoreLedger) -> void:
 	art.scale = Vector2.ONE * (143.0 if kind == Kind.TILL else 127.0) / art.texture.get_width()
 	visual.add_child(art)
 	if kind == Kind.TILL:
+		belt = CheckoutBelt.new()
+		belt.position = art.offset
+		art.add_child(belt)
 		var rail := Sprite2D.new()
 		rail.texture = load("res://assets/premium/decorations/barrier_rope.png")
 		rail.scale = Vector2.ONE*46.0/rail.texture.get_width()
@@ -152,6 +159,7 @@ func refresh(ledger: StoreLedger) -> void:
 		if ledger.depot[product] > 0:
 			caption.text += "  ×%d" % ledger.depot[product]
 	else:
+		belt.refresh(ledger)
 		caption.text = tr("till") + "  %02d" % (lane+1)
 	if plate_text != caption.text:
 		plate_text = caption.text

@@ -1,3 +1,21 @@
+# v0.4.23-beta · Basket to conveyor
+
+## 15 December 2026 · 08.00 development, 12.00 APK and 20.31 delivery follow-up in Istanbul
+
+The 08.00 pass implemented and reviewed the basket, shelf and belt. Six initial checks exposed a stuck foreground layer. The correction passed 217 parcel checks. The Windows stress run ended at 08.13. At 12.03 the delivery was still open, so this slot finished 0.4.23 only. The APK was verified on the Windows Desktop at 12.08. No missed versions were batched.
+
+**Changes.** Added `scripts/gameplay/{carry_basket,checkout_belt}.gd` and updated `avatar`, `crew_motion`, `employee`, `fixture`, `shop_world`, `stock_display`, `scripts/ai/shopper.gd`, `scripts/ui/{floor_editor,shop_feedback}.gd`, `project.godot` and `export_presets.cfg`. Added `tests/parcel_motion.gd`, `tools/parcel_capture.gd`, [video and comparison frames](VISUAL_QA.md), [measurements](MEMORY_OPTIMIZATION.md), asset notes and README updates.
+
+**Behavior.** Real basket contents follow the wrist. Transfers address the current edited fixture and move one facing per committed unit. The belt takes its timing from the existing 0.65-second service clock. Ledger transactions, five expansion stages, schema 4, pricing, rewards, 10 personalities, 5/7/9/11/13 caps, arrival rates and both translations remain unchanged.
+
+**Checks.** Import and [29 suites](metrics/parcels-0423/release-tests.csv) passed with 10,297 counted checks and zero failures. [MRCompare](QA.md) retained the shop on update from 0.4.22. After offline sales and new pickups, a forced restart preserved 434 coins and four milk units. Shop median PSS was 151.96 MiB on entry, 161.68 after play and 151.27 after restart.
+
+**Local Android preview.** `market-rush-v0.4.23-beta.apk`, code 23, arm64-v8a and x86_64, 85,316,232 bytes. The export, installed APK and Desktop copy shared SHA-256 `26506511E8C9B3D7F8DE2D50441872F8C2B72362E606BF81370269721BFE33C2`. No APK in Git, no public release or merge.
+
+**Delivery follow-up.** At 20.31 the tested files and recordings still needed a commit on the feature branch. Rechecked the Desktop and export hashes, all 29 result logs, both video streams and the remote branch before staging. No code or APK changed during this follow-up. The next scheduled slot is 21.00 Istanbul for 0.4.24 department interiors.
+
+**Remaining.** The emulator recompiles a cached shader on launch. At maximum load units can overlap in the basket. Rear and alternate outfits use approximate grip placement. Owner review and physical-device measurements remain open.
+
 # v0.4.22-beta · Crew motion
 
 ## 15 December 2026 · 07.40–07.58 Istanbul · First hourly build

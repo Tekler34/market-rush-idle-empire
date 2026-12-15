@@ -147,7 +147,8 @@ func choose() -> void:
 		for priority in range(-1 if featured>0 else 0,2):
 			for who in shop.pool:
 				if visible_count>=limit: break
-				if not who.active: continue
+				# The order banner stays up. Its duplicate bubble would cover the scanner.
+				if not who.active or who.state == S.PAYING: continue
 				var special := featured>0 and who.ticket_id==featured
 				if (priority<0)!=special: continue
 				var face := face_for(who)
@@ -240,7 +241,8 @@ func _draw() -> void:
 	if not shop.room.overview:
 		for i in visible_count:
 			var wish := bubbles[i]
-			if wish.shopper.active and wish.shopper.ticket_id==wish.ticket: _bubble(wish)
+			if wish.shopper.active and wish.shopper.state != S.PAYING and wish.shopper.ticket_id==wish.ticket:
+				_bubble(wish)
 	for sale in sales:
 		if sale.age<LIFE: _checkout(sale)
 

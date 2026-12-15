@@ -1,3 +1,20 @@
+# v0.4.23-beta · Product handling
+
+[Gameplay film](visual/parcels-0423/transfer.mp4) · [Pickup](visual/parcels-0423/pickup.webp) · [Owner stocking](visual/parcels-0423/shelf.webp) · [Employee unloading](visual/parcels-0423/unload.webp)
+
+| Moment | 0.4.22 | 0.4.23 |
+| --- | --- | --- |
+| Carrying four units | ![Old stack](visual/parcels-0423/before-carry.webp) | ![Hand basket](visual/parcels-0423/carry.webp) |
+| Two milk cartons and bread | ![Earlier checkout](visual/parcels-0423/before-belt.webp) | ![Scanner](visual/parcels-0423/belt.webp) |
+
+1. In the baseline the packages floated outside the wrist. The new basket draws the back and lip separately so real units can sit inside it. A review at gameplay size confirmed the handle stays with the carrier in profile. Front poses use the two hand transforms, including during a pickup.
+2. Stepping through the first pass showed cartons crossing the stocker's face and an order bubble obscuring the scanner. The arc now curves around the shoulder. Units arrive in a staggered sequence. The buyer unloads the whole basket on the left, then units cross the scanner in ticket order. The order stays in the HUD while its duplicate bubble is suppressed during payment.
+3. The final checkout clip uses a real three-item ticket worth 23 coins. The receipt advances the sale count once. The gameplay runner uses a temporary, unsaved shop, seed 23, timed positions, extra funds, a staff purchase and a bulk visitor. Each of five segments has 48 sampled frames. The 720 × 1280 video lasts 8 seconds at 30 fps. The lossless WebP stills were compared to the original PNGs by decoded RGBA digest.
+
+[Android gameplay](visual/parcels-0423/android-sale.mp4) shows a separate MRCompare session in Turkish using the existing save. Review the milk cartons and the scanner between seconds 5 and 9. A 720 × 1280 ADB recording was trimmed and encoded to 30 fps for playback. This frame rate describes the video file. The [last frame before backgrounding](visual/parcels-0423/android-before.webp), [restored floor](visual/parcels-0423/android-resume.webp) and [records](visual/parcels-0423/android-records.webp) show the basket and shop state. The queue restarts at the entrance as in 0.4.22.
+
+Dense baskets overlap individual packages at the 12-unit limit. The HUD still shows the precise count. Rear views, shoppers and alternate outfits rely on fixed grip offsets where the supplied art has no separate hands. During fast upgrades a short scan can be hard to see. Visual approval remains with the owner.
+
 # v0.4.22-beta · Crew animation
 
 [Watch the 12.8-second gameplay reel](visual/motion-0422/crew.mp4) · [Character tests](../tests/crew_motion.gd) · [Performance](MEMORY_OPTIMIZATION.md)

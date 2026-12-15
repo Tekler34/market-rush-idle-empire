@@ -15,6 +15,7 @@ var fixtures: Array[ShopFixture] = []
 var pool: Array[MarketShopper] = []
 var shelf_points: Dictionary[String, Vector2] = {}
 var till: ShopFixture
+var registers: Array[ShopFixture] = []
 var tasks := StaffTasks.new()
 var delivery_points: Dictionary[String, Vector2] = {}
 var workers: Dictionary[String, MarketEmployee] = {}
@@ -106,6 +107,9 @@ func _fixture(kind: ShopFixture.Kind, id: String, at: Vector2) -> ShopFixture:
 		shelf_points[id] = at + ShopFixture.APPROACH
 	elif kind == ShopFixture.Kind.DELIVERY:
 		delivery_points[id] = at + ShopFixture.APPROACH
+	else:
+		assert(fixture.lane == registers.size())
+		registers.append(fixture)
 	return fixture
 
 func _wall(bounds: Rect2) -> StaticBody2D:
@@ -119,18 +123,28 @@ func _wall(bounds: Rect2) -> StaticBody2D:
 	add_child(wall)
 	return wall
 
-func _place_product(fixture: ShopFixture, carrier: ShopAvatar) -> void:
-	var unit := Sprite2D.new()
-	unit.texture = load(ledger.catalog.products[fixture.product].carry) as Texture2D
-	unit.position = carrier.to_global(Vector2(14,-34))
-	unit.transform = Transform2D(room.basis.affine_inverse().x,room.basis.affine_inverse().y,unit.position).scaled_local(Vector2.ONE*21.0/unit.texture.get_height())
-	unit.z_index = 3060
-	unit.set_meta("floor_effect",true)
-	add_child(unit)
-	var flight := create_tween().set_trans(Tween.TRANS_SINE)
-	var landing := fixture.display.slot_in_world(ledger.stock[fixture.product]-1) if fixture.display else fixture.position+Vector2(0,-60)
-	flight.tween_property(unit,"position",landing,0.20)
-	flight.tween_callback(unit.queue_free)
+func _stock_one(fixture: ShopFixture) -> bool:
+	var id := fixture.product
+	var index := ledger.carried.find(id)
+	if index < 0: return false
+	if ledger.reduced_motion: return ledger.restock(id)
+	# changed emits synchronously and reflows the other carried products.
+	# Read the parcel before committing, then address the newly occupied slot.
+	var avatar := keeper.avatar
+	if index >= avatar.parcel_sprites.size() or avatar.shown != ledger.carried:
+		avatar.display_goods(ledger.carried)
+	var item := avatar.parcel_sprites[index]
+	var origin := item.global_position
+	var picture := item.texture
+	var diameter := avatar.unit_diameter(item)
+	if not ledger.restock(id): return false
+	fixture.display.place(ledger.stock[id]-1,origin,picture,diameter,0)
+	return true
+
+func _picked(shopper: MarketShopper, product: String) -> void:
+	if ledger.reduced_motion: return
+	var rack := station_for(ShopFixture.Kind.SHELF,product)
+	shopper.avatar.receive_from(rack.display.departure,shopper.avatar.shown.size()-1)
 
 func _update_guide() -> void:
 	if built_wings == 0: return
@@ -294,13 +308,14 @@ func _physics_process(delta: float) -> void:
 			var moved := false
 			if fixture.kind == ShopFixture.Kind.DELIVERY:
 				moved = ledger.pickup(fixture.product)
+				if moved:
+					keeper.avatar.receive_from(fixture.receiving_tray.global_position,ledger.carried.size()-1)
 			else:
-				moved = ledger.restock(fixture.product)
+				moved = _stock_one(fixture)
 			if moved:
 				var action := "pickup" if fixture.kind == ShopFixture.Kind.DELIVERY else "fill"
 				keeper.avatar.gesture(action)
 				sound_cue.emit(action)
-				if action == "fill" and not ledger.reduced_motion: _place_product(fixture,keeper.avatar)
 				work_delay = float(ledger.catalog.products[fixture.product].restock_time)
 				keeper.work_time = work_delay
 		break
@@ -365,6 +380,8 @@ func serve(shopper: MarketShopper, delta: float, automatic := false) -> bool:
 		receipt_location = shopper.checkout_head()
 		ledger.tickets[shopper.ticket_id].automated = automatic
 		shopper.service(delta * (1.0 + 0.25 * ledger.upgrades.get("scan", 0)))
+		if shopper.state == MarketShopper.State.PAYING:
+			registers[lane].belt.present(shopper)
 	return true
 
 var receipt_location := Vector2.ZERO
@@ -378,6 +395,7 @@ func _new_shopper() -> void:
 	shopper.avatar.scale = Vector2.ONE*0.74
 	room.mount(shopper.avatar,shopper,true)
 	shopper.reacted.connect(sound_cue.emit.bind("reaction"))
+	shopper.picked.connect(_picked)
 	if seed_override >= 0:
 		shopper.rng.seed = seed_override + pool.size()
 	shopper.avatar.calm = ledger.reduced_motion
@@ -470,6 +488,7 @@ func commit_layout(draft: ShopLayout, saves: ShopSave) -> String:
 		aisles.bake(fixtures,ledger.wings)
 		return "plan_failed"
 	for item in fixtures:
+		if item.display: item.display.settle()
 		item.position = candidate.at(ShopLayout.key_for(item))
 		item.ground_shade.position = item.position+Vector2(6,-21)
 		item.z_index = room.depth(item.position)

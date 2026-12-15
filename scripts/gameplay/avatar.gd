@@ -3,6 +3,8 @@ extends Node2D
 
 var portrait: Sprite2D
 var parcel_sprites: Array[Sprite2D] = []
+var basket: CarryBasket
+var shown: Array[String] = []
 var icons: Dictionary[String, Texture2D] = {}
 var costume := ""
 var variant := ""
@@ -43,6 +45,7 @@ func setup(index: int, uniform := "", wait_for_dress := false) -> void:
 
 func release_spares(inactive := false) -> void:
 	icons.clear()
+	if inactive: display_goods([])
 	poses.clear()
 	for parcel in parcel_sprites:
 		if inactive or not parcel.visible: parcel.texture = null
@@ -136,31 +139,43 @@ func _play_pack(action: String, direction: String) -> void:
 	_align_pack()
 
 func gesture(action: String, duration := 0.4) -> void:
+	# Two consecutive restocks can commit inside the same work pose.
+	if action == "fill" and rig and rig.task == action: rig.beat = 0.0
 	gesture_name = action
 	gesture_time = duration
 
 func display_goods(goods: Array[String]) -> void:
+	if shown == goods: return
+	shown.assign(goods)
 	carrying = not goods.is_empty()
+	if not basket:
+		basket = CarryBasket.new()
+		add_child(basket)
+		basket.build(parcel_sprites)
 	while parcel_sprites.size() < goods.size():
 		var parcel := Sprite2D.new()
-		parcel.scale = Vector2.ONE * 0.22
 		add_child(parcel)
 		parcel_sprites.append(parcel)
 	for i in range(parcel_sprites.size()):
 		var parcel := parcel_sprites[i]
-		var was_visible := parcel.visible and parcel.texture != null
 		parcel.visible = i < goods.size()
 		if parcel.visible:
 			var id := goods[i]
 			if not icons.has(id): icons[id] = load("res://assets/premium/products/carry/%s.png" % id) as Texture2D
 			parcel.texture = icons[id]
-			var target_scale := Vector2.ONE * 29.0/maxi(parcel.texture.get_width(),parcel.texture.get_height())
-			if not was_visible and not calm:
-				parcel.scale = target_scale*0.7
-				create_tween().tween_property(parcel,"scale",target_scale,0.12)
-			elif parcel.scale != target_scale:
-				parcel.scale = target_scale
-			parcel.position = Vector2(facing*(15 + floori(i/5.0)*10),-32-8*(i%5))
+		else:
+			parcel.texture = null
+	basket.arrange(goods.size(),basket.behind)
+	_update_parcels(0.0,basket.behind)
+
+func unit_diameter(item: Sprite2D) -> float:
+	var projected := PremiumRoom.VIEW.basis_xform(item.global_transform.x)
+	return maxf(item.texture.get_width(),item.texture.get_height())*projected.length()
+
+func receive_from(source: Vector2, first: int) -> void:
+	if not basket or calm: return
+	basket.collect(source,maxi(0,first))
+	_update_parcels(0.0,basket.behind)
 
 func animate(delta: float, movement: Vector2, working := false, job_pose := "work") -> void:
 	var speed := movement.length()
@@ -223,7 +238,7 @@ func animate(delta: float, movement: Vector2, working := false, job_pose := "wor
 			_set_shadow(rig.shadow_scale if jointed else 1.0)
 		animated.rotation = (0.042*pulse + 0.045) * facing if in_task and not moving and not calm and not jointed else 0.0
 		animated.position.y = -absf(pulse)*1.8 if moving and not calm and not jointed and not pack.eight_directions else 0.0
-		_update_parcels(-animated.position.y,animated.rotation,not jointed and external_direction.begins_with("back"),animated)
+		_update_parcels(delta,not jointed and external_direction.begins_with("back"))
 		return
 	var gait := moving and not calm and gesture_time <= 0
 	var base_scale := 0.40
@@ -261,18 +276,24 @@ func animate(delta: float, movement: Vector2, working := false, job_pose := "wor
 	portrait.position.y = -lift
 	portrait.rotation = lean*facing
 	portrait.scale = Vector2(base_scale+lift*0.0009,base_scale-lift*0.0006)
-	_update_parcels(lift,lean,movement.y < -absf(movement.x),portrait)
+	_update_parcels(delta,movement.y < -absf(movement.x))
 
-func _update_parcels(lift: float, lean: float, behind: bool, body: Node2D) -> void:
-	for i in range(parcel_sprites.size()):
-		var parcel := parcel_sprites[i]
-		if parcel.visible:
-			var grip := 37 if pack else 15
-			parcel.position.x = facing*(grip+floori(i/5.0)*10)
-			parcel.position.y = -32-8*(i%5)-lift
-			parcel.rotation = -lean
-			if behind != (parcel.get_index() < body.get_index()):
-				move_child(parcel,0 if behind else -1)
+func _update_parcels(delta: float, behind: bool) -> void:
+	if not carrying: return
+	var grip := Vector2(16.0*facing,-23.0)
+	var tilt := 0.0
+	if pack:
+		if rig and rig.visible:
+			grip = animated.transform * rig.grip()
+			tilt = rig.body.rotation*0.45 if rig.front.visible else rig.profile_top.rotation*facing
+		else:
+			# The authored rear, shopper and paused frames have no separate joints.
+			grip.x = facing * (21.0 if behind or pack.eight_directions else 9.0)
+			grip.y += animated.position.y
+	elif portrait:
+		grip.y += portrait.position.y
+		tilt = portrait.rotation
+	basket.follow(delta,grip,tilt,behind,calm)
 
 func _set_shadow(width: float) -> void:
 	var next := snappedf(width,0.05)

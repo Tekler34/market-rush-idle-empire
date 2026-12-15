@@ -76,6 +76,7 @@ var far_leg: Polygon2D
 var profile_top: Polygon2D
 var hips: Vector2
 var side_tile: AtlasTexture
+var palm: Vector2
 
 # Vertices and UVs are built once. Only local joint transforms change at run time.
 static func _piece(parent: Node2D, tile: AtlasTexture, pivot: Vector2, points: PackedVector2Array) -> Polygon2D:
@@ -101,6 +102,7 @@ func build(role: String, look: MarketCharacterLook) -> void:
 	var neck: float = mark[4]
 	var cuff: float = mark[5]
 	var tip: float = mark[6]
+	palm = Vector2(0,tip-cuff-11)
 	var hem: float = mark[7]
 	var mid: float = mark[8]
 	var boot: Vector3 = BOOTS[role]
@@ -187,6 +189,20 @@ func _side_step(direction: String) -> void:
 	far_leg.position.y = hips.y + minf(0.0,roll)*8.0
 	profile_top.rotation = -0.025 + 0.035*roll - 0.04*maxf(0.0,step_length-1.0)
 
+## Return a contact in the coordinates of the original animation. A profile
+## uses the drawn wrist, a front view uses both articulated palms. While one
+## arm reaches for a shelf, the opposite arm supports the remaining goods.
+func grip() -> Vector2:
+	if profile and profile.visible:
+		var wrist := profile_top.transform * Vector2(-23,-5)
+		return profile.transform * (wrist + Vector2(-20,4))
+	var a := left_arm.transform * (left_hand.transform * palm)
+	var b := right_arm.transform * (right_hand.transform * palm)
+	var anchor := (a+b)*0.5
+	if task in ["scan","fill","work"]:
+		anchor = anchor.lerp(b+Vector2(5,0),clampf(reach,0.0,1.0))
+	return front.transform * (body.transform * anchor)
+
 func advance(delta: float, speed: float, pose: String, facing: float, held: bool, direction: String) -> void:
 	var dt := minf(delta,0.08)
 	var mix := 1.0 - exp(-dt*22.0)
@@ -228,6 +244,10 @@ func advance(delta: float, speed: float, pose: String, facing: float, held: bool
 		"fill":
 			extend = sin(PI*minf(1.0,beat/0.36))
 			crouch = 0.38*extend
+			if role_id == "stocker" and held:
+				# Steady the basket while waiting for the real task to commit.
+				extend *= 0.16
+				crouch *= 0.45
 		"scan","work":
 			var sweep := sin(beat*TAU/0.47)
 			extend = 0.74 + 0.21*sweep

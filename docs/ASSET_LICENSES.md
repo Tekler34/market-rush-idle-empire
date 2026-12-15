@@ -1,3 +1,7 @@
+# Hand basket and checkout · v0.4.23-beta
+
+The red basket is the original pack's [basket_hand.png](../assets/premium/decorations/basket_hand.png). The lip is a polygon sampling the same texture above the merchandise. The [counter](../assets/premium/interior/checkout.webp), product carry and shelf artwork, crew sheets and 0.4.22 contact shadow retain their previous sources. New grip transforms, parcel paths and the short scanner beam are drawn in Godot. No external image, audio, model or font was added. The [captures](visual/parcels-0423/) come from Godot and the test emulator.
+
 # Crew motion · v0.4.22-beta
 
 The player, cashier, stocker, warehouse worker, manager and robot use regions of their existing owner-supplied front and profile art. The handheld scanner reuses the existing management illustration. The joint contours, eyelid curves and motion in [CrewMotion](../scripts/gameplay/crew_motion.gd) were authored for this game. The [contact shadow](../resources/characters/contact.tres) is a shared Godot gradient. This release adds no external character sheet, audio or font. The captures under `visual/motion-0422` come from the game on Windows and the Android emulator.

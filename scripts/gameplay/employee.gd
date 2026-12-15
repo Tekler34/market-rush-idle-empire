@@ -65,17 +65,19 @@ func _physics_process(delta: float) -> void:
 			if store.staff_bag.is_empty():
 				_finish()
 			else:
+				var dock := world.station_for(ShopFixture.Kind.DELIVERY,product)
+				avatar.receive_from(dock.receiving_tray.global_position,0)
 				_walk(Job.FILL, world.shelf_points[product])
 		Job.FILL:
 			avatar.gesture("fill")
-			var previous := store.staff_bag.size()
+			var shelf := world.station_for(ShopFixture.Kind.SHELF,product)
+			var placed := 0
 			while store.put_unit(product, store.staff_bag):
-				pass
-			if previous > store.staff_bag.size() and not store.reduced_motion:
-				for fixture in world.fixtures:
-					if fixture.kind == ShopFixture.Kind.SHELF and fixture.product == product:
-						world._place_product(fixture,avatar)
-						break
+				if not store.reduced_motion and placed < avatar.shown.size():
+					var unit := avatar.parcel_sprites[placed]
+					shelf.display.place(store.stock[product]-1,unit.global_position,
+						unit.texture,avatar.unit_diameter(unit),placed)
+				placed += 1
 			_finish()
 		Job.DELIVER:
 			avatar.gesture("pickup")

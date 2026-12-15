@@ -1,5 +1,13 @@
 # Market Rush: Idle Empire
 
+## v0.4.22-beta · Watch the shop crew at work
+
+The owner and team now take steps in time with their movement. Watch for the shelf reach, scanner sweep and a small nod when the receipt clears. These poses reuse the existing illustrations. Reduced motion keeps the poses still.
+
+[Gameplay video](docs/visual/motion-0422/crew.mp4) · [Android checkout](docs/visual/motion-0422/android-play.webp) · [Tests](docs/QA.md) · [Memory profile](docs/MEMORY_OPTIMIZATION.md)
+
+The next animation pass addresses the visible gap between hand and carried stack.
+
 ## v0.4.21-beta · Meet the regulars
 
 Tap the service stars or open **Missions → Records** (**Görevler → İstatistik**). Customers join the neighborhood board after a second paid visit. See what they bought, how often they returned and how service and loyalty contribute to the neighborhood score. Repeated visits add up to 20 lasting points. Existing prices, rewards, arrival rates and the five store limits stay the same.

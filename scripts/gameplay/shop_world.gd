@@ -252,7 +252,7 @@ func _physics_process(delta: float) -> void:
 			last_cluck = int(ledger.book.counts.playtime)
 			sound_cue.emit("cluck")
 		ledger.changed.emit()
-	event_art.update_moment(ledger,keeper.position,event_clock)
+	event_art.update_moment(ledger,keeper.position,event_clock,delta)
 	ledger.boost_time = maxf(0.0, ledger.boost_time - delta)
 	room.track(get_viewport(),keeper.position,delta,ledger.reduced_motion)
 	if manual_enabled: _animate_street(delta)
@@ -341,7 +341,10 @@ func _ring_up(delta: float, lane: int) -> void:
 			var shopper := find_customer(ticket_id)
 			if shopper and serve(shopper, delta):
 				keeper.work_time = 0.25
-				keeper.avatar.gesture("scan",0.28)
+				if shopper.state == MarketShopper.State.LEAVING:
+					keeper.avatar.gesture("thanks",0.38)
+				else:
+					keeper.avatar.gesture("scan",0.28)
 			return
 
 func find_customer(ticket_id: int) -> MarketShopper:
@@ -409,6 +412,7 @@ func _apply_investment(kind: String, _id: String) -> void:
 			var employee := MarketEmployee.new()
 			actors.add_child(employee)
 			employee.setup(role, self)
+			employee.avatar.calm = ledger.reduced_motion
 			employee.avatar.scale = Vector2.ONE*0.74
 			room.mount(employee.avatar,employee,true)
 			workers[role] = employee

@@ -1,3 +1,19 @@
+# v0.4.22-beta · Crew animation
+
+[Watch the 12.8-second gameplay reel](visual/motion-0422/crew.mp4) · [Character tests](../tests/crew_motion.gd) · [Performance](MEMORY_OPTIMIZATION.md)
+
+| Owner crossing the aisle | Stocker reaching | Cashier scanning |
+| --- | --- | --- |
+| ![Walk](visual/motion-0422/walking.webp) | ![Reach](visual/motion-0422/stocker.webp) | ![Scan](visual/motion-0422/cashier.webp) |
+
+The [capture script](../tools/character_capture.gd) runs an isolated Windows shop in Godot 4.5.1 Compatibility with seed 47. It moves the player to test positions, injects movement, uses actual stock and customer tasks, funds staff and expansions and triggers the robot event. Each segment contains 48 game frames sampled every two simulation ticks. The cuts show walking, carrying, stocking, scanning, delivery, inspection, robot assistance and a five-department overview. No promotional frames. The three lossless WebP stills match the corresponding game PNGs after RGBA decoding.
+
+1. At enlarged scale the first joint study showed floor pixels rising with the boots and gaps at the sleeves. Tighter boot contours and overlapping shoulders reduced the seams. The profile reuses the clear leg on the far side of the body. The [inspection tool](../tools/crew_study.gd) isolates these poses for checking. It is separate from the gameplay reel.
+2. In the shop the reach pointed away from the milk cabinet. The hand now reaches up-left toward the projected shelf. The scanner points down toward the conveyor. A brief nod follows a paid ticket. Starting the walking capture behind the fridge obscured the owner. The revised test starts in the open aisle. The warehouse capture originally timed out because it waited for the old generic work pose. It now checks the task-specific pose.
+3. On the Android emulator the [receipt](visual/motion-0422/android-play.webp) showed +5 after clearing the queue. [Four milk units](visual/motion-0422/android-stack.webp) and the [updated board](visual/motion-0422/android-restored.webp) appeared after restarting. These are 720 × 1280 lossless AVD captures with the decoded RGBA pixels checked against the original screencaps.
+
+These movements use the existing cast. The profile reuses mirrored art and the rear views still depend on the supplied frames. This does not add eight fully drawn directions to the crew. Enlarged poses can show cut edges at elbows and glasses. Earned outfits retain their own legacy strips. The gap between the carried goods and the hand is visible in the reel and remains the first task for 0.4.23. Owner visual approval is pending.
+
 # v0.4.21-beta · Neighborhood and regulars
 
 ## Android emulator checks

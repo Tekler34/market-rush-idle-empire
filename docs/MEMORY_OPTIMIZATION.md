@@ -1,3 +1,21 @@
+# v0.4.22 · Character rendering, 15 December 2026
+
+[Initial shadows](metrics/motion-0422/first-shadows.csv) · [Final stress run](metrics/motion-0422/stress.csv) · [APK process samples](metrics/motion-0422/release-android-kib.csv)
+
+Reused the atlas textures in the joint polygons, built profile joints on demand and replaced layered contact circles with one shared 64 × 32 radial texture. The five-department shop had four workers, 13 shoppers and Black Friday. Windows RTX 4060 Ti, Godot 4.5.1 Compatibility, 4,096 batch setting, one final pass per tier using `tools/neighborhood_benchmark.gd`. Add `-- --low` for the second pass.
+
+| Mode | Frames | Median ms | p95 ms | Peak calls | Peak primitives |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard follow, first shadows | 240 | 16.659 | 17.082 | 534 | 22488 |
+| Standard follow, final | 240 | 16.653 | 17.192 | 449 | 12657 |
+| Standard overview | 120 | 16.677 | 17.403 | 768 | 15832 |
+| Low follow | 240 | 33.330 | 34.655 | 445 | 12141 |
+| Low overview | 120 | 33.392 | 34.256 | 779 | 16491 |
+
+The final follow run used 85 fewer peak calls than the first trial. Compared with the [0.4.21 post runs](metrics/neighborhood-0421/windows-stress.csv), joints and shadows together cost 15 additional peak calls and 122,180 additional reported texture bytes (47,428,242 versus 47,306,062). Peak primitives fell from 15,734 to 12,657. Desktop timing includes possible contention with emulator validation.
+
+Android MRCompare had 2,013,508 KiB of reported RAM. Median total PSS from three dumpsys samples at each screen was 147.46 MiB on the title, 155.04 in the shop, 156.84 on Records, 159.99 after playing and 145.18 in the shop after restarting. The store changed during play. These short emulator samples cannot establish long-session memory stability, an overall memory saving or physical-device frame rates.
+
 # v0.4.21 · Low-memory profile, 15 December 2026
 
 ## Final APK verification at 07.00

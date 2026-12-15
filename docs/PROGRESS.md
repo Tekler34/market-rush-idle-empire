@@ -1,3 +1,17 @@
+# v0.4.22-beta · Crew motion
+
+## 15 December 2026 · 07.40–07.58 Istanbul · First hourly build
+
+The owner in the classic outfit, four employees and robot now reuse their own art for planted breathing, blinking and walking. Real speed drives the stride. Employees reach for the shelf, scan at checkout and acknowledge payment. Pickups and celebrations move the character without moving the collision body. Reduced motion uses still frames. Rear directions use the available art. Existing shopper designs, spawn rules, limits of 5/7/9/11/13, transactions, editable store, schema 4, prices and rewards are unchanged.
+
+**Files.** Added `scripts/gameplay/crew_motion.gd` and `resources/characters/contact.tres`. Updated `scripts/gameplay/{avatar,employee,market_moment,player,shop_world}.gd`, `project.godot`, `export_presets.cfg` and `tools/character_capture.gd`. Added `tools/crew_study.gd` and `tests/crew_motion.gd`. See README, asset notes, roadmap, QA, visual review and memory profile for the evidence.
+
+**Verification.** Godot 4.5.1 passed import and [28 suites](metrics/motion-0422/release-tests.csv) with 10,080 checks, including 123 new ones. [Gameplay footage](visual/motion-0422/crew.mp4) shows all six roles. The [shared shadow](MEMORY_OPTIMIZATION.md) cut peak calls from 534 to 449 compared to this morning's first pass. The previous release used 434. The five-department run measured 16.65 ms median and 17.19 ms p95 in Standard follow on Windows. The [Android check](QA.md) covered an offline update from 0.4.21, stocking, sales, a forced restart and the restored regulars board. Shop median PSS measured 155.04 MiB after update, 159.99 after play and 145.18 after restart on the 2 GB test emulator.
+
+**Delivery.** The signed local preview `market-rush-v0.4.22-beta.apk` has version 0.4.22, code 22, arm64-v8a and x86_64 and 85,303,588 bytes. The Windows Desktop copy, export and installed package shared SHA-256 `7E49E31CCC654742B2166EC438CE07ACC500B99740E6101791442610F8BBB172`. The emulator recompiled a cached shader on both starts and continued rendering. No physical device, iOS build or public distribution.
+
+**Next.** The first pass is ready for review. The seven additional outfits retain their older animations. See [visual limitations](VISUAL_QA.md). At the next hourly slot, 08.00 Istanbul, 0.4.23 should close the visible gap at the grip and carry the real products through stocking and checkout. Keep one version per slot.
+
 # v0.4.21-beta · Android preview
 
 ## 15 December 2026 · 07.00 Istanbul · Validation and local delivery

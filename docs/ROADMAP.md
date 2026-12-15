@@ -1,5 +1,21 @@
 # Roadmap
 
+## Hourly animation and art series · 15 December 2026
+
+Use one slot per version, in Istanbul time. Finish an unfinished build first. Keep save schema 4, editable fixtures, the ten existing customer types and population caps, all prices and rewards, full-resolution art, bilingual controls and reduced motion. Validate on the MRCompare emulator only. Retain local APKs on the Desktop, with no publication or merge.
+
+| Order | Scope and visual check |
+| --- | --- |
+| 0.4.22 | [Local preview delivered](VISUAL_QA.md). Checked walking, idle, reaching, scanning, thanking and celebration. Awaiting visual review. |
+| 0.4.23 | Hand-to-product contact. The current stack still floats outside the hand in profile. Follow the grip during travel, use the real rack slot for transfer, then animate the actual basket on the conveyor. Avoid duplicate visual items or payments. |
+| 0.4.24 | Interior. Give bakery, dairy, produce, groceries, drinks, frozen, electronics, receiving and checkout separate material and signage details. Keep editable aisles and live stock readable. |
+| 0.4.25 | Light. Extend the existing time of day to window light, glass, cabinet glow and soft shadows. Bound overdraw and verify night legibility. |
+| 0.4.26 | Play HUD. Collapse secondary goals and reserve space for orders and events. Check touch targets, safe areas and both languages. |
+| 0.4.27 | Customer reactions. Add personality-specific actions for the current ten designs. Keep all AI timings and ticket rules. |
+| 0.4.28 | Street. Bring doors, foliage, pedestrians, decorative traffic and deliveries to life without adding active shoppers. |
+| 0.4.29 | Camera and celebrations. Emphasize a new department, first hire or large sale without stealing input. Respect reduced motion. |
+| 0.4.30 | Visual and memory review. Recheck animation transitions, contrast and low-memory behavior at each stage. Complete the series and stop. |
+
 ## v0.4.21-beta · Review the neighborhood board
 
 Returning customers, the neighborhood rating and low-memory rendering changes are ready for owner review. Check the [board and return greetings](VISUAL_QA.md), especially how two regulars with the same portrait are distinguished. Before broader distribution, check cold starts and longer sessions on a low-memory device when authorized, verify screen-reader announcements and run the iOS build and suspension checks on macOS. Keep publishing and merging into main on hold.

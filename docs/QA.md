@@ -1,5 +1,12 @@
 # QA
 
+## v0.4.22-beta · Crew movement, 15 December 2026
+
+- Godot 4.5.1 stable. The 27-suite baseline passed 9,957 checks. The [final run](metrics/motion-0422/release-tests.csv) passed 28 suites with 10,080 checks and zero failures. Nine suites used Compatibility rendering. The playable shift reports success separately after 246.1 simulated seconds. First sale at 11.57 seconds and 11.03 seconds in the three-tap run.
+- Run `godot --headless --fixed-fps 60 --script res://tests/crew_motion.gd` after import. The 123 checks exercise six sets of joints, pivots, blinking, distance-based footwork, profile reuse, task poses, scanner ownership, the paid gesture, outfits and reduced motion. For the full suite use the backend and clock columns as in the previous run below.
+- Set `MARKET_CAPTURE_DIR` to a fresh temporary output directory. Use `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tools/character_capture.gd` for the game frames. See [visual review](VISUAL_QA.md) for the seeded setup and remaining issues.
+- Checked APK v2 and v3 signing schemes, same signing identity as 0.4.21, minimum API 24, target 35 and only VIBRATE permission. Updated MRCompare in place using install -r. Android API 37, x86_64, 2 GB, 720 × 1280 override, airplane mode on. Started with a level 3 shop, 400 coins, 5 regulars and 11 repeat visits. Used touch to collect, stock, serve and collect again. Balance went to 420 then 408. After Home, force-stop and launch in a new process the shop showed 408 coins, four milk units, six regulars and 14 repeat visits. Both launches logged a cached shader recompilation warning. No Godot script error or Android fatal exception in the two process logs. No phone or iOS run.
+
 ## v0.4.21-beta · Local package, 15 December 2026
 
 - Import with Godot 4.5.1 stable. The [per-suite results](metrics/neighborhood-0421/release-tests.csv) name the runner and timing for every top-level test script. Use `--rendering-method gl_compatibility` for compatibility rows and `--headless` otherwise. Add `--fixed-fps 60` for fixed60, then `--script res://tests/<suite>.gd`. The final run passed 27 suites, 9,957 counted checks, zero failures. The shift reports completion separately. It ended at 246.8 simulated seconds and reached ten sales 65.1 seconds after restoration.

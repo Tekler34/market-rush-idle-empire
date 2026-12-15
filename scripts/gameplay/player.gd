@@ -29,4 +29,4 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(direction * walk_speed, acceleration * delta)
 	move_and_slide()
 	work_time = maxf(0, work_time - delta)
-	avatar.animate(delta, velocity, work_time > 0)
+	avatar.animate(delta, get_real_velocity(), work_time > 0)

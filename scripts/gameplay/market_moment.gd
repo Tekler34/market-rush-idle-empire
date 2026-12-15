@@ -13,7 +13,7 @@ var artwork: Texture2D
 var frozen := false
 var assistant_avatar: ShopAvatar
 
-func update_moment(s: StoreLedger,feet: Vector2,fraction: float) -> void:
+func update_moment(s: StoreLedger,feet: Vector2,fraction: float,delta := 0.0) -> void:
 	var e := s.book.event
 	var id := String(e.get("id",""))
 	if id != current:
@@ -40,7 +40,7 @@ func update_moment(s: StoreLedger,feet: Vector2,fraction: float) -> void:
 			assistant_avatar.setup(1,"robot")
 			assistant_avatar.scale = Vector2.ONE*0.68
 		assistant_avatar.calm = frozen
-		assistant_avatar.animate(0.0,Vector2.ZERO,true)
+		assistant_avatar.animate(delta,Vector2.ZERO,true)
 	position = target
 	if id in ["chicken","outage","delivery"] and feet.distance_squared_to(position)<48*48:
 		ShiftEvents.interact(s)

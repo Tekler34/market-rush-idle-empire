@@ -23,11 +23,11 @@ func shot(id: String) -> void:
 func record(id: String) -> void:
 	var path := folder.path_join(id)
 	DirAccess.make_dir_recursive_absolute(path)
-	for i in range(20):
+	for i in range(48):
 		var image := await frame()
-		if i==0: assert(image.save_png(folder.path_join(id+".png"))==OK)
+		if i==6: assert(image.save_png(folder.path_join(id+".png"))==OK)
 		assert(image.save_jpg(path.path_join("%02d.jpg"%i),0.93)==OK)
-		await step(5)
+		await step(2)
 
 func compare(role: String, actor: ShopAvatar) -> void:
 	paused = true
@@ -50,13 +50,14 @@ func compare(role: String, actor: ShopAvatar) -> void:
 func work_clip(role: String, job: MarketEmployee.Job) -> void:
 	var worker := world.workers[role]
 	for tick in range(4200):
-		if worker.job == job and worker.waypoint>=worker.path.size() and worker.avatar.pose in ["work","scan","fill"]:
+		if worker.job == job and worker.waypoint>=worker.path.size() and worker.avatar.pose == MarketEmployee.TASK_POSES[job]:
 			print(role," working at ",worker.position)
 			await compare(role,worker.avatar)
 			await record(role)
 			return
 		await physics_frame
 	printerr("No real task captured for ",role)
+	await preload("res://tests/fixtures/shop_teardown.gd").release(self,game)
 	quit(1)
 
 func run() -> void:
@@ -82,7 +83,7 @@ func run() -> void:
 	await step(2)
 	await shot("old-keeper")
 	world.keeper.avatar.apply_pack(ShopAvatar.WARDROBE.lookup("outfits/classic"))
-	world.keeper.position = Vector2(460,330)
+	world.keeper.position = Vector2(546,537)
 	Input.action_press("ui_left")
 	await step(4)
 	await record("walking")
@@ -90,7 +91,7 @@ func run() -> void:
 	world.keeper.position = world.delivery_points.bread
 	await step(150)
 	assert(store.carried.size()>0)
-	world.keeper.position = Vector2(220,310)
+	world.keeper.position = Vector2(202,310)
 	Input.action_press("ui_right")
 	await step(5)
 	await record("carrying")
@@ -122,5 +123,6 @@ func run() -> void:
 	game.call("_toggle_camera")
 	await step(70)
 	await record("empire")
+	assert(await preload("res://tests/fixtures/shop_teardown.gd").release(self,game))
 	print("Captured both keeper looks and eight gameplay sequences")
 	quit()

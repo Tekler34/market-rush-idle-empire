@@ -2,6 +2,7 @@ class_name MarketEmployee
 extends Node2D
 
 enum Job { IDLE, RECEIVE, FILL, SCAN, DELIVER, INSPECT }
+const TASK_POSES := ["idle","pickup","fill","scan","pickup","work"]
 var job := Job.IDLE
 var role := ""
 var world: ShopWorld
@@ -48,7 +49,9 @@ func _physics_process(delta: float) -> void:
 	if store.book.event.get("id","") == "robot": efficiency *= 1.4
 	if store.boost_time > 0:
 		efficiency *= 1.3
-	avatar.animate(delta, Vector2.ZERO, true)
+	# Animate the time already spent at the station. Never wait for a pose
+	# to finish before committing a transaction or assigning the next job.
+	avatar.animate(delta, Vector2.ZERO, true, TASK_POSES[job])
 	wait -= delta * efficiency
 	if wait > 0:
 		return
@@ -85,6 +88,8 @@ func _physics_process(delta: float) -> void:
 			avatar.gesture("scan",0.18)
 			if not world.serve(buyer, delta * efficiency,true):
 				_finish()
+			elif buyer.state == MarketShopper.State.LEAVING:
+				avatar.gesture("thanks",0.38)
 
 func _choose() -> void:
 	match role:

@@ -1,3 +1,7 @@
+# Crew motion · v0.4.22-beta
+
+The player, cashier, stocker, warehouse worker, manager and robot use regions of their existing owner-supplied front and profile art. The handheld scanner reuses the existing management illustration. The joint contours, eyelid curves and motion in [CrewMotion](../scripts/gameplay/crew_motion.gd) were authored for this game. The [contact shadow](../resources/characters/contact.tres) is a shared Godot gradient. This release adds no external character sheet, audio or font. The captures under `visual/motion-0422` come from the game on Windows and the Android emulator.
+
 # Neighborhood portraits · v0.4.21-beta
 
 The [portrait sheet](../assets/premium/hud/neighbors.png) contains the ten existing characters from the owner-supplied customer pack. [The packing tool](../tools/pack_neighbors.gd) copies the top of each packed front idle pose at original scale. It introduces no new character designs or external dependency. The storefront banner, guide, product icons and speech graphics reuse existing project assets.

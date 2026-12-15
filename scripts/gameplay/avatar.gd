@@ -16,6 +16,10 @@ var last_tile := -1
 const WARDROBE: CharacterWardrobe = preload("res://resources/characters/cast.tres")
 var pack: MarketCharacterLook
 var animated: AnimatedSprite2D
+var rig: CrewMotion
+var shadow_width := 1.0
+var contact: Texture2D
+var striding := false
 var external_state := ""
 var external_direction := "front"
 var last_calm := false
@@ -29,6 +33,7 @@ var calm := false
 var carrying := false
 
 func setup(index: int, uniform := "", wait_for_dress := false) -> void:
+	contact = load("res://resources/characters/contact.tres")
 	portrait = Sprite2D.new()
 	is_keeper = index == 0
 	portrait.offset.y = -105
@@ -68,6 +73,13 @@ func dress(id: String, group := "people") -> void:
 		apply_pack(WARDROBE.lookup(group+"/"+id))
 
 func apply_pack(look: MarketCharacterLook) -> void:
+	if look and pack == look and rig: return
+	if rig:
+		rig.free()
+		rig = null
+		animated.self_modulate = Color.WHITE
+		_set_shadow(1.0)
+	striding = false
 	pack = look if look and look.frames and look.clip("idle","front") != &"" else null
 	portrait.visible = pack == null
 	if animated: animated.visible = pack != null
@@ -89,6 +101,12 @@ func apply_pack(look: MarketCharacterLook) -> void:
 		animated.frame_changed.connect(_align_pack)
 	animated.sprite_frames = pack.frames
 	animated.scale = Vector2.ONE*89.6/(pack.source_height*pack.texture_density)
+	var role := pack.resource_path.get_file().get_basename()
+	if not pack.eight_directions and CrewMotion.LANDMARKS.has(role):
+		rig = CrewMotion.new()
+		animated.add_child(rig)
+		rig.build(role,pack)
+		rig.hide()
 	external_state = ""
 	_play_pack("idle","front")
 
@@ -100,7 +118,8 @@ func _align_pack() -> void:
 
 func _play_pack(action: String, direction: String) -> void:
 	if external_state == action and external_direction == direction and last_calm == calm: return
-	var keep_stride := action == external_state and action in ["walk","run","carry"] and animated.is_playing()
+	var keep_stride := striding and action in ["walk","run","carry"] and animated.is_playing()
+	striding = action in ["walk","run","carry"]
 	var old_frame := animated.frame
 	var old_progress := animated.frame_progress
 	external_state = action
@@ -143,10 +162,10 @@ func display_goods(goods: Array[String]) -> void:
 				parcel.scale = target_scale
 			parcel.position = Vector2(facing*(15 + floori(i/5.0)*10),-32-8*(i%5))
 
-func animate(delta: float, movement: Vector2, working := false) -> void:
+func animate(delta: float, movement: Vector2, working := false, job_pose := "work") -> void:
 	var speed := movement.length()
 	gesture_time = maxf(0,gesture_time-delta)
-	pose = "work" if working else "idle"
+	pose = job_pose if working else "idle"
 	if speed > 3: pose = "carry" if carrying else ("run" if speed > 240 else "walk")
 	if gesture_time > 0: pose = gesture_name
 	if absf(movement.x) > 3: facing = signf(movement.x)
@@ -157,6 +176,10 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 			if absf(travel.x) > 3: facing = signf(travel.x)
 			if pack.eight_directions:
 				direction = pack.projected_heading(travel,external_direction)
+			elif striding and travel.y > 0 and absf(absf(travel.x)-travel.y) < travel.length()*0.075:
+				# A sign change must still turn an actor standing on the seam.
+				if external_direction != "front":
+					direction = "left" if travel.x < 0 else "right"
 			elif travel.x > 0 and travel.y < -travel.x*0.55 and travel.y > -travel.x*1.8 and pack.frames.has_animation("walk_back_right"):
 				direction = "back_right"
 			elif absf(travel.x) > absf(travel.y):
@@ -166,7 +189,10 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 		if speed <= 3 and not working and gesture_time <= 0:
 			# A stationary carrier keeps a neutral front grip under the real inventory.
 			direction = "front" if carrying and not pack.eight_directions else direction
-		_play_pack(pose,direction)
+		# Picking up an item or finishing a sale must not freeze the legs
+		# while the actor is already walking away.
+		var travel_pose := "carry" if carrying else ("run" if speed > 240 else "walk")
+		_play_pack(travel_pose if speed > 3 else pose,direction)
 		if speed > 3 and not calm:
 			animated.speed_scale = clampf(speed/175.0,0.65,1.75)
 		else:
@@ -185,12 +211,19 @@ func animate(delta: float, movement: Vector2, working := false) -> void:
 	var moving := speed > 3
 	steps = fmod(steps+delta*(speed*0.051 if moving else (9.0 if working else 1.9)),TAU)
 	if pack:
-		# Missing action silhouettes use the same actor at its original foot anchor.
 		var pulse := 0.0 if calm else sin(steps)
 		var in_task := pose in ["scan","fill","work","pickup"]
-		animated.rotation = (0.042*pulse + 0.045) * facing if in_task and not calm else 0.0
-		animated.position.y = -absf(pulse)*1.8 if moving and not calm and not pack.eight_directions else 0.0
-		_update_parcels(-animated.position.y,animated.rotation,external_direction.begins_with("back"),animated)
+		var jointed := rig != null and not calm and (not moving or not external_direction.begins_with("back"))
+		if jointed and pose == "work" and rig.has_tool_pose: jointed = false
+		if rig:
+			if rig.visible != jointed:
+				rig.visible = jointed
+				animated.self_modulate.a = 0.0 if jointed else 1.0
+			if jointed: rig.advance(delta,speed,pose,facing,carrying,external_direction)
+			_set_shadow(rig.shadow_scale if jointed else 1.0)
+		animated.rotation = (0.042*pulse + 0.045) * facing if in_task and not moving and not calm and not jointed else 0.0
+		animated.position.y = -absf(pulse)*1.8 if moving and not calm and not jointed and not pack.eight_directions else 0.0
+		_update_parcels(-animated.position.y,animated.rotation,not jointed and external_direction.begins_with("back"),animated)
 		return
 	var gait := moving and not calm and gesture_time <= 0
 	var base_scale := 0.40
@@ -241,7 +274,17 @@ func _update_parcels(lift: float, lean: float, behind: bool, body: Node2D) -> vo
 			if behind != (parcel.get_index() < body.get_index()):
 				move_child(parcel,0 if behind else -1)
 
+func _set_shadow(width: float) -> void:
+	var next := snappedf(width,0.05)
+	if not is_equal_approx(next,shadow_width):
+		shadow_width = next
+		queue_redraw()
+
 func _draw() -> void:
+	# A single shared radial texture avoids tessellating soft rings per actor.
+	if contact:
+		var radius := Vector2(25,8.5)*shadow_width
+		draw_texture_rect(contact,Rect2(Vector2(0,1)-radius,radius*2.0),false)
+	if not is_keeper: return
 	draw_set_transform(Vector2(0,1),0,Vector2(1,0.34))
-	draw_circle(Vector2.ZERO,23,Color("#3a443036"),true,-1,true)
-	if is_keeper: draw_arc(Vector2.ZERO,28,0,TAU,36,Color("#287959"),3,true)
+	draw_arc(Vector2.ZERO,28,0,TAU,36,Color("#287959"),3,true)

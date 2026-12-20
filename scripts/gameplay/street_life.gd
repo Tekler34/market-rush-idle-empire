@@ -35,7 +35,7 @@ class Walker extends Node2D:
 
 	func _draw() -> void:
 		if not frames: return
-		draw_texture_rect(PremiumRoom.PENUMBRA,Rect2(-18,-9,37,14),false,Color(0.13,0.10,0.19,0.55))
+		draw_texture_rect(PremiumRoom.penumbra,Rect2(-18,-9,37,14),false,Color(0.13,0.10,0.19,0.55))
 		draw_texture_rect_region(frames,Rect2(-20.4,-51.14,40.8,54.4),Rect2(frame*96,row*128,96,128))
 
 var north: float
@@ -167,7 +167,7 @@ func _draw() -> void:
 		var side: float = SIZES[kind]
 		var foot := positions[i]
 		var rect := Rect2(foot-Vector2(0.5,0.65)*side,Vector2.ONE*side)
-		draw_texture_rect(PremiumRoom.PENUMBRA,Rect2(foot-Vector2(0.56,0.35)*side,Vector2(1.13,0.77)*side),false,Color(0.08,0.06,0.12,0.72))
+		draw_texture_rect(PremiumRoom.penumbra,Rect2(foot-Vector2(0.56,0.35)*side,Vector2(1.13,0.77)*side),false,Color(0.08,0.06,0.12,0.72))
 		if night>0.01:
 			var direction := PremiumRoom.VIEW.x if kind<2 else PremiumRoom.VIEW.y
 			if kind==0 or kind==3: direction = -direction

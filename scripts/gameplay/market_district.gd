@@ -42,6 +42,18 @@ var features := Node2D.new()
 var reflected := Node2D.new()
 var wall_lights := Node2D.new()
 var sun := Node2D.new()
+var fixtures: Array[ShopFixture] = []
+var ambient := Color.WHITE
+var cast := Vector2.ZERO
+var daylight := 0.0
+var steady := false
+var beam_texture: Texture2D
+var pane_count := 0
+var bulbs: Array[Sprite2D] = []
+
+func attach_fixture(fixture: ShopFixture) -> void:
+	fixtures.append(fixture)
+	fixture.illuminate(ambient,cast,night,daylight,blackout)
 
 func set_evening(enabled: bool, calm: bool) -> void:
 	evening = enabled
@@ -51,6 +63,7 @@ func set_evening(enabled: bool, calm: bool) -> void:
 
 func advance(view: Viewport, play: float, delta: float, calm: bool, low: bool) -> void:
 	seconds = fposmod(play,DAY)
+	steady = calm
 	sky_age += delta
 	if sky_age>=0.10 or delta==0:
 		discount = move_toward(discount,float(evening),sky_age*1.45) if not calm and delta>0 else float(evening)
@@ -76,33 +89,73 @@ func _light_at(time: float) -> void:
 	for bay in bays:
 		bay.self_modulate = Color.WHITE.lerp(light,0.37 if bay.near_side else 0.52)
 	traffic.modulate = Color.WHITE.lerp(light,0.22)
-	get_parent().self_modulate = floor_tint*Color("#abb4c6") if blackout else floor_tint
+	ambient = floor_tint*Color("#abb4c6") if blackout else floor_tint
+	get_parent().self_modulate = ambient
 	lights.modulate.a = night
 	wall_lights.modulate.a = 0.0 if blackout else night
 	reflected.modulate.a = 0.0 if blackout else night
-	var sunset := smoothstep(78.0,132.0,time)
-	sun.modulate = Color("#fff5cd").lerp(Color("#ffc074"),sunset)
-	sun.modulate.a = (1.0-night)*(0.34+0.28*sunset)
-	sun.position.x = lerpf(-52,26,smoothstep(0.0,160.0,time)-smoothstep(181.0,209.0,time))
+	var sunset := smoothstep(78.0,132.0,time)*(1.0-smoothstep(181.0,228.0,time))
+	var morning := 1.0-smoothstep(0,57,time)+smoothstep(210,240,time)
+	var low_sun := maxf(sunset,morning)
+	daylight = (1.0-night)*(0.58+0.42*low_sun)
+	sun.modulate = Color("#fffce2").lerp(Color("#fff1ad"),sunset)
+	sun.modulate.a = daylight
+	cast = Vector2(-8,10) if steady else Vector2(-9-18*morning,8+20*sunset+6*morning)*daylight
+	for bulb in bulbs:
+		bulb.get_parent().self_modulate = Color("#6b6b83") if blackout else Color.WHITE
+		bulb.visible = wall_lights.modulate.a>0.01
+		bulb.modulate.a = wall_lights.modulate.a
+	for fixture in fixtures:
+		fixture.illuminate(ambient,cast,night,daylight,blackout)
 	sun.visible = sun.modulate.a>0.01
 	lights.visible = night>0.01
 	reflected.visible = reflected.modulate.a>0.01
 	wall_lights.visible = wall_lights.modulate.a>0.01
 
+func hang(lamp: Sprite2D) -> void:
+	_ensure_glow()
+	var bulb := Sprite2D.new()
+	bulbs.append(bulb)
+	bulb.texture = glow
+	bulb.position.y = 47
+	bulb.scale = Vector2(1.65,1.25)
+	bulb.modulate.a = wall_lights.modulate.a
+	bulb.visible = bulb.modulate.a>0.01
+	lamp.add_child(bulb)
+
+static func _beam_mask() -> Texture2D:
+	# One 4 KiB luminance/alpha ramp per store. The two edges diffuse as
+	# light travels away from the sill. Only runs after entering gameplay.
+	var ramp := Image.create(32,64,false,Image.FORMAT_LA8)
+	for y in range(64):
+		var t := y/63.0
+		var fade := (1.0-smoothstep(0.02,1.0,t))*smoothstep(0,0.08,t)
+		for x in range(32):
+			var edge := minf(x,31-x)/31.0
+			ramp.set_pixel(x,y,Color(1,1,1,0.48*fade*smoothstep(0,0.075+0.32*t,edge)))
+	return ImageTexture.create_from_image(ramp)
+
 func _sunlight() -> void:
-	# Feather the far end of each window reflection. No off-screen light buffer.
-	var bright := Color(1,1,1,0.46)
-	var far := Color(1,1,1,0)
-	var colors := PackedColorArray([bright,bright,far,far])
-	for wing in count:
-		if DepartmentLayout.adjacent(wing,Vector2i.UP,count): continue
-		var start := DepartmentLayout.origin(wing)
-		for pane in [1,2,3]:
-			for x in [0,59]:
-				var a := start+Vector2(pane*189+x+34,4)
-				var b := a+Vector2(51,0)
-				var ray := Vector2(-108,279)
-				sun.draw_polygon(PackedVector2Array([a,b,b+ray,a+ray]),colors)
+	# The two panes occupy source x=34..72 and 80..120 on the 160 px wall.
+	# Trace only actual outside windows. End the rays before the opposite wall.
+	if not beam_texture: beam_texture = _beam_mask()
+	pane_count = 0
+	for bay in bays:
+		if bay.near_side or bay.kind=="dock": continue
+		var edge := bay.ground_end-bay.ground_start
+		var side := edge.y>0
+		var ray := Vector2(-362,103) if side else Vector2(-134,376)
+		for fraction: float in [0.215,0.505]:
+			var a := bay.ground_start+edge*fraction
+			var b := a+edge*0.243
+			var reach := ray
+			if side:
+				reach.y = minf(reach.y,DepartmentLayout.CELL.y-fposmod(b.y,DepartmentLayout.CELL.y)-4)
+			else:
+				reach.x = maxf(reach.x,-fposmod(a.x,DepartmentLayout.CELL.x)+4)
+			sun.draw_set_transform_matrix(Transform2D(b-a,reach,a))
+			sun.draw_texture_rect(beam_texture,Rect2(0,0,1,1),false)
+			pane_count += 1
 
 func _pools() -> void:
 	for wing in count:
@@ -123,6 +176,13 @@ func _warm_windows() -> void:
 	var inv := PremiumRoom.VIEW.affine_inverse()
 	for bay in bays:
 		if bay.near_side or bay.kind=="dock": continue
+		# Window glass is drawn in the wall's sloped basis. Leave the muntin,
+		# department name and sill free of additive light.
+		wall_lights.draw_set_transform_matrix(bay.transform)
+		for fraction: float in [0.215,0.505]:
+			var x: float = bay.span*fraction
+			wall_lights.draw_rect(Rect2(x,-73,bay.span*0.235,14),Color("#ffdc77c0"))
+			wall_lights.draw_line(Vector2(x+4,-61),Vector2(x+14,-72),Color("#fffce9bd"),3,true)
 		var point := bay.transform*Vector2(14,-56)
 		wall_lights.draw_set_transform_matrix(Transform2D(inv.x,inv.y,point))
 		wall_lights.draw_texture_rect(glow,Rect2(-33,-45,66,90),false,Color(1,0.96,0.72,0.98))
@@ -131,7 +191,7 @@ func _warm_windows() -> void:
 		wall_lights.draw_set_transform_matrix(Transform2D(inv.x,inv.y,center))
 		wall_lights.draw_texture_rect(glow,Rect2(-55,-130,110,104),false,Color(1,0.97,0.82,0.64))
 
-func _lamp(feet: Vector2, height: float, width: float) -> void:
+func _ensure_glow() -> void:
 	if not glow:
 		glow = GradientTexture2D.new()
 		glow.width = 96
@@ -142,6 +202,9 @@ func _lamp(feet: Vector2, height: float, width: float) -> void:
 		glow.gradient = Gradient.new()
 		glow.gradient.offsets = PackedFloat32Array([0,0.18,0.55,1])
 		glow.gradient.colors = PackedColorArray([Color("#fffcd8ed"),Color("#ffe478ae"),Color("#ffa8283d"),Color("#ff9c1600")])
+
+func _lamp(feet: Vector2, height: float, width: float) -> void:
+	_ensure_glow()
 	var halo := Sprite2D.new()
 	halo.texture = glow
 	var transform_back := PremiumRoom.VIEW.affine_inverse()
@@ -294,7 +357,7 @@ func _prop(id: String, feet: Vector2, width: float) -> void:
 	sprite.transform = Transform2D(inverse.x,inverse.y,feet)
 	if width >= 40:
 		var shadow := Sprite2D.new()
-		shadow.texture = PremiumRoom.PENUMBRA
+		shadow.texture = PremiumRoom.penumbra
 		shadow.position = feet + Vector2(5,-10)
 		shadow.scale = Vector2(width*1.18,width*0.52)/shadow.texture.get_size()
 		shadow.modulate = Color(0.14,0.16,0.11,0.38)

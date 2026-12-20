@@ -1,3 +1,18 @@
+# v0.4.25-beta · Light across a trading day
+
+[Eight-second lighting cycle](visual/light-0425/day.mp4) · [Noon](visual/light-0425/noon.webp) · [Sunset](visual/light-0425/sunset.webp) · [Power outage](visual/light-0425/outage.webp) · [Low quality, final wing](visual/light-0425/frozen.webp) · [Low quality, all wings](visual/light-0425/overview.webp)
+
+| Time | 0.4.24 | 0.4.25 |
+| --- | --- | --- |
+| 07:00 | ![Previous morning](visual/light-0425/before-morning.webp) | ![Soft window light](visual/light-0425/morning.webp) |
+| 01:00 | ![Previous night](visual/light-0425/before-night.webp) | ![Cabinet and pendant lighting](visual/light-0425/night.webp) |
+
+**First pass.** Under the existing clock the road changed color but the cases stayed equally bright. Tracing the real windows along the north and east edges added depth. The first beams looked hard at 07:00. Long contact shadows covered the patterns below the milk and bread shelves. Night cabinet light was readable but the pendant still looked unlit.
+
+**Second pass.** Softened the edges from sill to floor, reduced the shadow reach and opacity and placed a small warm halo at each exposed pendant. Removed fixed floor highlights that survived interior wall removal. Checked the register, shelf counters and the third-person view at phone width. During the outage active lighting goes out and stock remains readable. Some painted highlights remain in the original textures, including the bakery bulbs. These are stylized reflections and directional contact shadows. They do not simulate reflections of moving shoppers or per-pixel obstruction by furniture.
+
+**Capture method.** The [harness](../tools/light_capture.gd) uses a fixed seed and an empty save prefix. It sets example balances, fills stock and samples the same shop and clock positions in both builds. All nine 1080 × 1920 lossless WebPs matched the original RGBA hashes. The 720 × 1280 H.264 video advances only the shop clock by one in-game tick per output frame, from 06:00 to 05:54, while the simulation takes two 60 Hz steps. The 240-frame, 30 fps clip decoded successfully. The usual four-minute day remains intact in the game. Owner review is pending.
+
 # v0.4.24-beta · Visual review of the supermarket floor
 
 | Same opening shop, 0.4.23 | 0.4.24 |

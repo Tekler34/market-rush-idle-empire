@@ -3,7 +3,7 @@ extends Sprite2D
 
 ## The rear, real units and front lip share one parent. Keeping the units
 ## separate also provides the exact departure point for a rack transfer.
-const ART := preload("res://assets/premium/decorations/basket_hand.png")
+const ART := "res://assets/premium/decorations/basket_hand.png"
 const CENTER := Vector2(52,46)
 const FLIGHT := 0.21
 # Use an exact sentinel. The packed ages are single-precision even on PC.
@@ -22,7 +22,7 @@ var ages := PackedFloat32Array()
 
 func build(items: Array[Sprite2D]) -> void:
 	parcels = items
-	texture = ART
+	texture = load(ART) as Texture2D
 	centered = false
 	offset = -CENTER
 	# Trace the near edge of basket_hand.png. Goods sit behind this rim.
@@ -30,7 +30,7 @@ func build(items: Array[Sprite2D]) -> void:
 		Vector2(65,54),Vector2(98,33),Vector2(103,34),Vector2(103,98),Vector2(1,98)])
 	rim.polygon = Transform2D(0.0,-CENTER)*edge
 	rim.uv = edge
-	rim.texture = ART
+	rim.texture = texture
 	get_parent().add_child(rim)
 
 func arrange(amount: int, rear: bool) -> void:

@@ -23,7 +23,11 @@ var revealing: Tween
 var overview := false
 var magnification := 1.0
 var zoom_now := 1.0
-const PENUMBRA := preload("res://assets/premium/floors/penumbra.png")
+const SHADOW_PATH := "res://assets/premium/floors/penumbra.png"
+static var penumbra: Texture2D:
+	get:
+		if not penumbra: penumbra = load(SHADOW_PATH) as Texture2D
+		return penumbra
 var occlusion_timer := 0.0
 var floor_labels: Array[Panel] = []
 var last_overview := false
@@ -63,8 +67,6 @@ func _draw() -> void:
 			var place := layout.queue(i,j)-start
 			var side := 1 if i == 4 else -1
 			draw_polyline(PackedVector2Array([place+Vector2(side*6,-10),place+Vector2(-side*4,0),place+Vector2(side*6,10)]),Color("#f8efca"),3.4,true)
-		for pane in [1,3,6]:
-			draw_texture_rect(PENUMBRA,Rect2(pane*85-49,76,197,205),false,Color(1.0,0.94,0.77,0.36))
 
 func reveal(index: int) -> void:
 	if revealing: revealing.kill()
@@ -78,9 +80,9 @@ func _reveal_fraction(value: float) -> void:
 
 func ground_shadow(feet: Vector2, width: float, depth_size: float) -> Sprite2D:
 	var shadow := Sprite2D.new()
-	shadow.texture = PENUMBRA
+	shadow.texture = penumbra
 	shadow.position = feet + Vector2(6,-21)
-	shadow.scale = Vector2(width,depth_size)/PENUMBRA.get_size()
+	shadow.scale = Vector2(width,depth_size)/shadow.texture.get_size()
 	shadow.modulate = Color(0.19,0.12,0.07,0.36)
 	shadow.z_as_relative = false
 	shadow.z_index = -25
@@ -108,6 +110,7 @@ func furnish(actors: Node2D, wing := 0, restored_count := 1) -> void:
 	pendant.scale = Vector2.ONE*0.47
 	pendant.position.y = -88
 	mount(pendant,support)
+	district.hang(pendant)
 	pendants.append(support)
 	for index in range(sections):
 		pendants[index].visible = not DepartmentLayout.adjacent(index,Vector2i.UP,sections)

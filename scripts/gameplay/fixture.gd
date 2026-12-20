@@ -8,6 +8,7 @@ var caption := Label.new()
 var plate := Panel.new()
 var art: Sprite2D
 var ground_shade: Sprite2D
+var light: CabinetLight
 var highlighted := false
 var editing := false:
 	set(value):
@@ -47,6 +48,9 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	add_child(visual)
 	lane = DepartmentLayout.department(at)
 	_build_art(ledger)
+	if kind==Kind.TILL or (display and display.cabinet in ["bakery","cooler","freezer","electronics"]):
+		light = CabinetLight.new()
+		light.mount(self)
 	plate.size = Vector2(90,33)
 	if not normal_plate:
 		normal_plate = ManagementSheet.slab("#163766","#ffda6b",15,4)
@@ -128,6 +132,19 @@ func _build_art(ledger: StoreLedger) -> void:
 		receiving_tray.scale = Vector2.ONE * 49.0 / receiving_tray.texture.get_width()
 		receiving_tray.position = Vector2(-8,-34)
 		visual.add_child(receiving_tray)
+
+## Tint only the casing. Inventory, signs and guidance retain their own contrast.
+func illuminate(ambient: Color, cast: Vector2, night: float, daylight: float, blackout: bool) -> void:
+	inlay.self_modulate = ambient
+	var shell := display.rack if display else art
+	shell.self_modulate = Color.WHITE.lerp(ambient,0.68 if light and not blackout else 0.92)
+	if light: light.expose(night,daylight,blackout)
+	# Offset expands the existing feathered footprint away from the window.
+	# Keep the actual anchor free for the floor planner and committed moves.
+	var reach := cast * (0.62 if kind==Kind.TILL else 1.0)
+	ground_shade.scale = (Vector2(193,101)+reach.abs()*1.55)/ground_shade.texture.get_size()
+	ground_shade.offset = reach/ground_shade.scale
+	ground_shade.modulate = Color(0.22,0.13,0.17,0.38+daylight*0.105)
 
 func _label_shelf(ledger: StoreLedger) -> void:
 	var title := tr("p_"+product)

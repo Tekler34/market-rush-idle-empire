@@ -1,3 +1,17 @@
+# v0.4.25-beta · Light across a trading day
+
+## 20 December 2026 · Manual build
+
+The existing trading clock now lights the two panes in each exposed rear and right window, changes the floor and fixture tints and softens contact shadows. Pendants, bakery bulbs, refrigerator reflections, freezer rails, electronics and register screens respond to night and outages. Reduced motion keeps the shadow offset fixed. Player movement, stock, the ten customer types, stage limits, pricing, schema 4 and the event rules are unchanged.
+
+**Changes.** Added `scripts/gameplay/cabinet_light.gd` and updated `market_district`, `premium_room`, `fixture`, `shop_world`, `street_life` and `carry_basket`. Updated version metadata, `tests/light.gd`, `tools/light_capture.gd`, `tools/neighborhood_benchmark.gd`, README and architecture, asset, roadmap and QA notes. [Day cycle and before/after](VISUAL_QA.md) · [Performance](MEMORY_OPTIMIZATION.md) · [31 suites and Android startup observations](QA.md).
+
+**Checks.** Godot import passed. 10,794 automated checks passed, zero failures. The MRCompare emulator retained the installed shop in airplane mode, starting at level 3 with 466 coins. A four-loaf transfer and four sales moved the shop to level 4 and 486 coins. The later 490-coin balance persisted across a forced restart.
+
+**Local preview.** `market-rush-v0.4.25-beta.apk` is 85,488,823 bytes. The export, installed package and Desktop copy matched SHA-256 `A9CF0E760DF1D63650F24DC343F4E6564EA0C53D9C1BF36BACE61B0D6CE632D4`. No APK in Git. No release or merge.
+
+**Open.** Android can still terminate the process during a high-pressure emulator boot, including before Godot logs its version. Cached shader warnings, hardware checks, iOS and owner review remain open. The next requested development step would be 0.4.26 HUD spacing and secondary goals. No automation is scheduled.
+
 # v0.4.24-beta · Department finishes
 
 ## 20 December 2026 · Manual build

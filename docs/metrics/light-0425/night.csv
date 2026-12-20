@@ -1,0 +1,5 @@
+kind,quality,batch,phase,frames,median_ms,p95_ms,peak_calls,peak_objects,peak_primitives,peak_buffer_bytes,static_bytes,texture_bytes
+profile,standard,4096,follow,240,16.656,17.117,524,3499,12859,2414856,58952456,49398432
+profile,standard,4096,overview,120,16.669,17.491,917,6946,15094,4005678,59361676,50186778
+profile,low,4096,follow,240,33.340,34.282,523,3497,12342,2414856,59152588,49867524
+profile,low,4096,overview,120,33.376,34.136,942,7001,15815,4008312,59568298,50681512

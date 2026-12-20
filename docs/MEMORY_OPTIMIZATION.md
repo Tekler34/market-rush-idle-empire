@@ -1,3 +1,20 @@
+# v0.4.25 · Window and cabinet lighting, 20 December 2026
+
+[Daytime benchmark](metrics/light-0425/stress.csv) · [Night benchmark](metrics/light-0425/night.csv) · [0.4.24 reference](metrics/bays-0424/stress.csv)
+
+Windows, RTX 4060 Ti, Godot 4.5.1 Compatibility at 720 × 1600, item buffer 4096. Four independent runs of `tools/neighborhood_benchmark.gd` without fixed FPS, each with five departments, four employees, 13 customers and Black Friday. Pass `-- --low` for low mode. Adding `--after-dark` to the user arguments sets the clock to tick 184 and samples the two camera modes in full night lighting.
+
+| Mode | Frames | Day median / p95 ms | Night median / p95 ms | Peak calls day / night |
+| --- | ---: | ---: | ---: | ---: |
+| Standard follow | 240 | 16.658 / 17.157 | 16.656 / 17.117 | 419 / 524 |
+| Standard overview | 120 | 16.674 / 17.403 | 16.669 / 17.491 | 793 / 917 |
+| Low follow | 240 | 33.323 / 34.428 | 33.340 / 34.282 | 420 / 523 |
+| Low overview | 120 | 33.337 / 34.267 | 33.376 / 34.136 | 818 / 942 |
+
+Standard daylight follow texture memory grew 5,462 bytes to 48,879,610. Static memory grew 701,884 bytes. Peak draw calls fell from 425 to 419 in that view but grew from 772 to 793 in overview. Night adds lamp and spill draws to the existing street lighting. The highest count was 942 in low overview. These capped desktop samples cannot establish mobile headroom.
+
+Only the visible shop needs the 32 × 64 LA8 beam mask. Its 4 KiB base image is shared across windows, with a soft lateral ramp and a distance fade. The lighting uses cached draw commands, the existing 10 Hz sky update, lamp gradient and shadow texture. No per-fixture processing clocks or extra render targets. Both tiers retain full-size art. The main menu now defers two previously preloaded gameplay textures. See [device observations](QA.md) for the separate cold-boot memory issue.
+
 # v0.4.24 · Department materials, 20 December 2026
 
 [Five-wing benchmark](metrics/bays-0424/stress.csv) · [Previous run](metrics/parcels-0423/stress.csv) · [MRCompare KiB samples](metrics/bays-0424/android-kib.csv)

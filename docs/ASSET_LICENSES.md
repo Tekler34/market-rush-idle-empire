@@ -1,3 +1,7 @@
+# Shop lighting · v0.4.25-beta
+
+The [cabinet lighting](../scripts/gameplay/cabinet_light.gd) uses original hand-positioned highlights in each cabinet's source coordinates. The [district](../scripts/gameplay/market_district.gd) creates a small luminance/alpha window mask mathematically. Lamps use the existing street gradient. The light pools, shadows and basket retain the original in-project textures and attribution. No external images, models or audio were added. [Screens and film](visual/light-0425/) are rendered game captures from the isolated QA scene.
+
 # Department finishes · v0.4.24-beta
 
 [Bay artwork](../assets/premium/interior/bays.png) is original project artwork baked by [bake_bays.gd](../tools/bake_bays.gd) with Godot 4.5.1. Rebuild with `godot --headless --script res://tools/bake_bays.gd` followed by `godot --headless --import`. Each of the ten cells holds a ground inset plus a sign or hardware. The cooler emblems depict a milk bottle, egg, droplet and citrus slice. Sign text uses the existing localized names and each crest reuses the corresponding catalog icon. No external artwork or fonts were added. The [review frames](visual/bays-0424/) are runtime captures.

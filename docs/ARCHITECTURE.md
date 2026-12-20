@@ -1,5 +1,13 @@
 # Architecture
 
+## v0.4.25-beta · Local lighting
+
+`MarketDistrict` drives fixtures from the same 240-second clock and discount blend that light the street. Each outer rear or right window maps two strips of a shared 32 × 64 mask to the projected ground. Rebuilding the perimeter redraws these strips. Shifting the sun changes the tint and contact shadows. Reduced motion fixes the shadow offset. A pendant shares the street gradient and inherits its existing support's visibility.
+
+`ShopWorld` attaches a fixture after assigning its contact shadow. An illuminated cabinet owns a `CabinetLight` under its housing and a projected spill under its upright visual. The existing room projection, layout editor and actor depth order apply. The housing texture change signal realigns the lamps on a bakery upgrade. Labels, merchandise and carried units stay outside the casing tint. Powered glows switch off in outages. The existing exterior lights remain independent.
+
+No new save fields, render targets, shader programs or continuous animation callbacks. The storefront defers the shadow and hand-basket textures. The desktop test harness uses a temporary in-memory store and never writes to the player's ledger.
+
 ## v0.4.21-beta · Local visit history
 
 `StoreLedger.visits` owns a `VisitBook`. Each of the ten existing personalities has two stable local identity slots, such as `regular/1` and `regular/2`. The slots are independent of pooled actor indices and transient ticket numbers. They carry no device, account or player identifiers. This is a limit on saved profiles only. Live shopper limits remain 5, 7, 9, 11 and 13.

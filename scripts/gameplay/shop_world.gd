@@ -99,6 +99,7 @@ func _fixture(kind: ShopFixture.Kind, id: String, at: Vector2) -> ShopFixture:
 	fixture.configure(kind, id, at, ledger)
 	room.mount(fixture.visual,fixture)
 	fixture.ground_shade = room.ground_shadow(at,185,90)
+	room.district.attach_fixture(fixture)
 	fixture.plate.set_meta("fixture",fixture)
 	room.floor_labels.append(fixture.plate)
 	fixture.plate.visible = not room.overview

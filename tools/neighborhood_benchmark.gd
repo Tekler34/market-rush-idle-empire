@@ -2,6 +2,7 @@ extends SceneTree
 
 ## Graphical, isolated profile. No user saves or wall-clock offline grants.
 ## Run without --fixed-fps to measure frame intervals. Pass -- --low for Low.
+## Add --after-dark to sample the same two cameras under cabinet lighting.
 var game: Control
 var world: ShopWorld
 var quality := "standard"
@@ -57,6 +58,8 @@ func run() -> void:
 	s.units_sold = 500
 	s.xp = 500
 	s.language = "tr"
+	var after_dark := "--after-dark" in OS.get_cmdline_user_args()
+	if after_dark: s.book.counts.playtime = 184
 	s.style.values.quality = quality
 	root.add_child(game)
 	for i in range(1, 5):
@@ -82,6 +85,11 @@ func run() -> void:
 	await sample("follow", 240)
 	game._toggle_camera()
 	await sample("overview", 120)
+	if after_dark:
+		assert(world.room.district.night==1)
+		assert(await preload("res://tests/fixtures/shop_teardown.gd").release(self,game))
+		quit()
+		return
 	# Freeze during the initial menu chain. Closing resumes real gameplay.
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	for i in range(3):

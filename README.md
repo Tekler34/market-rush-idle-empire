@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.25-beta · Window light and illuminated cabinets
+
+Watch daylight fall through the outer windows, then look for the bakery's amber glow and blue reflections around the milk cooler. Moving the fixtures moves their lighting. Reduced motion keeps each shadow in place.
+
+[Eight-second clock preview](docs/visual/light-0425/day.mp4) · [Morning and night comparisons](docs/VISUAL_QA.md) · [Test runs](docs/metrics/light-0425/release-tests.csv) · [Android startup findings](docs/QA.md)
+
 ## v0.4.24-beta · Department finishes
 
 Look for the citrus slice over juice, the wave pattern under drinks and the yellow stripes at receiving. Moving a fixture in the planner moves its finish too. The numbers still report live stock.

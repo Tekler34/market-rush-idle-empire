@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.24-beta · Department finishes
+
+Look for the citrus slice over juice, the wave pattern under drinks and the yellow stripes at receiving. Moving a fixture in the planner moves its finish too. The numbers still report live stock.
+
+[Compare the opening shop](docs/VISUAL_QA.md) · [All five departments](docs/visual/bays-0424/) · [Test results](docs/metrics/bays-0424/release-tests.csv) · [Memory and frame times](docs/MEMORY_OPTIMIZATION.md)
+
 ## v0.4.23-beta · From receiving to checkout
 
 The red hand basket follows the carrier. Watch a stocker unload a batch, then watch the same products move over the scanner. The belt follows the register's service clock and stops when unattended. Reduced motion keeps the goods in place.

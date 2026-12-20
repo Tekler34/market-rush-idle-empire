@@ -1,3 +1,13 @@
+# v0.4.24-beta · Manual Android and rendering checks
+
+Godot 4.5.1 stable import and [30 suites](metrics/bays-0424/release-tests.csv) passed. The prior 10,297 checks were retained, [bays](../tests/bays.gd) adds 284 and the planner adds three. Total 10,584. The shift completed 246.8 simulated seconds without failure. First sale at 11.57 s in the shift and 11.03 s with three taps. Use the listed renderer and clock per suite. The new command is `godot --headless --fixed-fps 60 --script res://tests/bays.gd`. To capture the review, set `MARKET_CAPTURE_DIR` and run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tools/bay_capture.gd`.
+
+**Android package.** 4.5.1 release engine via local debug export, version 0.4.24 (24), package `org.marketrush.idleempire`, arm64-v8a and x86_64. Verified v2 and v3 signatures, same signing identity as 0.4.23, compiled script and imported sheet in the APK, both translations, vibration permission only. Updated in place with `install -r` on MRCompare after checking the installed 0.4.23 hash. The exported file, installed base and Desktop copy match the hash in [progress](PROGRESS.md).
+
+**Observed in airplane mode.** API 37 x86_64, 2 GB RAM, host graphics, 720 × 1280. The [saved game](visual/bays-0424/android-entry.webp) opened with 434 coins, four milk units and level 3. Taps [filled the cooler](visual/bays-0424/stocking.webp) and [served customers](visual/bays-0424/payment.webp). Four discounted milk units paid 7 each. Home, force-stop and three consecutive launches [retained 462 coins](visual/bays-0424/restart-1.webp) until the [night discount finished](visual/bays-0424/restart-3.webp) and the balance reached 466. No physical device or iOS run.
+
+**Open cold-start failure.** Two of seven launch attempts ended before the title. Android exit history reported LOW_MEMORY at 187 MB RSS on first launch after update. Rebooting MRCompare and launching at 20.17 s uptime reproduced the kill at 184 MB RSS. Retrying at 44.89 s reached the title, then [the same level and 466 coins](visual/bays-0424/settled-shop.webp). Timing is observational. No comparison with the prior build under identical boot pressure was run. The title defers building the store. No evidence isolates the cause to any single texture. Shader cache recompilation warnings persist. [Memory observations](MEMORY_OPTIMIZATION.md).
+
 # QA
 
 ## v0.4.23-beta · Baskets, rack transfers and checkout

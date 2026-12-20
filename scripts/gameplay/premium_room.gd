@@ -47,25 +47,7 @@ func _draw() -> void:
 		if finish == "garden": tint *= Color("#edf6e0")
 		if finish == "luxury": tint *= Color("#fff2d0")
 		draw_texture_rect(ceramic,Rect2(Vector2.ZERO,DepartmentLayout.CELL),true,tint)
-		# An inset wood band connects receiving stations. The colored tile strip marks the tills.
-		var service_depth := 545 if i == 2 else 433
-		draw_texture_rect(boards,Rect2(25,78,201,service_depth),true,Color("#ffe7c1"))
-		draw_line(Vector2(226,78),Vector2(226,78+service_depth),Color("#ac744c"),4,true)
-		draw_line(Vector2(232,78),Vector2(232,78+service_depth),Color("#fff9da"),4,true)
-		for slot in range(ShopRules.WINGS[i].size()):
-			var product: String = ShopRules.WINGS[i][slot]
-			var anchor := layout.at(ShopLayout.RACK+product)-start
-			if layout.changes.has(ShopLayout.DOCK+product):
-				var dock := layout.at(ShopLayout.DOCK+product)-start
-				draw_texture_rect(boards,Rect2(dock-Vector2(96,85),Vector2(192,130)),true,Color("#ffe7c1"))
-			var warm := product in ["bread","fruit","vegetables","coffee","chocolate"]
-			var patch := Rect2(anchor-Vector2(116,86),Vector2(232,145))
-			draw_texture_rect(boards if warm else ceramic,patch,true,Color("#ffedcd") if warm else Color("#c5e7f8"))
-			draw_line(patch.position+Vector2(0,patch.size.y),patch.end,Color("#bb8953") if warm else Color("#89b7bb"),3,true)
 		draw_texture_rect(ceramic,Rect2(0,712,DepartmentLayout.CELL.x,194),true,tint.lightened(0.24))
-		var lane := layout.head(i)-start
-		var left := clampf(lane.x-122,26,DepartmentLayout.CELL.x-247)
-		draw_texture_rect(pavement,Rect2(left,lane.y-124,221,119),true,Color("#eadfd3"))
 		if i == 0:
 			draw_texture_rect(boards,Rect2(122,DepartmentLayout.CELL.y-87,130,80),true)
 		if i == reveal_index and reveal_progress < 1.0:

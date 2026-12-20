@@ -1,3 +1,20 @@
+# v0.4.24 · Department materials, 20 December 2026
+
+[Five-wing benchmark](metrics/bays-0424/stress.csv) · [Previous run](metrics/parcels-0423/stress.csv) · [MRCompare KiB samples](metrics/bays-0424/android-kib.csv)
+
+Windows, RTX 4060 Ti, Godot 4.5.1 Compatibility at 720 × 1600, item buffer 4096. One pass per tier of `tools/neighborhood_benchmark.gd` with four employees, 13 customers and Black Friday. No fixed simulation clock in these runs.
+
+| Mode | Frames | Median ms | p95 ms | Peak calls | Prior peak |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Standard follow | 240 | 16.661 | 17.048 | 425 | 449 |
+| Standard overview | 120 | 16.675 | 17.402 | 772 | 773 |
+| Low follow | 240 | 33.340 | 34.362 | 426 | 450 |
+| Low overview | 120 | 33.356 | 34.225 | 797 | 798 |
+
+Standard follow texture bytes grew from 47,428,242 to 48,874,148 (+1.38 MiB). The 1040 × 344 shared sheet occupies 1,431,040 RGBA bytes without mipmaps. It loads when fixtures are created. The title defers the floor. Static regions use the renderer's normal culling and no new process callback, material shader or viewport. Both tiers keep the same drawings. The old floor patches and receiving strip were retired.
+
+Android API 37 x86_64, 2,013,508 KiB reported RAM, MRCompare at 720 × 1280. Android killed the first launch for low memory with 187 MB RSS reported in process exit history. For the next launch, median total PSS of three samples was 109.75 MiB on the title, 118.68 in the shop and 128.62 after play. The latter two had more than 20 MiB swap PSS. The three later starts measured 147.21, 148.28 and 150.21 MiB in the shop. Pressure and swap varied between runs. These figures do not establish a memory saving over 0.4.23 or predict physical phone FPS. See [Android checks](QA.md).
+
 # v0.4.23 · Product handling, 15 December 2026
 
 The basket reuses the existing art with two texture draws plus visible units. Units come from each avatar's reusable pool. Hidden sprites relinquish their texture, and the memory warning hook also releases cached product references. A moving product occupies its actual rack facing. Each rack stops its animation clock after the last landing. Each belt draws from borrowed textures and clears them with its ticket. No additional image sheet or viewport.

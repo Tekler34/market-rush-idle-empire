@@ -1,3 +1,17 @@
+# v0.4.24-beta · Visual review of the supermarket floor
+
+| Same opening shop, 0.4.23 | 0.4.24 |
+| --- | --- |
+| ![Old floors](visual/bays-0424/before.webp) | ![Current floor and cooler](visual/bays-0424/opening.webp) |
+
+[1 · Bakery and dairy](visual/bays-0424/bay-1.webp) · [2 · Produce and eggs](visual/bays-0424/bay-2.webp) · [3 · Vegetables, water and chocolate](visual/bays-0424/bay-3.webp) · [4 · Juice and coffee](visual/bays-0424/bay-4.webp) · [5 · Frozen and electronics](visual/bays-0424/bay-5.webp) · [English](visual/bays-0424/produce-en.webp) · [Overview](visual/bays-0424/overview.webp)
+
+First pass. The old warm and cool floor rectangles made milk, eggs, juice and water hard to tell apart. The first cut added illustrated product strips, ten materials and a separate mat at each receiving station. A 214 × 140 mat at the third till overlapped the chocolate display. The four refrigerator tops still shared a snowflake.
+
+Second pass. The third checkout and chocolate mats now have 9.5 ground units of clearance. Narrower receiving plates stay clear of the wall edge. The four refrigerator tops show their own enamel symbols. Number plaques and a small carton motif distinguish checkout and receiving. A final spacing check moved the cooler stock warning beyond the emblem, including when two-digit counts appear. Overview hides the printed signs and keeps the floor patterns. The long Turkish frozen-food name fits but reads small at overview distances.
+
+These are 1080 × 1920 Compatibility captures, with the same initial seed and camera on both opening frames. The [capture script](../tools/bay_capture.gd) uses no save file. After opening, it supplies test funds and experience, buys licenses, fills stock and moves the camera through the five departments. The last overview includes employees. All nine lossless WebP conversions matched their source RGBA hashes. Owner review remains open.
+
 # v0.4.23-beta · Product handling
 
 [Gameplay film](visual/parcels-0423/transfer.mp4) · [Pickup](visual/parcels-0423/pickup.webp) · [Owner stocking](visual/parcels-0423/shelf.webp) · [Employee unloading](visual/parcels-0423/unload.webp)

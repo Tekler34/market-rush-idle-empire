@@ -24,14 +24,11 @@ var plate_text := ""
 var scarce := false
 static var urgent_plate: StyleBoxFlat
 static var normal_plate: StyleBoxFlat
+var inlay: Sprite2D
 var category_sign: Label
 var lane_sign: Label
 var receiving_tray: Sprite2D
 var delivery_icon: Sprite2D
-const FINISH := {
-	"bread":"gold", "fruit":"green", "vegetables":"green", "chocolate":"purple",
-	"coffee":"gold", "juice":"teal", "electronics":"teal"
-}
 const FOOTPRINT := Rect2(-80, -68, 160, 72)
 const APPROACH := Vector2(0, 39)
 
@@ -68,23 +65,16 @@ func configure(type: Kind, id: String, at: Vector2, ledger: StoreLedger) -> void
 	refresh(ledger)
 
 func _build_art(ledger: StoreLedger) -> void:
+	var style := BayFinish.Style.LANE if kind==Kind.TILL else BayFinish.Style.DOCK
+	if kind==Kind.SHELF: style = BayFinish.PRODUCTS[product]
+	inlay = BayFinish.inlay(style)
+	visual.add_child(inlay)
 	if kind == Kind.SHELF:
 		display = StockDisplay.new()
 		visual.add_child(display)
 		display.configure(product, ledger.catalog)
-		# Mount the printed strip on the leading edge, clear of the stock slots.
-		category_sign = Label.new()
-		var finish: String = FINISH.get(product,"blue")
-		category_sign.add_theme_stylebox_override("normal",ManagementSheet.surface("header_"+finish,16))
-		category_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		category_sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		category_sign.add_theme_font_override("font",ManagementSheet.heavy_font())
-		category_sign.add_theme_color_override("font_outline_color",Color("#43291c"))
-		category_sign.add_theme_constant_override("outline_size",3)
-		category_sign.position = Vector2(-43,-23)
-		category_sign.rotation = -0.22
-		category_sign.scale = Vector2.ONE * 0.565
-		category_sign.size = Vector2(185,40)
+		if product in BayFinish.FRIDGES: display.add_child(BayFinish.crown(product))
+		category_sign = BayFinish.nameplate(style,ledger.catalog.products[product].icon)
 		visual.add_child(category_sign)
 		return
 	art = Sprite2D.new()
@@ -113,11 +103,16 @@ func _build_art(ledger: StoreLedger) -> void:
 		lane_sign.add_theme_font_size_override("font_size",18)
 		lane_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lane_sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lane_sign.add_theme_stylebox_override("normal",ManagementSheet.slab("#15375f","#ffd16b",10,3))
+		var number_plate := BayFinish.fitting(BayFinish.Style.LANE,0,75,Vector2(18.5,14.5),0.57)
+		number_plate.show_behind_parent = true
+		lane_sign.add_child(number_plate)
 		lane_sign.position = Vector2(-18,-50)
 		lane_sign.size = Vector2(37,29)
 		visual.add_child(lane_sign)
 	if kind == Kind.DELIVERY:
+		var dock_tag := BayFinish.fitting(BayFinish.Style.LANE,79,124,Vector2(0,-9),0.39)
+		dock_tag.rotation = -0.13
+		visual.add_child(dock_tag)
 		var carton := Sprite2D.new()
 		carton.texture = load(ledger.catalog.products[product].crate) as Texture2D
 		carton.scale = Vector2.ONE * 45.0 / carton.texture.get_width()
@@ -140,7 +135,7 @@ func _label_shelf(ledger: StoreLedger) -> void:
 		category_sign.text = title
 		var font := category_sign.get_theme_font("font")
 		var width := font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,24).x
-		category_sign.add_theme_font_size_override("font_size",mini(24,floori(24.0*168/maxf(1,width))))
+		category_sign.add_theme_font_size_override("font_size",mini(24,floori(24.0*134/maxf(1,width))))
 	var alert := ledger.sales>0 and ledger.available(product)*4<=ledger.capacity[product]
 	if scarce!=alert:
 		scarce = alert
@@ -169,6 +164,8 @@ func refresh(ledger: StoreLedger) -> void:
 		plate.position.x = -plate.size.x*plate.scale.x*0.5
 		if kind == Kind.SHELF:
 			plate.position = Vector2(73-plate.size.x*plate.scale.x,-display.rack.texture.get_height()*display.scale.y+5)
+			# Keep even the low-stock warning clear of the cooler medallion.
+			if display.cabinet=="cooler": plate.position.x = maxf(30,plate.position.x)
 		elif kind == Kind.TILL:
 			plate.position.y = -art.texture.get_height()*art.scale.y-4
 		else:

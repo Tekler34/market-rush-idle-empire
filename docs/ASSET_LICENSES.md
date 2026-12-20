@@ -1,3 +1,7 @@
+# Department finishes · v0.4.24-beta
+
+[Bay artwork](../assets/premium/interior/bays.png) is original project artwork baked by [bake_bays.gd](../tools/bake_bays.gd) with Godot 4.5.1. Rebuild with `godot --headless --script res://tools/bake_bays.gd` followed by `godot --headless --import`. Each of the ten cells holds a ground inset plus a sign or hardware. The cooler emblems depict a milk bottle, egg, droplet and citrus slice. Sign text uses the existing localized names and each crest reuses the corresponding catalog icon. No external artwork or fonts were added. The [review frames](visual/bays-0424/) are runtime captures.
+
 # Hand basket and checkout · v0.4.23-beta
 
 The red basket is the original pack's [basket_hand.png](../assets/premium/decorations/basket_hand.png). The lip is a polygon sampling the same texture above the merchandise. The [counter](../assets/premium/interior/checkout.webp), product carry and shelf artwork, crew sheets and 0.4.22 contact shadow retain their previous sources. New grip transforms, parcel paths and the short scanner beam are drawn in Godot. No external image, audio, model or font was added. The [captures](visual/parcels-0423/) come from Godot and the test emulator.

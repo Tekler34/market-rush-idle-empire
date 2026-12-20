@@ -1,3 +1,17 @@
+# v0.4.24-beta · Department finishes
+
+## 20 December 2026 · Manual build
+
+The hourly schedule ended after 0.4.23. This change covers the interior only. The 11 shelf names now pair with catalog art. Milk, eggs, water and juice have distinct cooler badges. Ten materials identify the merchandise and service areas. The inlays follow the cabinet through layout previews, undo and commit. No rules, actor art, pricing, save format, localization keys, movement or customer limits changed.
+
+**Files.** Added `scripts/gameplay/bay_finish.gd`, `assets/premium/interior/bays.png`, `tools/{bake_bays,bay_capture}.gd` and `tests/bays.gd`. Updated `scripts/gameplay/{fixture,premium_room}.gd`, `tests/layout.gd`, version metadata, README, roadmap, interior and asset notes. See [photos](VISUAL_QA.md), [measurements](MEMORY_OPTIMIZATION.md) and [checks](QA.md).
+
+**Checks.** Godot 4.5.1 import succeeded. 30 suites, 10,584 counted checks, zero failures. MRCompare restored the 0.4.23 level-three shop in airplane mode. Restocking and four sales worked. Three consecutive app restarts retained progress.
+
+**Local preview.** `market-rush-v0.4.24-beta.apk`, code 24, 85,484,548 bytes. Export, emulator package and Desktop copy matched SHA-256 `27BB4AC282479E1B16A0135436147ABA6474C5D8D93DF7C8ACF20477A08C0813`. No public release or merge.
+
+**Open.** Two launches close to emulator boot ended in Android LOW_MEMORY. A later launch after the emulator reboot reached the saved shop. Cold-boot stability, the existing cached shader warning, physical devices, iOS and visual approval remain open. Investigate early startup pressure before broader testing. Next planned art step is 0.4.25 window and cabinet lighting. No next run is scheduled.
+
 # v0.4.23-beta · Basket to conveyor
 
 ## 15 December 2026 · 08.00 development, 12.00 APK and 20.31 delivery follow-up in Istanbul

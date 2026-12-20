@@ -1,3 +1,15 @@
+# v0.4.26-beta · Compact goals and persistent order controls
+
+## 20 December 2026 · Manual build
+
+The tutorial explains the first sale in full. Later goals use short bilingual captions with a live fraction, progress bar and optional reward details. A single gift target shows the count. Orders and active events retain their touch positions when a notice arrives. The feedback layer follows the order and detail boundaries. No change to shop rules, the ten customer types, stage caps, prices, save schema 4 or artwork.
+
+**Files.** Added `scripts/ui/goal_card.gd`, `tests/compact_hud.gd`, `tools/hud_focus_capture.gd`. Updated `scripts/ui/shop.gd`, `scripts/ui/shop_feedback.gd`, shop translations, project and export versions, README and roadmap. [Visual comparisons](VISUAL_QA.md) · [Raw measurements](metrics/hud-0426/) · [Desktop and Android memory](MEMORY_OPTIMIZATION.md).
+
+**Tests and delivery.** Godot 4.5.1 import, 32 suites and 11,181 checks passed. The local Android update preserved progress on MRCompare. Touch, offline shopping, journal and forced restart passed. Verified Desktop and installed APK hashes against the build. [QA and SHA-256](QA.md).
+
+**Open.** Waiting for owner review. Recompilation warnings, memory pressure during early emulator boot and physical phone testing remain open. The next manual item is 0.4.27 customer reactions. No scheduling, publication or merge.
+
 # v0.4.25-beta · Light across a trading day
 
 ## 20 December 2026 · Manual build

@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.26-beta · Orders stay within reach
+
+After the first sale, tap the short goal to see the full objective and reward. The gold row opens Missions. A gift shows how many rewards are waiting. When a notification arrives during an order, you can still tap the order to walk to the right station. Tap the purple timer for event instructions.
+
+[Before and after](docs/VISUAL_QA.md) · [Tall screen](docs/visual/hud-0426/tall.webp) · [Validation](docs/QA.md)
+
 ## v0.4.25-beta · Window light and illuminated cabinets
 
 Watch daylight fall through the outer windows, then look for the bakery's amber glow and blue reflections around the milk cooler. Moving the fixtures moves their lighting. Reduced motion keeps each shadow in place.

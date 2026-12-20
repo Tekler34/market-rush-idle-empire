@@ -49,6 +49,8 @@ var welcome_plate := ManagementSheet.slab("#fff4c8","#d57513",20,4)
 var owner_sheet: Control
 var active_sales := 0
 var order_space := false
+var order_middle := 0.0
+var header_end := 235.0
 var order_star: Texture2D
 var sparks := Control.new()
 
@@ -135,10 +137,7 @@ func _anchor(who: MarketShopper) -> Vector2:
 func choose() -> void:
 	var previous := visible_count
 	visible_count = 0
-	safe = Rect2(-get_parent().position+Vector2(9,235),owner_sheet.size-Vector2(18,537))
-	if order_space:
-		safe.position.y += 82
-		safe.size.y -= 82
+	safe = Rect2(-get_parent().position+Vector2(9,header_end),owner_sheet.size-Vector2(18,302+header_end))
 	if not shop.room.overview and shop.room.zoom_now>0.75:
 		var limit := 2 if shop.ledger.style.values.quality=="low" else MAX_VISIBLE
 		var greeted := false
@@ -308,6 +307,6 @@ func _flight(sale: Sale) -> void:
 		var alpha := 1.0
 		if order_space:
 			# Keep the action caption readable as coins pass under the order.
-			var strip_y: float = center.y+get_parent().position.y-276
+			var strip_y: float = center.y+get_parent().position.y-order_middle
 			alpha = smoothstep(36.0,62.0,absf(strip_y))
 		sparks.draw_texture_rect(coin,Rect2(center-Vector2.ONE*diameter*0.5,Vector2.ONE*diameter),false,Color(1,1,1,alpha))

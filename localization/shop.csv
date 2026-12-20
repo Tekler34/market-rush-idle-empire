@@ -74,6 +74,28 @@ who_confused,Lost shopper,Kafası karışık
 who_mischief,Prankster,Şakacı müşteri
 hud_shop_clock,Market time %s,Market saati %s
 hud_goal,Next goal,Sıradaki hedef
+goal_show,Show mission details,Görev ayrıntılarını göster
+goal_hide,Hide mission details,Görev ayrıntılarını kapat
+goal_move,Walk to receiving,Depoya yürü
+goal_load,Pick up stock,Ürün al
+goal_fill,Fill a shelf,Rafı doldur
+goal_receipt,Make a sale,Satış yap
+goal_collect,Claim a reward,Ödülünü al
+goal_tools,Buy an upgrade,Geliştirme al
+goal_team,Hire a cashier,Kasiyer al
+goal_newwing,Open a department,Reyon aç
+goal_ten,Serve customers,Müşterilere hizmet ver
+goal_fifty,Sell products,Ürün sat
+goal_thousand,Sales revenue,Satış geliri
+goal_shelf,Upgrade a shelf,Rafı geliştir
+goal_range,Unlock products,Ürün kilidi aç
+goal_branch,Expand the store,Marketi büyüt
+goal_guest,Serve a VIP,VIP müşteriye satış
+goal_stars,Build reputation,İtibarını artır
+goal_rush,Black Friday sale,Kara Cuma satışı
+goal_hen,Catch the chicken,Tavuğu yakala
+goal_shift,Customers today,Bugünkü müşteriler
+goal_basket,Items sold today,Bugün satılanlar
 hud_demand,%s · Waiting %d,%s · Bekleyen %d
 hud_low,%s · Low stock,%s · Az kaldı
 hud_taken,%s · All reserved,%s · Hepsi ayrıldı

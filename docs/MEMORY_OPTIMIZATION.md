@@ -1,3 +1,20 @@
+# v0.4.26 · Compact HUD
+
+The new goal card borrows the existing guide and gift artwork. It reuses the same controls, recomputes type size on content or width changes, and runs a timer only while the detail is open. The order slot and the floating feedback layer use the same measured coordinates. Textures and render resolution are unchanged.
+
+[Desktop results](metrics/hud-0426/stress.csv) · [Previous runs](metrics/light-0425/stress.csv). Godot 4.5.1 Compatibility, Windows, RTX 4060 Ti, 720 × 1600, batch 4096, 5 departments, 13 customers, 4 employees and Black Friday. The daytime benchmark uses real frame time with a 60 or 30 FPS cap.
+
+| Mode | Frames | Median / p95 ms | Peak calls | Texture bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Standard follow | 240 | 16.665 / 17.231 | 421 | 48,879,610 |
+| Standard overview | 120 | 16.664 / 17.537 | 795 | 50,192,240 |
+| Low follow | 240 | 33.322 / 34.756 | 422 | 49,872,986 |
+| Low overview | 120 | 33.321 / 34.304 | 820 | 50,686,974 |
+
+The four texture counters matched 0.4.25 exactly. Each peak call count grew by two. Standard follow static bytes increased from 58,890,352 to 59,296,040 (roughly 396 KiB). These observations cover individual runs. They do not establish a memory saving or sustained handset frame rates.
+
+**Android.** [Three dumpsys samples per screen](metrics/hud-0426/android-kib.csv). Median PSS in MiB on the 2 GiB host-backed MRCompare emulator was 142.36 at title, 143.53 on entry, 152.78 in play and 153.52 after restart. System cache, swap and shop conditions differ across runs. [SurfaceFlinger actual presentation intervals](metrics/hud-0426/presentation.csv) from the game SurfaceView show a median / p95 of 16.657 / 17.801 ms in play (62 intervals) and 16.733 / 17.743 ms after returning from the journal and language switch (63 intervals). Only positive, nonpending present timestamps were used. These are approximately one-second windows. Both launches recompiled a cached shader. [Boot and device limits](QA.md).
+
 # v0.4.25 · Window and cabinet lighting, 20 December 2026
 
 [Daytime benchmark](metrics/light-0425/stress.csv) · [Night benchmark](metrics/light-0425/night.csv) · [0.4.24 reference](metrics/bays-0424/stress.csv)

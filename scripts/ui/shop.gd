@@ -19,9 +19,9 @@ var selected_nav := -1
 var prizes_page := "missions"
 var collect: Button
 var flying: Control
-var mission_expanded := false
+var report_notice := false
 var reward_details: Label
-var mission_box: Panel
+var mission_box: GoalCard
 var journal_link: Button
 var event_button: Button
 var active_mission := ""
@@ -214,33 +214,20 @@ func _build_header() -> void:
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	time_label = _text(watch,54,1,84,45,24,"#fff3cd",true)
 	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_place(sheet,mission_box,16,109,506,118)
-	PlayHud.plate(mission_box,"#fffbef","#ffa946",26)
-	var cameo := _panel(mission_box,9,9,96,98,"#bfeafa",21)
-	cameo.add_theme_stylebox_override("panel",ManagementSheet.slab("#bdefff","#81c5ef",22,4))
-	order_icon = PlayHud.picture(cameo,PlayHud.Motif.GUIDE,Rect2(-6,-12,108,111))
-	mission_title = _text(mission_box,119,5,250,27,20,"#86430b",true)
-	progress = _text(mission_box,373,7,116,28,18,"#ffffff",true)
-	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	progress.add_theme_stylebox_override("normal",ManagementSheet.slab("#254c85","#193664",14,3))
-	mission = _text(mission_box,119,31,374,58,20,"#193562",true)
-	mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mission.add_theme_constant_override("line_spacing",-3)
-	ManagementSheet.meter(bar,"#12c393")
-	bar.show_percentage = false
-	_place(mission_box,bar,119,92,367,14)
-	reward_details = _text(mission_box,16,116,474,46,22,"#1b477e",true)
-	reward_details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	reward_details.hide()
-	_place(mission_box,journal_link,0,0,506,118)
-	journal_link.mouse_filter = Control.MOUSE_FILTER_STOP
-	PlayHud.quiet(journal_link)
+	_place(sheet,mission_box,16,109,506,74)
+	order_icon = mission_box.portrait
+	mission_title = mission_box.title
+	mission = mission_box.caption
+	progress = mission_box.fraction
+	reward_details = mission_box.reward
 	journal_link.pressed.connect(_toggle_mission)
-	_place(sheet,collect,532,165,176,75)
+	mission_box.drawer.pressed.connect(_open_journal.bind("missions"))
+	mission_box.drawer.visibility_changed.connect(_measure_hud)
+	_place(sheet,collect,416,109,106,74)
 	collect.mouse_filter = Control.MOUSE_FILTER_STOP
 	PlayHud.control(collect,20,"upgrade",true)
 	collect.icon = PlayHud.icon(PlayHud.Motif.GIFT)
-	collect.add_theme_constant_override("icon_max_width",51)
+	collect.add_theme_constant_override("icon_max_width",46)
 	collect.add_theme_constant_override("h_separation",3)
 	collect.pressed.connect(func() -> void: _open_journal(prizes_page))
 	collect.hide()
@@ -330,13 +317,13 @@ func _build() -> void:
 	reward_badge = Label.new()
 	collect = Button.new()
 	flying = Control.new()
-	mission_box = Panel.new()
-	journal_link = Button.new()
+	mission_box = GoalCard.new()
+	journal_link = mission_box.toggle
 	event_button = Button.new()
 	camera_button = Button.new()
 	wing_picker = HBoxContainer.new()
 	stick = FloorStick.new()
-	bar = ProgressBar.new()
+	bar = mission_box.gauge
 	language = Button.new()
 	xp_bar = ProgressBar.new()
 	journal = MarketJournal.new()
@@ -357,7 +344,7 @@ func _build() -> void:
 	clock_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	clock_button.pressed.connect(_open_journal.bind("report"))
 	trade_strip = TradeStrip.new()
-	_place(mission_box,trade_strip,0,129,506,75)
+	_place(sheet,trade_strip,16,192,506,75)
 	trade_strip.mouse_filter = Control.MOUSE_FILTER_STOP
 	trade_strip.pressed.connect(_use_strip)
 	ticker.visibility_changed.connect(_sync_strip)
@@ -389,7 +376,7 @@ func _build() -> void:
 	reward_badge.add_theme_stylebox_override("normal",ManagementSheet.slab("#ff424a","#fff3b3",21,3))
 	reward_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_place(navigation[3],reward_badge,126,-4,45,43)
-	_place(sheet,event_button,532,165,176,75)
+	_place(sheet,event_button,532,174,176,75)
 	event_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	PlayHud.control(event_button,22,"missions",true)
 	event_button.add_theme_constant_override("icon_max_width",51)
@@ -409,10 +396,11 @@ func _build() -> void:
 	_place(sheet,flying,0,0,720,1280)
 	sheet.add_child(ticker)
 	ticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ticker.position = Vector2(24,242)
+	ticker.position = Vector2(16,192)
 	ticker.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ticker.add_theme_constant_override("line_spacing",-2)
 	ticker.custom_minimum_size.y = 56
-	ticker.size = Vector2(486,56)
+	ticker.size = Vector2(506,74)
 	ticker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ticker.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	ticker.add_theme_font_override("font",display_font)
@@ -435,17 +423,7 @@ func _fly_coins(at: Vector2) -> void:
 		arc.tween_callback(coin.queue_free)
 
 func _toggle_mission() -> void:
-	if mission_expanded:
-		mission_expanded = false
-		reward_details.hide()
-		mission_box.size.y = 118
-		journal_link.size.y = 118
-		_open_journal("missions")
-		return
-	mission_expanded = true
-	reward_details.show()
-	mission_box.size.y = 171
-	journal_link.size.y = mission_box.size.y
+	mission_box.expand(not mission_box.open,world.ledger.reduced_motion)
 	_sync_strip()
 
 func _nav_motion(button: Button, value: float) -> void:
@@ -475,12 +453,41 @@ func _staff_duty(role: String) -> String:
 	return tr("job_idle")
 
 func _sync_strip() -> void:
-	if not is_inside_tree() or not trade_strip: return
-	if ticker.visible or mission_expanded or world.room.overview or office.visible or journal.visible or at_front:
+	if not is_inside_tree() or not trade_strip or not office or not journal: return
+	if world.room.overview or office.visible or journal.visible or at_front or not world.manual_enabled or (ticker.visible and report_notice):
 		trade_strip.hide()
 	else:
 		trade_strip.present(world)
-	if signals_layer: signals_layer.order_space = trade_strip.visible
+	_measure_hud()
+
+func _measure_hud() -> void:
+	if not trade_strip or not office or at_front or office.visible or journal.visible or not world.manual_enabled: return
+	# Keep the order target fixed during notices. A day-close report gets
+	# its own tap instead of leaving a stale order button underneath it.
+	var next_y := mission_box.position.y+mission_box.size.y+GoalCard.GAP
+	trade_strip.position.y = next_y
+	var busy := trade_strip.visible
+	var replace_goal := busy and ticker.visible
+	mission_box.visible = not replace_goal
+	if ticker.visible:
+		ticker.position.y = mission_box.position.y if replace_goal else next_y
+		var width := mission_box.size.x if replace_goal else GoalCard.WIDTH
+		if ticker.size.x!=width or ticker.get_meta("last_text","")!=ticker.text:
+			ticker.set_meta("last_text",ticker.text)
+			ticker.size.x = width
+			var pixels := 20
+			while pixels>16 and display_font.get_multiline_string_size(ticker.text,HORIZONTAL_ALIGNMENT_CENTER,width-20,pixels).y>53:
+				pixels -= 1
+			ticker.add_theme_font_size_override("font_size",pixels)
+			ticker.size.y = maxf(GoalCard.HEIGHT,ticker.get_minimum_size().y)
+	var bottom := next_y
+	if busy: bottom = trade_strip.get_rect().end.y+GoalCard.GAP
+	if ticker.visible: bottom = maxf(bottom,ticker.get_rect().end.y+GoalCard.GAP)
+	mission_box.drawer.position.y = bottom-mission_box.position.y
+	if mission_box.open and mission_box.visible: bottom += mission_box.drawer.size.y+GoalCard.GAP
+	signals_layer.order_space = busy
+	signals_layer.order_middle = trade_strip.get_rect().get_center().y
+	signals_layer.header_end = maxf(bottom,258 if event_button.visible else 227)
 
 func _use_strip() -> void:
 	if trade_strip.guest_id==0:
@@ -631,6 +638,7 @@ func _record_glyphs() -> void:
 			floor_sizes[face] = server.font_get_size_cache_list(face)
 
 func _management_backdrop(include_controls: bool) -> void:
+	mission_box.expand(false)
 	_record_glyphs()
 	signals_layer.hide()
 	world.manual_enabled = false
@@ -789,6 +797,9 @@ func _layout() -> void:
 			var screen_area := Rect2(inv * Vector2(safe.position), Vector2.ZERO)
 			screen_area.end = inv * Vector2(safe.end)
 			area = area.intersection(screen_area)
+	_fit_safe_area(area)
+
+func _fit_safe_area(area: Rect2) -> void:
 	var factor := minf(area.size.x / 720.0, area.size.y / 1240.0)
 	sheet.scale = Vector2.ONE * factor
 	sheet.size = Vector2(720,area.size.y/factor)
@@ -819,6 +830,7 @@ func _size_sheet(overlay: ManagementSheet, top: float, bottom: float) -> void:
 	overlay.set_meta("rest_y",overlay.position.y)
 
 func _toggle_camera() -> void:
+	mission_box.expand(false)
 	world.room.overview = not world.room.overview
 	stick.release()
 	_camera_controls()
@@ -844,6 +856,9 @@ func _camera_controls() -> void:
 func _dismiss_panel() -> bool:
 	if planner:
 		planner.back()
+		return true
+	if mission_box and mission_box.open:
+		mission_box.expand(false)
 		return true
 	if not office or not (office.visible or (journal and journal.visible)): return false
 	if journal and journal.visible and journal.page=="offline": return true
@@ -976,7 +991,7 @@ func _refresh() -> void:
 		for i in range(3): stats_labels[i].text = tr(["trolley", "waiting", "sold"][i])
 		for i in range(navigation.size()):
 			navigation[i].text = tr(["nav_store","nav_team","nav_tools","nav_journal"][i])
-	if hud_revision!=ledger.book.revision or localize or ledger.book.skip!=hud_skip:
+	if hud_revision!=ledger.book.revision or localize or ledger.book.skip!=hud_skip or (mission_box.intro and ledger.sales>0):
 		hud_revision = ledger.book.revision
 		hud_skip = ledger.book.skip
 		_update_mission()
@@ -1000,12 +1015,13 @@ func _refresh() -> void:
 	if not active.is_empty():
 		event_button.text = "%ds" % int(book.event.left)
 		event_button.tooltip_text = tr("e_"+active)
+		event_button.accessibility_name = event_button.tooltip_text+" · "+event_button.text
+	_measure_hud()
 	journal.refresh()
 
 func _clock(play: int, event: String, localize: bool) -> void:
 	# A live event takes precedence over the decorative clock.
 	watch.visible = event.is_empty()
-	collect.position.y = 225 if watch.visible else 165
 	var stamp := play%int(MarketDistrict.DAY)
 	if stamp==previous_time and not localize: return
 	previous_time = stamp
@@ -1034,29 +1050,31 @@ func _update_mission() -> void:
 	prizes_page = "missions" if not claimable.is_empty() else "badges"
 	reward_badge.text = str(ready)
 	reward_badge.visible = ready>0
-	collect.text = tr("claim")
+	collect.text = str(ready)
+	collect.accessibility_name = tr("claim")+" · "+str(ready)
 	collect.visible = ready>0 and not office.visible and not journal.visible
-	event_button.position.y = 245 if ready>0 else 165
 	if selected.is_empty():
 		if mission_tween: mission_tween.kill()
 		mission_target = -1
 		active_mission = ""
 		journal_link.accessibility_name = tr("j_missions")
 		mission_title.text = tr("j_missions")
-		mission.text = tr("collected")
+		mission_box.expand(false)
 		progress.text = ""
 		bar.value = 100
-		reward_details.text = tr("collected")
+		reward_details.text = tr("collected")+"   ›   "+tr("nav_journal")
+		mission_box.present("",false,ready>0)
 		return
 	var row: Array = ShiftBook.MISSIONS[selected]
 	var goal := int(row[2])
 	var value := mini(book.progress(selected),goal)
 	var complete := value >= goal
 	mission_title.text = tr("claim") if complete else tr("hud_goal")
-	mission.text = tr("m_"+selected)
-	journal_link.accessibility_name = mission.text
+	if active_mission!=selected: mission_box.expand(false)
 	progress.text = "%d / %d" % [value,goal]
 	reward_details.text = (tr("one_coin") if row[3] == 1 else tr("coins_reward") % int(row[3])) + "   ›   " + tr("nav_journal")
+	var first_steps := not book.skip and world.ledger.sales==0 and selected in ["move","load","fill","receipt"]
+	mission_box.present(selected,first_steps,ready>0)
 	var target := 100.0*value/goal
 	if target != mission_target or selected != active_mission:
 		if mission_tween: mission_tween.kill()
@@ -1137,9 +1155,10 @@ func _message(key: String,detail: String) -> void:
 	celebration = ""
 	ticker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ticker.text = tr(key)+detail
-	ticker.size.y = 56
-	ticker.position.y = 292 if mission_expanded else 242
+	report_notice = key=="order_closed"
+	mission_box.expand(false)
 	ticker.show()
+	_sync_strip()
 	toast_time = 2.8
 	if not world.ledger.reduced_motion:
 		ticker.modulate.a = 0.65
@@ -1160,17 +1179,19 @@ func _notice(kind: String,key: String) -> void:
 	var label := ""
 	match kind:
 		"badge": label = MarketStory.title_for("stamp/"+key)
-		"mission": label = tr("m_"+key)
+		"mission": label = tr(("goal_" if trade_strip.visible else "m_")+key)
 		"event","complete": label = tr("e_"+key)
 		"rare": label = tr("who_"+key)
 		"reward": label = "✓"
 		"reputation": label = "★".repeat(world.ledger.book.stars())
-	_message("notice_"+kind,"  ·  "+label)
+	var separator := "\n" if kind=="mission" and trade_strip.visible else "  ·  "
+	_message("notice_"+kind,separator+label)
 	if kind == "badge": celebration = "stamp/"+key
 	elif kind == "rare": celebration = "rare"
 	elif kind == "complete" and key == "friday": celebration = "rush"
 	if celebration != "":
 		ticker.text += "   ›"
+		_measure_hud()
 		ticker.mouse_filter = Control.MOUSE_FILTER_STOP
 	if office.visible or journal.visible or at_front: ticker.hide()
 	var clip := "chicken" if key == "chicken" and kind == "complete" else kind

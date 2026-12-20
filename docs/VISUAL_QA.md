@@ -1,3 +1,30 @@
+# v0.4.26-beta · Order and event focus
+
+## MRCompare Android · 720 × 1280
+
+These are real airplane-mode touches in the upgraded 0.4.25 shop, independent of the staged comparison below.
+
+| Continue | Expanded objective | Tap event | Order during notice |
+| --- | --- | --- | --- |
+| ![Entry](visual/hud-0426/android.webp) | ![Detail](visual/hud-0426/android-detail.webp) | ![Instruction](visual/hud-0426/android-notice.webp) | ![Receiving](visual/hud-0426/android-route.webp) |
+
+[Milk on shelf](visual/hud-0426/rack.webp) · [Checkout](visual/hud-0426/till.webp) · [Journal](visual/hud-0426/journal.webp) · [English](visual/hud-0426/english.webp) · [Before force-stop](visual/hud-0426/before-stop.webp) · [After restart](visual/hud-0426/resume.webp)
+
+## Desktop · same scene across releases
+
+The busiest case has an order, an event, a reward and a notification together. These pairs show the running game at 1080 × 1920. The capture script stages the same guest, camera, clock and inventory on cfdf004 and this build. It does not use a player save.
+
+| Situation | 0.4.25 | 0.4.26 |
+| --- | --- | --- |
+| Bread order and Black Friday | ![Old order](visual/hud-0426/before-busy.webp) | ![New order](visual/hud-0426/busy.webp) |
+| Mission notice | ![Old notice hides the order](visual/hud-0426/before-notice.webp) | ![Order remains actionable](visual/hud-0426/notice.webp) |
+
+**Pass 1.** On the first Turkish frame the instruction appeared over the floor. The label had calculated a tall minimum while its width was still near zero. Constrained wrapping inside the tutorial and drawer labels, then checked [the first instruction](visual/hud-0426/start.webp). The tutorial has two lines of space until the first sale. The [compact view](visual/hud-0426/quiet.webp) keeps the progress fraction legible next to the bar.
+
+**Pass 2.** The full Turkish receipt notification left one word on a second line when the gift counter was visible. The order layout now pairs the completion heading with the short mission title on its own line. The active order ends at y 267 instead of 313 in 720-unit coordinates. The timer stays in the same slot as rewards change. The day-close report remains a distinct action.
+
+[Full Turkish objective](visual/hud-0426/detail.webp) · [English objective](visual/hud-0426/english-detail.webp) · [English follow view](visual/hud-0426/tall.webp). The last two captures use 1080 × 2400. The detail panel sits below the order. It closes after six seconds unless pressed or focused, on Back, a second tap, a goal change, a notice, overview or management. The drawer links to Missions. All images are lossless WebP checked against the original RGBA frames. Owner review remains open.
+
 # v0.4.25-beta · Light across a trading day
 
 [Eight-second lighting cycle](visual/light-0425/day.mp4) · [Noon](visual/light-0425/noon.webp) · [Sunset](visual/light-0425/sunset.webp) · [Power outage](visual/light-0425/outage.webp) · [Low quality, final wing](visual/light-0425/frozen.webp) · [Low quality, all wings](visual/light-0425/overview.webp)

@@ -35,6 +35,7 @@ var shop: ShopWorld
 var view: SubViewport
 var wallet: Control
 var stickers: Texture2D
+var expressions: Texture2D
 var coin: Texture2D
 var title := ManagementSheet.heavy_font()
 var bubbles: Array[Wish] = []
@@ -260,7 +261,16 @@ func _bubble(wish: Wish) -> void:
 		draw_texture_rect(wish.icon,Rect2(x-20,-21,40,40),false)
 		x += 36
 	if wish.face>=0:
-		_stamp(wish.face,Vector2(x,-1),40)
+		if wish.face in [Face.HAPPY,Face.LOVE,Face.WOW]:
+			if not expressions: expressions = load(CustomerExpression.ART)
+			var id := wish.shopper.personality
+			var turn := 0.0 if shop.ledger.reduced_motion else CustomerExpression.lean(id,wish.age)*2.0
+			var side := 43.0 if wish.product!="" else 49.0
+			draw_set_transform(at+Vector2(x,-1)*pop,turn,Vector2.ONE*pop)
+			draw_texture_rect_region(expressions,Rect2(-side/2,-side/2,side,side),CustomerExpression.cell(id))
+			draw_set_transform(at,0,Vector2.ONE*pop)
+		else:
+			_stamp(wish.face,Vector2(x,-1),40)
 		x += 36
 	if order_space and wish.ticket==shop.ledger.trade.featured:
 		if not order_star: order_star = PlayHud.icon(PlayHud.Motif.STAR)

@@ -1,3 +1,11 @@
+# v0.4.27-beta · Customer expressions
+
+Godot 4.5.1 stable import and [33 suites](metrics/blender-0427/release-tests.csv) passed 11,305 checks including 124 in `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/expressions.gd`. The shift reported a first sale at 11.57 simulated seconds. Set MARKET_CAPTURE_DIR to an empty directory for tools/expression_capture.gd with the same flags and append `-- --film` to save 360 frames. [Visual review](VISUAL_QA.md).
+
+**Android.** Local debug-signed 4.5.1 release engine, org.marketrush.idleempire 0.4.27 (27), arm64-v8a and x86_64, vibration permission only. The installed 0.4.26 hash matched the old desktop build. Verified the same signer and installed with -r on MRCompare API 37 x86_64, 2 GiB, 720 × 1280, host GPU, airplane mode. The existing level 4 shop opened with 520 coins. Tapped milk receiving, shelf and checkout. [Two distinct faces leaving the till](visual/blender-0427/android.png). After Home and force-stop a new process resumed at level 4 with 536 coins. Build, installed base and Desktop SHA-256 all matched `A7412175F452BDA00D20019650C5A4B5CABD946F5D94A60CED8CDC3AC17F7B3D`.
+
+[Three samples per phase](metrics/blender-0427/android-kib.csv) gave median PSS 160.17 MiB after sales and 153.12 MiB after restart. The single lazy 640 × 256 sheet costs 640 KiB raw RGBA8 with no mipmaps. No live 3D renderer or per-shopper textures. No inference of PSS savings across different scenes. The emulator logged a shader cache recompile on launch. Boot-time memory pressure remains untested here (app launched at uptime 69 seconds). No physical device or iOS test.
+
 # v0.4.26-beta · Compact HUD checks
 
 **Results.** Imported with Godot 4.5.1 stable and ran [32 suites](metrics/hud-0426/release-tests.csv), 11,181 checks, zero failures. None of the 31 older suites lost checks. The localization suite gained 66 and [compact_hud](../tests/compact_hud.gd) added 321. First sale took 11.57 simulated seconds in the playable shift and 11.03 seconds with three taps. The shift completed 246.8 simulated seconds.

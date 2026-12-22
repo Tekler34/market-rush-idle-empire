@@ -1,3 +1,9 @@
+# v0.4.27-beta · Blender reactions · 23 December 2026
+
+Added tools/blender_reactions.py, assets/premium/hud/expressions.png, scripts/ui/customer_expression.gd, tests/expressions.gd and tools/expression_capture.gd. Updated shopper.gd and shop_feedback.gd for foot-pivot motion and illustrated positive reactions. Retained the ten existing character sheets, all negative and waiting cues, limits, routes, economics and save schema. Updated export and project versions, README, roadmap and [art provenance](ASSET_LICENSES.md).
+
+[33 suites and 11,305 checks passed](QA.md). Offline emulator update, checkout and restart passed. Desktop APK verified. [Game reel and limitations](VISUAL_QA.md). Awaiting owner review. The early emulator startup pressure and shader warning remain open. Next manual item is street animation in 0.4.28.
+
 # v0.4.26-beta · Compact goals and persistent order controls
 
 ## 20 December 2026 · Manual build

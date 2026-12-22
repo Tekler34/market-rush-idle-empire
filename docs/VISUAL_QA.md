@@ -1,3 +1,11 @@
+# 0.4.27 · Ten Blender reactions
+
+![Ten checkout reactions](visual/blender-0427/cast.png)
+
+[12-second checkout reel](visual/blender-0427/checkout.mp4). Ten cropped Godot captures arranged in roster order. The [capture harness](../tools/expression_capture.gd) stages one existing shopper at a time, reserves and collects a loaf, starts the scan and commits a real ticket. It steps the exit at 30 Hz with two fixed 60 Hz engine ticks per video frame. The shop clock and normal arrivals are paused. The reel shows 36 frames per exit. No persistent player save was used.
+
+The first Blender pass lost the white stars on the golden face and the bulk shopper's bow covered the mouth. Added dark sockets and lowered the bow. At gameplay scale the side-by-side comparison needed wider crops to include all three Turkish quips. These are reactions in the overhead bubble. The existing customer sheets retain their original faces and walk cycles. The body leans around the foot pivot. The low preset retains two bubble slots, overview hides them and reduced motion keeps the illustration still. Waiting, anger and disappointment keep their previous symbols. Awaiting visual review.
+
 # v0.4.26-beta · Order and event focus
 
 ## MRCompare Android · 720 × 1280

@@ -58,6 +58,7 @@ func enter(first: bool, visitor := "") -> void:
 	wanted = 1 if first else rng.randi_range(3 if personality in ["millionaire","bulk"] else 1,int(profile[5]))
 	reaction_left = 0.0
 	avatar.dress(personality)
+	if avatar.animated: avatar.animated.rotation = 0.0
 	if personality in CustomerTypes.RARE:
 		avatar.gesture("rare",0.85)
 		ledger.book.last_rare = personality
@@ -241,6 +242,10 @@ func _physics_process(delta: float) -> void:
 			if waypoint == route.size():
 				_arrive()
 	avatar.animate(delta, movement, state == State.BROWSING or state == State.PAYING)
+	# Animate about the existing foot pivot without touching the path or stride.
+	if avatar.animated and reaction_left>0 and not ledger.reduced_motion and state in [State.LEAVING, State.TO_CHECKOUT]:
+		var age := (1.65 if state==State.LEAVING else 0.85)-reaction_left
+		avatar.animated.rotation = CustomerExpression.lean(personality,age)
 
 func relocate() -> void:
 	position = aisles.clear_position(position)

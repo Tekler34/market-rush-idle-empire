@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.27-beta · Faces at the checkout
+
+Watch the regular smile, the bargain hunter wink and the millionaire leave in sunglasses. Each shopper uses a different Blender-rendered expression and movement rhythm. The phone draws the existing 2D scene with one shared sheet.
+
+[Checkout reel](docs/visual/blender-0427/checkout.mp4) · [All ten](docs/visual/blender-0427/cast.png) · [Rebuild the models](docs/ASSET_LICENSES.md) · [Tests](docs/metrics/blender-0427/release-tests.csv)
+
 ## v0.4.26-beta · Orders stay within reach
 
 After the first sale, tap the short goal to see the full objective and reward. The gold row opens Missions. A gift shows how many rewards are waiting. When a notification arrives during an order, you can still tap the order to walk to the right station. Tap the purple timer for event instructions.

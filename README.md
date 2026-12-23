@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.29-beta · From shelf to scanner
+
+Nine [Blender models](tools/blender_fittings.py) supply the active racks, cooling cases and registers. Watch the real inventory cross the belt and scanner in the [gameplay clip](docs/visual/fittings-0429/shift.mp4).
+
+[Visual comparison](docs/visual/fittings-0429/compare.png) · [Emulator](docs/visual/fittings-0429/android-sale.png) · [Tests](docs/QA.md) · [Memory measurements](docs/MEMORY_OPTIMIZATION.md)
+
 ## v0.4.28-beta · The corner market
 
 Look for the apple cart above the striped awning, walk to the sliding doors, and check the loading shutter during Surprise Delivery. The same wood and green trim continues around the inside windows and receiving stations. Each new department moves the border out to its exposed walls.

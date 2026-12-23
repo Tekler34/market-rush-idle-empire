@@ -1,3 +1,9 @@
+# Shop fittings · 0.4.29
+
+[Blender source](../tools/blender_fittings.py) creates nine original models from meshes, named groups, rounded panels, solid materials, lights and orthographic cameras. The editable assembly contains 718 component objects. All colors and geometry are authored here. Existing product sprites and badge artwork retain their prior attribution.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python tools/blender_fittings.py -- ABSOLUTE_OUTPUT_DIRECTORY` in the repository root using Blender 5.3.1 with an empty output folder outside the project. Reopen Fittings.blend for the [model overview](visual/fittings-0429/models.png). The tool bakes each parent separately to transparent PNG and exports anchors.txt. For each model use `ffmpeg -i NAME.png -pix_fmt bgra -c:v libwebp -lossless 1 NAME.webp` and copy the result to assets/premium/interior. Compare the projected deck rows to StockDisplay.DECKS and check lamp and scanner coordinates before swapping a model. The Android build only needs the baked textures.
+
 # Architecture kit · 0.4.28
 
 Original Cycles models, materials and orthographic artwork created with [blender_architecture.py](../tools/blender_architecture.py) in Blender 5.3.1. Lettering uses the repository's [Nunito under the SIL Open Font License](../assets/fonts/OFL.txt). Both font and license are packed in the editable project.

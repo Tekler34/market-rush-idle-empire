@@ -1,3 +1,19 @@
+# Shop fittings · 0.4.29 · Owner review pending
+
+[Compare 0.4.28 on the left with 0.4.29 on the right](visual/fittings-0429/compare.png). Identical crops from the running game. [Blender assembly](visual/fittings-0429/models.png) shows the source models only.
+
+**Review passes.** The first offline bake showed previous model children through the next cabinet. Isolating all children corrected the overlap. The first playable pass showed bread and bottles intersecting the top emblems. Raised the crests and moved facings nearer the lip. On the second pass, raised the count plate clear of the top produce and frozen bins and placed soft light beneath each row of dark headphones. Checked rail alignment, the empty case, spacing on stepped decks and the three-product ticket. At overview scale small package detail is still hard to see.
+
+**Godot, 720 × 1280.** Run tools/fittings_capture.gd with MARKET_CAPTURE_DIR set to a scratch path using Compatibility and fixed 60 FPS. Controlled stock, progression, camera and shop time. No player save writes.
+
+[Empty](visual/fittings-0429/empty.png) · [Partial](visual/fittings-0429/partial.png) · [Full](visual/fittings-0429/bakery.png) · [Night](visual/fittings-0429/night.png) · [Register](visual/fittings-0429/checkout.png)
+
+[Upgraded bakery](visual/fittings-0429/wing0.png) · [Fruit and eggs](visual/fittings-0429/wing1.png) · [Produce, water and chocolate](visual/fittings-0429/wing2.png) · [Juice and coffee](visual/fittings-0429/wing3.png) · [Frozen and electronics](visual/fittings-0429/wing4.png)
+
+[Eight seconds of gameplay](visual/fittings-0429/shift.mp4) from tools/parcel_capture.gd. Five 48-frame clips at 30 fps with staged transitions. [Staff restock](visual/fittings-0429/unload.png) and [scanner](visual/fittings-0429/belt.png). Two milk units and one bread sold for 23 through the existing cashier logic.
+
+**Android touch run.** [Continue](visual/fittings-0429/android-entry.png) · [Pickup](visual/fittings-0429/android-pickup.png) · [Milk shelf](visual/fittings-0429/android-shelf.png) · [Sale](visual/fittings-0429/android-sale.png) · [Settled](visual/fittings-0429/android-settled.png) · [Restart](visual/fittings-0429/android-resume.png) · [After trim request](visual/fittings-0429/android-after-trim.png)
+
 # Architecture · 0.4.28
 
 **Android touch run, 720 × 1280.** [Continue](visual/architecture-0428/android-entry.png) · [Four loaves](visual/architecture-0428/android-pickup.png) · [Restock](visual/architecture-0428/android-shelf.png) · [Sale](visual/architecture-0428/android-sale.png) · [Open doors](visual/architecture-0428/android-passage.png) · [Closed](visual/architecture-0428/android-return.png) · [Restart](visual/architecture-0428/android-resume.png)

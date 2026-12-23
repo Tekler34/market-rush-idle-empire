@@ -47,7 +47,7 @@ static func fitting(row: Style, x: int, width: int, at: Vector2, ratio: float) -
 
 static func crown(id: String) -> Sprite2D:
 	# In the cooler's source pixels, above the highest facing.
-	return fitting(Style.DOCK,51*FRIDGES.find(id),51,Vector2(11,-259),1.56)
+	return fitting(Style.DOCK,51*FRIDGES.find(id),51,Vector2(16,-233),1.24)
 
 static func nameplate(style: Style, icon_path: String) -> Label:
 	var label := Label.new()

@@ -60,26 +60,32 @@ func _draw() -> void:
 	match finish:
 		"bakery","vitrine":
 			var open := finish=="bakery"
-			for bulb: Vector2 in ([Vector2(81,106),Vector2(144,94),Vector2(202,81)] if open else [Vector2(86,41),Vector2(197,30)]):
-				_pool(bulb+Vector2(0,14),Vector2(92,115),AMBER)
-				_pool(bulb,Vector2(32,32),Color("#fffde1"))
+			var left := Vector2(60,110) if open else Vector2(62,114)
+			var right := Vector2(245,73) if open else Vector2(254,75)
+			for i in 3:
+				var bulb := left.lerp(right,(i+0.5)/3.0)
+				_pool(bulb+Vector2(0,14),Vector2(86,106),AMBER)
+				_pool(bulb,Vector2(26,26),Color("#fffde1"))
 			if not open:
-				_reflection(Vector2(158,50),Vector2(90,151),22)
-				_reflection(Vector2(189,46),Vector2(120,147),7)
+				_reflection(Vector2(148,98),Vector2(83,237),22)
+				_reflection(Vector2(179,92),Vector2(114,231),7)
 		"cooler":
-			_rail(Vector2(47,101),Vector2(238,62),Vector2(8,122),ICE)
-			_rail(Vector2(57,257),Vector2(249,217),Vector2(-4,-38),ICE)
-			_reflection(Vector2(132,87),Vector2(62,215),25)
-			_reflection(Vector2(166,80),Vector2(96,208),8)
-			_reflection(Vector2(228,67),Vector2(157,219),14)
+			_rail(Vector2(60,110),Vector2(247,72),Vector2(0,121),ICE)
+			_rail(Vector2(60,255),Vector2(247,217),Vector2(0,-38),ICE)
+			_reflection(Vector2(132,96),Vector2(62,248),25)
+			_reflection(Vector2(166,89),Vector2(96,241),8)
+			_reflection(Vector2(228,77),Vector2(158,229),14)
 		"freezer":
-			_rail(Vector2(23,63),Vector2(215,13),Vector2(58,54),ICE)
-			_rail(Vector2(80,128),Vector2(280,68),Vector2(-40,-42),ICE)
-			_reflection(Vector2(132,40),Vector2(85,120),16)
-			_reflection(Vector2(199,22),Vector2(153,102),8)
+			_rail(Vector2(23,89),Vector2(212,46),Vector2(46,100),ICE)
+			_rail(Vector2(70,192),Vector2(259,148),Vector2(-20,-42),ICE)
+			_reflection(Vector2(132,65),Vector2(86,187),16)
+			_reflection(Vector2(199,50),Vector2(153,172),8)
 		"electronics":
-			_rail(Vector2(86,136),Vector2(294,76),Vector2(0,31),AQUA)
-			_pool(Vector2(158,43),Vector2(146,58),Color(AQUA,0.36))
+			# Light the headphone silhouettes from the front lip of each step.
+			for row in 3:
+				var offset := Vector2(17.6,40.0)*row
+				_rail(Vector2(35,112)+offset,Vector2(224,68)+offset,Vector2(-12,-36),AQUA)
+			_pool(Vector2(116,63),Vector2(146,58),Color(AQUA,0.36))
 		"checkout":
-			_pool(Vector2(154,28),Vector2(53,45),Color(AQUA,0.60))
-			_pool(Vector2(154,79),Vector2(43,22),Color("#ff6235"))
+			_pool(Vector2(168,41),Vector2(53,45),Color(AQUA,0.60))
+			_pool(CheckoutBelt.SCANNER,Vector2(43,22),Color("#ff6235"))

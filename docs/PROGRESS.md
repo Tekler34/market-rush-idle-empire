@@ -1,3 +1,11 @@
+# v0.4.29-beta · Blender shop fittings · 23 December 2026
+
+Nine model bakes replace the active cabinet and lane images. The eleven products, badges and prices still come from the existing game. A milk sale uses the same scanner timeline in normal and reduced motion. Physics, paths, customer limits, both languages, transaction rules and save schema 4 remain unchanged.
+
+**Files.** Added tools/blender_fittings.py, tools/fittings_capture.gd and tests/fittings.gd. Updated nine assets/premium/interior WebPs, stock_display.gd, bay_finish.gd, fixture.gd, cabinet_light.gd, checkout_belt.gd, project.godot, export_presets.cfg, README, attribution, roadmap, QA and measurements.
+
+[35 suites](metrics/fittings-0429/release-tests.csv) passed with 12,255 checks and a successful shift. Android retained the previous save through the update and restart. The local APK and editable assembly passed copy verification. [Visual evidence](VISUAL_QA.md) awaits owner review. [Memory](MEMORY_OPTIMIZATION.md) results vary by phase. The emulator still recompiles a cached shader. Physical device tests and cold emulator pressure remain open. Next manual work is visual and memory review with the deferred camera proposal.
+
 # v0.4.28-beta · Market architecture · 23 December 2026
 
 The Blender kit supplies the entrance, windows, awnings, planters, sign, lamps, inner walls, department plates, floor edging, receiving carts and loading door. The storefront cuts away near actors. The dock responds to the existing delivery event. Trees sway about their bases, with fewer updates on low and a fixed pose in reduced motion. Existing pedestrian and vehicle routes remain. No changes to save schema 4, pricing, AI, population, stock, fixture collision or department coordinates.

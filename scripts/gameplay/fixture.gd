@@ -22,6 +22,9 @@ var display: StockDisplay
 var belt: CheckoutBelt
 var lane := 0
 var plate_text := ""
+var label_locale := ""
+var last_depot := -1
+var last_lane := -1
 var scarce := false
 static var urgent_plate: StyleBoxFlat
 static var normal_plate: StyleBoxFlat
@@ -110,7 +113,7 @@ func _build_art(ledger: StoreLedger) -> void:
 		var number_plate := BayFinish.fitting(BayFinish.Style.LANE,0,75,Vector2(18.5,14.5),0.57)
 		number_plate.show_behind_parent = true
 		lane_sign.add_child(number_plate)
-		lane_sign.position = Vector2(-18,-50)
+		lane_sign.position = Vector2(-18,-41)
 		lane_sign.size = Vector2(37,29)
 		visual.add_child(lane_sign)
 	if kind == Kind.DELIVERY:
@@ -146,32 +149,40 @@ func illuminate(ambient: Color, cast: Vector2, night: float, daylight: float, bl
 	ground_shade.offset = reach/ground_shade.scale
 	ground_shade.modulate = Color(0.22,0.13,0.17,0.38+daylight*0.105)
 
-func _label_shelf(ledger: StoreLedger) -> void:
-	var title := tr("p_"+product)
-	if category_sign.text != title:
+func _label_shelf(ledger: StoreLedger, localize: bool) -> void:
+	if localize:
+		var title := tr("p_"+product)
 		category_sign.text = title
 		var font := category_sign.get_theme_font("font")
 		var width := font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,24).x
 		category_sign.add_theme_font_size_override("font_size",mini(24,floori(24.0*134/maxf(1,width))))
 	var alert := ledger.sales>0 and ledger.available(product)*4<=ledger.capacity[product]
+	if scarce!=alert or display.last_count!=ledger.stock[product] or display.last_capacity!=ledger.capacity[product]:
+		caption.text = ("! " if alert else "") + "%d/%d" % [ledger.stock[product],ledger.capacity[product]]
 	if scarce!=alert:
 		scarce = alert
 		plate.add_theme_stylebox_override("panel",urgent_plate if scarce else normal_plate)
-	caption.text = ("! " if scarce else "") + "%d/%d" % [ledger.stock[product],ledger.capacity[product]]
 	display.refresh(ledger.stock[product],ledger.capacity[product],calm)
 
 func refresh(ledger: StoreLedger) -> void:
 	calm = ledger.reduced_motion
 	set_process(highlighted and not calm)
+	var locale := TranslationServer.get_locale()
+	var localize := label_locale != locale
+	label_locale = locale
 	if kind == Kind.SHELF:
-		_label_shelf(ledger)
+		_label_shelf(ledger,localize)
 	elif kind == Kind.DELIVERY:
+		if not localize and last_depot==ledger.depot[product]: return
+		last_depot = ledger.depot[product]
 		receiving_tray.visible = ledger.depot[product] > 0
 		caption.text = tr("delivery_" + product) if product in StoreLedger.STARTERS else tr("crate_for") % tr("p_" + product)
 		if ledger.depot[product] > 0:
 			caption.text += "  ×%d" % ledger.depot[product]
 	else:
 		belt.refresh(ledger)
+		if not localize and last_lane==lane: return
+		last_lane = lane
 		caption.text = tr("till") + "  %02d" % (lane+1)
 	if plate_text != caption.text:
 		plate_text = caption.text
@@ -183,6 +194,8 @@ func refresh(ledger: StoreLedger) -> void:
 			plate.position = Vector2(73-plate.size.x*plate.scale.x,-display.rack.texture.get_height()*display.scale.y+5)
 			# Keep even the low-stock warning clear of the cooler medallion.
 			if display.cabinet=="cooler": plate.position.x = maxf(30,plate.position.x)
+			if display.cabinet in ["produce","freezer","electronics"]:
+				plate.position.y -= 20.0
 		elif kind == Kind.TILL:
 			plate.position.y = -art.texture.get_height()*art.scale.y-4
 		else:

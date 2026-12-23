@@ -1,3 +1,18 @@
+# 0.4.29 · Shelf and register memory
+
+Blender bakes each model independently. The product layer reuses the same cooler for milk, eggs, water and juice. Both quality levels load identical lossless textures with no mip chain. Individual resources keep late departments out of the opening store. The nine RGBA8 rectangles total 2,612,564 bytes versus 2,739,600 previously, a 4.6% reduction. This sum includes both bakery variants. Some cabinets grew taller. WebP files grew on disk. Alpha and all visible RGB samples matched the Blender PNGs. Asset widths are 267–300 px. Normal stock changes only visit the changed slots. Cached labels avoid formatting on unrelated ledger updates. The belt adds no separate timer or frame textures. Calm scans reuse parked drawings.
+
+[Current benchmark](metrics/fittings-0429/stress.csv) and [0.4.28 baseline](metrics/architecture-0428/stress.csv) use Windows, RTX 4060 Ti, Godot 4.5.1 Compatibility, 720 × 1600, five departments, four employees, 13 shoppers and Black Friday. No fixed FPS. Texture usage dropped by 219,980 bytes at all four samples. Standard follow static memory rose by 93,392 bytes. Overview peak calls rose by four.
+
+| Mode | Frames | Median / p95 ms | Peak calls | Texture bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Standard follow | 240 | 16.654 / 17.101 | 414 | 52,046,039 |
+| Standard overview | 120 | 16.673 / 17.295 | 700 | 53,358,669 |
+| Low follow | 240 | 33.310 / 34.214 | 415 | 53,664,507 |
+| Low overview | 120 | 33.295 / 34.064 | 726 | 54,727,215 |
+
+[Android median PSS](metrics/fittings-0429/android-kib.csv) across three samples per phase was 163.50 MiB during milk checkout, 156.92 MiB after the sale, 148.27 MiB on restart and 149.94 MiB following a trim request. [Previous bread run](metrics/architecture-0428/android-kib.csv) measured 154.91 MiB at checkout and 152.57 MiB after restart. Different items, events, customers and caches limit comparisons. Total memory savings on a phone remain unverified.
+
 # 0.4.28 · Blender modules
 
 The 1024 × 640 RGBA8 page costs 2.5 MiB without mipmaps. It loads on shop entry and all purchased departments reuse the same page. Wind samples at most 20 Hz (10 Hz low), skipping trees outside a padded camera rectangle. Trees retain the original contact point. Door drawing invalidates only when the opening fraction changes. The Blender scene stays outside the build.

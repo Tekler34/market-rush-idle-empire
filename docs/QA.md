@@ -1,3 +1,13 @@
+# v0.4.29-beta · Active fittings
+
+[All 35 suites](metrics/fittings-0429/release-tests.csv) ran in Godot 4.5.1 after import. 11,877 existing checks plus 378 new checks passed without runner warnings or errors. The shift ran 246.1 simulated seconds with a first sale at 11.57 s. Use `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/fittings.gd` for resource reuse, row and alpha bounds, refits, stock deltas, calm belt, six-item scanner and packing alignment. See [capture conditions](VISUAL_QA.md).
+
+MRCompare, Android API 37 x86_64, host GPU, 720 × 1280 override, airplane mode on, MemTotal 2,013,508 KiB. Confirmed the installed v0.4.28 hash and the same signer. The first ADB query failed during daemon startup. Rechecked the emulator identity before install -r. The cold app launch at emulator uptime 87.27 s opened the existing level 4 store with 561 coins. Four milk units cost 16. Touch pickup, restock and register sales brought the balance to 581. Home, force-stop and restart changed PID 8708 to 9373. Continue restored level 4 and 581. The process stayed alive after an ADB RUNNING_CRITICAL trim request. That request does not demonstrate real OS pressure or prove delivery of the warning to the engine.
+
+Android reported shader cache recompilation on both launches. No physical device, SwiftShader, iOS or first 30 seconds of emulator boot tested. [PSS snapshots](metrics/fittings-0429/android-kib.csv).
+
+**Local APK** `market-rush-v0.4.29-beta.apk`, 86,083,696 bytes, org.marketrush.idleempire 0.4.29 code 29. Release engine with debug signature, arm64-v8a and x86_64, vibration only. The installed, build and Windows Desktop SHA-256 values matched `798C7F5BAC780C4E8F5C7C695083FAC7595D983FDF64E9E6A9EFE3FD497412C8`. Desktop assembly MarketRush-Fittings-0.4.29.blend reopened from its source copy and matched SHA-256 `C4245F5CC8C4E27D62B7B118B32376AB955FA15A66BCEF88AEDB9887ACB284C1`. Neither file is distributed through Git.
+
 # v0.4.28-beta · Architecture checks
 
 Godot 4.5.1 stable import and [34 suites](metrics/architecture-0428/release-tests.csv) passed. 11,305 previous checks plus [572 new ones](../tests/architecture.gd) total 11,877. No runner errors or warnings. The shift completed 245.5 simulated seconds with a first sale at 11.57 s. Run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/architecture.gd`. The test covers deferred loading, region separation, shared textures, construction across five stages, opening and closing, wind reset, calm mode, isolated stock and loading changes. Set MARKET_CAPTURE_DIR to an empty scratch directory and run tools/architecture_capture.gd with the same flags for controlled comparisons. [Blender and gameplay differences](VISUAL_QA.md).

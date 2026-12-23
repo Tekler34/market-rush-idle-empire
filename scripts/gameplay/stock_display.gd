@@ -5,23 +5,23 @@ extends Node2D
 var rack := Sprite2D.new()
 var facings: Array[Sprite2D] = []
 var unit: Texture2D
-## Long edge of each display deck and its vertical row spacing (normalized art coordinates).
+## Blender deck endpoints, row drop and row drift in normalized image coordinates.
 const DECKS := {
-	"vitrine": [0.19,0.418,0.86,0.296,0.154],
-	"bakery": [0.19,0.53,0.90,0.38,0.14],
-	"cooler": [0.22,0.53,0.93,0.38,0.14],
-	"gondola": [0.31,0.48,0.94,0.26,0.21],
-	"endcap": [0.25,0.51,0.95,0.34,0.18],
-	"produce": [0.12,0.62,0.82,0.455,0.065],
-	"freezer": [0.095,0.365,0.76,0.15,0.091],
-	"electronics": [0.16,0.39,0.79,0.155,0.07]
+	"bakery": [0.20822, 0.52450, 0.91116, 0.38295, 0.16196, 0.00000],
+	"cooler": [0.20819, 0.50963, 0.91120, 0.37736, 0.17436, 0.00000],
+	"vitrine": [0.20808, 0.52452, 0.91136, 0.38288, 0.16206, 0.00000],
+	"gondola": [0.20808, 0.52452, 0.91136, 0.38288, 0.16206, 0.00000],
+	"endcap": [0.20808, 0.52452, 0.91136, 0.38288, 0.16206, 0.00000],
+	"produce": [0.11670, 0.42954, 0.80684, 0.25053, 0.16284, 0.06362],
+	"electronics": [0.11670, 0.42954, 0.80684, 0.25053, 0.16284, 0.06362],
+	"freezer": [0.11670, 0.42954, 0.80684, 0.25053, 0.16284, 0.06362]
 }
 const DEPARTMENTS := {"bread":"bakery","milk":"cooler","eggs":"cooler","fruit":"produce",
 	"vegetables":"produce","juice":"cooler","water":"cooler","frozen":"freezer",
 	"chocolate":"endcap","electronics":"electronics"}
 var cabinet := ""
 var obscured := false
-var tray_depth := false
+
 var slot_width := 0.0
 var slot_height := 0.0
 var last_count := -1
@@ -120,11 +120,10 @@ func configure(id: String, catalog: ProductCatalog) -> void:
 func set_cabinet(id: String) -> void:
 	cabinet = id
 	rack.texture = load("res://assets/premium/interior/%s.webp" % cabinet) as Texture2D
-	tray_depth = cabinet in ["produce","electronics","freezer"]
 	var deck: Array = DECKS[cabinet]
 	slot_width = rack.texture.get_width() * (float(deck[2]) - float(deck[0]))
 	# On sloped decks, cap the sprite height at the gap to the next shelf lip.
-	var height_ratio := 0.139 if tray_depth else float(deck[4])*0.97
+	var height_ratio := float(deck[4])*0.89
 	slot_height = rack.texture.get_height()*height_ratio
 	rack.centered = false
 	rack.offset = Vector2(-rack.texture.get_width()*0.5, -rack.texture.get_height()+4)
@@ -136,11 +135,13 @@ func covers_head(feet_delta: Vector2) -> bool:
 	return feet_delta.y < 0 and feet_delta.y > -height+32 and absf(feet_delta.x)<55
 
 func refresh(count: int, capacity: int, calm: bool) -> void:
+	count = clampi(count,0,capacity)
 	if count < last_count:
 		departure = unit_center(count)
 	if (calm or capacity != last_capacity) and (not pulses.is_empty() or not flying.is_empty()):
 		settle()
-	if capacity != last_capacity:
+	var resized := capacity != last_capacity
+	if resized:
 		if cabinet in ["bakery","vitrine"]:
 			var finish := "vitrine" if capacity > 8 else "bakery"
 			if finish != cabinet: set_cabinet(finish)
@@ -162,7 +163,10 @@ func refresh(count: int, capacity: int, calm: bool) -> void:
 		last_capacity = capacity
 	elif count == last_count:
 		return
-	for i in range(facings.size()):
+	# Only touch the changed interval between restocks. A refit resets every slot.
+	var first := 0 if resized else mini(last_count,count)
+	var end := facings.size() if resized else maxi(last_count,count)
+	for i in range(first,end):
 		var item := facings[i]
 		item.visible = i < count
 		if not item.visible:
@@ -177,9 +181,8 @@ func refresh(count: int, capacity: int, calm: bool) -> void:
 func _slot(t: float, row: int) -> Vector2:
 	var deck: Array = DECKS[cabinet]
 	var front := Vector2(lerpf(deck[0],deck[2],t),lerpf(deck[1],deck[3],t))
-	if tray_depth:
-		# Each successive bin is closer to the viewer along the cabinet's short axis.
-		front.x += 0.045 * row
+	# The bins also step toward the shopper.
+	front.x += float(deck[5]) * row
 	front.y += float(deck[4])*row
 	return front*rack.texture.get_size()
 

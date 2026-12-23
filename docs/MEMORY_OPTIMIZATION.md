@@ -1,3 +1,18 @@
+# 0.4.28 · Blender modules
+
+The 1024 × 640 RGBA8 page costs 2.5 MiB without mipmaps. It loads on shop entry and all purchased departments reuse the same page. Wind samples at most 20 Hz (10 Hz low), skipping trees outside a padded camera rectangle. Trees retain the original contact point. Door drawing invalidates only when the opening fraction changes. The Blender scene stays outside the build.
+
+[Desktop benchmark](metrics/architecture-0428/stress.csv). Godot 4.5.1 Compatibility on Windows, RTX 4060 Ti, 720 × 1600, five departments, four employees, 13 customers and Black Friday. No fixed FPS. [0.4.26 comparison](metrics/hud-0426/stress.csv) predates both the expressions and building sheets. Standard overview peak calls fell from 795 to 696 while texture bytes rose from 50,192,240 to 53,578,649. These are separate runs over two releases, so the difference cannot be attributed to one change alone.
+
+| Mode | Frames | Median / p95 ms | Peak calls | Texture bytes |
+| --- | ---: | ---: | ---: | ---: |
+| Standard follow | 240 | 16.657 / 17.275 | 414 | 52,266,019 |
+| Standard overview | 120 | 16.685 / 17.528 | 696 | 53,578,649 |
+| Low follow | 240 | 33.260 / 34.871 | 415 | 53,884,487 |
+| Low overview | 120 | 33.371 / 34.406 | 722 | 54,947,195 |
+
+[Three Android dumpsys samples per phase](metrics/architecture-0428/android-kib.csv). Median PSS on the 2 GiB MRCompare emulator was 154.91 MiB at checkout and 152.57 MiB after restart. Different activity and cache conditions preclude inferring a device memory saving. [Validation limits](QA.md).
+
 # v0.4.26 · Compact HUD
 
 The new goal card borrows the existing guide and gift artwork. It reuses the same controls, recomputes type size on content or width changes, and runs a timer only while the detail is open. The order slot and the floating feedback layer use the same measured coordinates. Textures and render resolution are unchanged.

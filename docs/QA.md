@@ -1,3 +1,11 @@
+# v0.4.28-beta · Architecture checks
+
+Godot 4.5.1 stable import and [34 suites](metrics/architecture-0428/release-tests.csv) passed. 11,305 previous checks plus [572 new ones](../tests/architecture.gd) total 11,877. No runner errors or warnings. The shift completed 245.5 simulated seconds with a first sale at 11.57 s. Run `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/architecture.gd`. The test covers deferred loading, region separation, shared textures, construction across five stages, opening and closing, wind reset, calm mode, isolated stock and loading changes. Set MARKET_CAPTURE_DIR to an empty scratch directory and run tools/architecture_capture.gd with the same flags for controlled comparisons. [Blender and gameplay differences](VISUAL_QA.md).
+
+**Android.** Release engine with local debug signing, package org.marketrush.idleempire, name 0.4.28, code 28, arm64-v8a and x86_64, only vibration permission. Verified signer continuity and previous installed hash before install -r on MRCompare API 37 x86_64, 2,013,508 KiB RAM, host graphics and 720 × 1280 override, airplane mode. Continued a level 4 store with 536 coins. Tapped the bread order from a four-item pickup to the rack and register. Moved with the joystick to open and leave the entrance. After Home and force-stop a fresh process resumed at level 4 with 561 coins. Android logged a shader cache recompile warning. Cold app launch at emulator uptime 72.76 seconds does not test pressure in the first 30 seconds. Physical phones, iOS and SwiftShader untested.
+
+Desktop, build and installed APK matched SHA-256 `5EC8540A93F8783A9E780A61719466EAF9BE38A8BDD3302156DBB50574F56C5C`. Build size 86,231,152 bytes. Reopened the desktop Blender file in 5.3.1 with both scenes, packed typeface and its license.
+
 # v0.4.27-beta · Customer expressions
 
 Godot 4.5.1 stable import and [33 suites](metrics/blender-0427/release-tests.csv) passed 11,305 checks including 124 in `godot --rendering-method gl_compatibility --fixed-fps 60 --script res://tests/expressions.gd`. The shift reported a first sale at 11.57 simulated seconds. Set MARKET_CAPTURE_DIR to an empty directory for tools/expression_capture.gd with the same flags and append `-- --film` to save 360 frames. [Visual review](VISUAL_QA.md).

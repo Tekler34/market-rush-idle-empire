@@ -82,7 +82,7 @@ func _build_art(ledger: StoreLedger) -> void:
 		visual.add_child(category_sign)
 		return
 	art = Sprite2D.new()
-	art.texture = load("res://assets/premium/interior/checkout.webp") if kind == Kind.TILL else load("res://assets/premium/interior/receiving.webp")
+	art.texture = load("res://assets/premium/interior/checkout.webp") if kind == Kind.TILL else MarketKit.piece(MarketKit.CART)
 	art.centered = false
 	art.offset = Vector2(-art.texture.get_width()*0.5,-art.texture.get_height()+4)
 	art.scale = Vector2.ONE * (143.0 if kind == Kind.TILL else 127.0) / art.texture.get_width()
@@ -120,17 +120,17 @@ func _build_art(ledger: StoreLedger) -> void:
 		var carton := Sprite2D.new()
 		carton.texture = load(ledger.catalog.products[product].crate) as Texture2D
 		carton.scale = Vector2.ONE * 45.0 / carton.texture.get_width()
-		carton.position = Vector2(18,-91)
+		carton.position = Vector2(18,-81)
 		visual.add_child(carton)
 		delivery_icon = Sprite2D.new()
 		delivery_icon.texture = load(ledger.catalog.products[product].icon) as Texture2D
 		delivery_icon.scale = Vector2.ONE * 39.0/delivery_icon.texture.get_width()
-		delivery_icon.position = Vector2(-28,-77)
+		delivery_icon.position = Vector2(-28,-68)
 		visual.add_child(delivery_icon)
 		receiving_tray = Sprite2D.new()
 		receiving_tray.texture = load(ledger.catalog.products[product].tray) as Texture2D
 		receiving_tray.scale = Vector2.ONE * 49.0 / receiving_tray.texture.get_width()
-		receiving_tray.position = Vector2(-8,-34)
+		receiving_tray.position = Vector2(-8,-29)
 		visual.add_child(receiving_tray)
 
 ## Tint only the casing. Inventory, signs and guidance retain their own contrast.
@@ -186,7 +186,7 @@ func refresh(ledger: StoreLedger) -> void:
 		elif kind == Kind.TILL:
 			plate.position.y = -art.texture.get_height()*art.scale.y-4
 		else:
-			plate.position.y = -139
+			plate.position.y = -133
 
 # A single upright marker moves with the current objective, away from the work point.
 func point_to(enabled: bool, reduced: bool) -> void:
@@ -208,7 +208,7 @@ func point_to(enabled: bool, reduced: bool) -> void:
 
 func _marker_top() -> float:
 	if kind==Kind.SHELF: return -display.rack.texture.get_height()*display.scale.y-31.0
-	return -art.texture.get_height()*art.scale.y-(93.0 if kind==Kind.DELIVERY else 41.0)
+	return -art.texture.get_height()*art.scale.y-(44.0 if kind==Kind.DELIVERY else 41.0)
 
 func _process(delta: float) -> void:
 	pulse = fmod(pulse+delta*4.0,TAU)

@@ -1,3 +1,21 @@
+# Architecture · 0.4.28
+
+**Android touch run, 720 × 1280.** [Continue](visual/architecture-0428/android-entry.png) · [Four loaves](visual/architecture-0428/android-pickup.png) · [Restock](visual/architecture-0428/android-shelf.png) · [Sale](visual/architecture-0428/android-sale.png) · [Open doors](visual/architecture-0428/android-passage.png) · [Closed](visual/architecture-0428/android-return.png) · [Restart](visual/architecture-0428/android-resume.png)
+
+These emulator frames use the existing shop save and its real trading clock.
+
+[Blender layout study](visual/architecture-0428/blender-study.png) · [Game atlas](../assets/premium/environment/architecture.png). The study shows the opening building and the planned fixture footprints. The gallery below uses real Godot frames captured at 720 × 1280 with a staged shop, fixed camera, product quantities and clock.
+
+| View | 0.4.27 | 0.4.28 |
+| --- | --- | --- |
+| Entrance | ![Before](visual/architecture-0428/before-entry.png) | ![After](visual/architecture-0428/entry.png) |
+| Interior | ![Before](visual/architecture-0428/before-interior.png) | ![After](visual/architecture-0428/interior.png) |
+| Street | ![Before](visual/architecture-0428/before-street.png) | ![After](visual/architecture-0428/street.png) |
+
+**Pass one.** Replaced the strip canopy and flat label with alternating scallops, a raised cart seal and extruded lettering. Checked that the [sliding glass](visual/architecture-0428/open.png) retracts behind both pockets, the player stays visible and shutters keep the existing [night lighting](visual/architecture-0428/night.png).
+
+**Pass two.** Separated the two words on the sign, added copper lamps and a floor border that follows exposed walls. The back wall looked as if crates were stuck on it. Moved freight to the loading apron and checked the [closed bay](visual/architecture-0428/back.png) against [delivery](visual/architecture-0428/delivery.png). [All five departments](visual/architecture-0428/full.png) after the final reveal settles. The assembly stays open for owner review.
+
 # 0.4.27 · Ten Blender reactions
 
 ![Ten checkout reactions](visual/blender-0427/cast.png)

@@ -1,18 +1,9 @@
 class_name MarketFacadeBay
 extends Node2D
 
-# Keep the exterior page out of the title screen and share across all wall bays.
-class Materials:
-	var glass := load("res://assets/premium/environment/gallery.tres") as Texture2D
-	var wall := load("res://assets/premium/environment/interior_wall.tres") as Texture2D
-	var logo := load("res://assets/premium/environment/letterboard.tres") as Texture2D
-	var fabric := load("res://assets/premium/environment/canvas.tres") as Texture2D
-	var shutter := load("res://assets/premium/environment/shutter.tres") as Texture2D
-	var pier := load("res://assets/premium/environment/stone.tres") as Texture2D
-	var cornice := load("res://assets/premium/environment/plaster.tres") as Texture2D
-	var lamp := load("res://assets/premium/decorations/porch_light.png") as Texture2D
-
-static var finish: Materials
+var sheet: Texture2D
+var ornament := 0
+var unloading := false
 var span: float
 var kind: String
 var near_side: bool
@@ -24,7 +15,8 @@ var ground_start: Vector2
 var ground_end: Vector2
 
 func build(a: Vector2, b: Vector2, type: String, foreground: bool, department: int) -> void:
-	if not finish: finish = Materials.new()
+	sheet = load(MarketKit.ART)
+	ornament = posmod(roundi(a.x/189.0)+roundi(a.y/234.0),3)
 	ground_start = a
 	ground_end = b
 	span = a.distance_to(b)
@@ -46,7 +38,16 @@ func covers(feet: Vector2) -> bool:
 	var b := PremiumRoom.VIEW * ground_end
 	var p := PremiumRoom.VIEW * feet
 	var t := (p.x-a.x)/(b.x-a.x)
-	return t >= -0.12 and t <= 1.12 and lerpf(a.y,b.y,t)-p.y >= -8 and lerpf(a.y,b.y,t)-p.y <= 104
+	var height := lerpf(a.y,b.y,t)-p.y
+	return t >= -0.12 and t <= 1.12 and height >= -8 and height <= (142 if kind=="entry" else 104)
+
+func set_loading(enabled: bool, calm: bool, delta: float) -> void:
+	if kind!="dock": return
+	unloading = enabled
+	var next := move_toward(door_open,float(enabled),1.0 if calm else delta*1.6)
+	if door_open!=next:
+		door_open = next
+		queue_redraw()
 
 func update_view(actors: Array[Node2D], calm: bool, delta: float) -> void:
 	if not near_side: return
@@ -64,39 +65,58 @@ func update_view(actors: Array[Node2D], calm: bool, delta: float) -> void:
 			door_open = next
 			queue_redraw()
 
+func _piece(area: Rect2, target: Rect2) -> void:
+	draw_texture_rect_region(sheet,target,area)
+
 func _draw() -> void:
-	if span <= 0: return
-	var h := 92.0
-	if kind == "entry":
-		# Independent sliding leaves retract to reveal the real threshold.
-		for i in range(2):
-			var width := span * (1.0-door_open) * 0.5
-			if width > 0.1:
-				var x := 0.0 if i==0 else span-width
-				draw_texture_rect_region(finish.glass,Rect2(x,-h,width,h),Rect2(0,10,finish.glass.get_width()*(1-door_open),80))
-		draw_texture_rect(finish.logo,Rect2(-8,-126,span+16,44),false)
-	else:
-		draw_texture_rect(finish.glass if near_side else finish.wall,Rect2(0,-h,span,h),false)
-		if kind == "dock":
-			draw_texture_rect(finish.shutter,Rect2(span*0.20,-75,span*0.60,75),false)
-		elif dept >= 0:
-			draw_rect(Rect2(7,-49,span-14,21),Color("#315445"))
-			var font := ManagementSheet.heavy_font()
-			var width := font.get_string_size(sign_text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
-			var pixels := clampi(floori(14*(span-22)/maxf(1,width)),8,14)
-			draw_string(font,Vector2(7,-34),sign_text,HORIZONTAL_ALIGNMENT_CENTER,span-14,pixels,Color("#fff2d6"))
-		if not near_side and kind != "dock":
-			draw_texture_rect(finish.lamp,Rect2(9,-67,10,21),false)
-	# Continuous coping and a masonry pier finish every joint, including the sliding door pockets.
-	draw_texture_rect(finish.cornice,Rect2(0,-98,span,6),false)
-	draw_texture_rect(finish.pier,Rect2(0,-91,8,91),false)
-	draw_rect(Rect2(0,-6,11,6),Color("#8b827a"))
+	if span<=0: return
+	var whole := Rect2(-0.35,-100,span+0.7,100)
 	if kind=="entry":
-		draw_texture_rect(finish.pier,Rect2(span-8,-91,8,91),false)
+		# Outside edges disappear into the pockets. Handles travel with the glass.
+		var fraction := 1.0-smoothstep(0.0,1.0,door_open)
+		var visible_width := span*0.5*fraction
+		var texels := MarketKit.DOORS.size.x*0.5*fraction
+		if visible_width>0.1:
+			var middle := MarketKit.DOORS.get_center().x
+			_piece(Rect2(middle-texels,MarketKit.DOORS.position.y,texels,MarketKit.DOORS.size.y),Rect2(0,-77,visible_width,77))
+			_piece(Rect2(middle,MarketKit.DOORS.position.y,texels,MarketKit.DOORS.size.y),Rect2(span-visible_width,-77,visible_width,77))
+	elif near_side:
+		_piece(MarketKit.GLASS,whole)
+		if kind=="shopfront" and ornament!=1:
+			_piece(MarketKit.FLOWERS,Rect2(8,-41,span-16,28))
+		elif kind=="bay" and ornament==0:
+			_piece(MarketKit.FRUIT,Rect2(span*0.29,-66,span*0.42,37))
+	elif kind=="dock":
+		if door_open==0:
+			_piece(MarketKit.SHUTTER,whole)
+		else:
+			# Lift the slats behind the lintel. Keep the guide rails stationary.
+			var x := span*0.22
+			var w := span-2*x
+			var lift := 56.0*smoothstep(0,1,door_open)
+			_piece(MarketKit.SHUTTER,whole)
+			draw_rect(Rect2(x,-lift,w,lift),Color("#193945"))
+			var opening := minf(lift,48)
+			_piece(Rect2(764,468-244*opening/48,248,244*opening/48),Rect2(span*0.39,-opening,49,opening))
+			_piece(Rect2(751,64+lift*2,178,144-lift*2),Rect2(x,-72,w,72-lift))
+	else:
+		_piece(MarketKit.INSIDE,whole)
+		if dept>=0:
+			_piece(MarketKit.TITLE,Rect2(4,-65,span-8,54))
+			var font := ManagementSheet.heavy_font()
+			var width := font.get_string_size(sign_text,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+			var pixels := clampi(floori(15*(span-41)/maxf(1,width)),8,15)
+			draw_string(font,Vector2(18,-34),sign_text,HORIZONTAL_ALIGNMENT_CENTER,span-36,pixels,Color("#fff2d6"))
+		elif ornament==0:
+			_piece(MarketKit.FRUIT,Rect2(span*0.25,-55,span*0.50,35))
+		elif ornament==1:
+			_piece(MarketKit.FLOWERS,Rect2(span*0.2,-65,span*0.58,20))
 	if kind in ["entry","shopfront"]:
-		draw_rect(Rect2(0,-80,span,29),Color(0.16,0.13,0.10,0.23))
-		draw_set_transform_matrix(Transform2D(Vector2.RIGHT,Vector2(0.43,1.0),Vector2(0,-86)))
-		draw_texture_rect(finish.fabric,Rect2(-1,0,span+2,17),false)
+		draw_rect(Rect2(0,-82,span,31),Color(0.06,0.14,0.15,0.32))
+		draw_set_transform_matrix(Transform2D(Vector2.RIGHT,Vector2(0.24,1.0),Vector2(0,-95)))
+		_piece(MarketKit.CANOPY,Rect2(-1,0,span+2,36))
 		draw_set_transform_matrix(Transform2D.IDENTITY)
-		draw_texture_rect(finish.fabric,Rect2(6,-69,span+2,8),false,Color("#e6c7ae"))
-		draw_line(Vector2(6,-61),Vector2(span+8,-61),Color("#86523d"),2,true)
+		if kind=="entry":
+			_piece(MarketKit.LOGO,Rect2(-27,-141,span+54,55))
+		else:
+			_piece(MarketKit.LANTERN,Rect2(-6,-67,21,32))

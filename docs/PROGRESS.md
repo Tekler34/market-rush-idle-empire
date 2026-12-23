@@ -1,3 +1,11 @@
+# v0.4.28-beta · Market architecture · 23 December 2026
+
+The Blender kit supplies the entrance, windows, awnings, planters, sign, lamps, inner walls, department plates, floor edging, receiving carts and loading door. The storefront cuts away near actors. The dock responds to the existing delivery event. Trees sway about their bases, with fewer updates on low and a fixed pose in reduced motion. Existing pedestrian and vehicle routes remain. No changes to save schema 4, pricing, AI, population, stock, fixture collision or department coordinates.
+
+**Files.** Added tools/blender_architecture.py, assets/premium/environment/architecture.png, scripts/gameplay/market_kit.gd, tests/architecture.gd and tools/architecture_capture.gd. Updated facade_bay, fixture, premium_room, market_district and shop_world, project and export versions, README, roadmap, source attribution, QA, measurements and images.
+
+**Results.** [34 suites and Android validation](QA.md), 11,877 checks passed. Verified both Desktop files. [Gameplay comparison](VISUAL_QA.md) and [memory tradeoffs](MEMORY_OPTIMIZATION.md). Owner review remains open. The shop assembly is a design scene with separate planning models for the till, two retail cases and streetscape. The phone uses the interactive Godot versions of those objects. Physical testing and the emulator's early boot pressure are outstanding. The next manual slot is camera and celebration polish.
+
 # v0.4.27-beta · Blender reactions · 23 December 2026
 
 Added tools/blender_reactions.py, assets/premium/hud/expressions.png, scripts/ui/customer_expression.gd, tests/expressions.gd and tools/expression_capture.gd. Updated shopper.gd and shop_feedback.gd for foot-pivot motion and illustrated positive reactions. Retained the ten existing character sheets, all negative and waiting cues, limits, routes, economics and save schema. Updated export and project versions, README, roadmap and [art provenance](ASSET_LICENSES.md).

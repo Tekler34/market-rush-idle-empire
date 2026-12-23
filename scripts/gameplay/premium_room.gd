@@ -11,7 +11,8 @@ var initialized := false
 var finish := ""
 var district: MarketDistrict
 var pavement: Texture2D
-var boards: Texture2D
+var welcome: AtlasTexture
+var edging: AtlasTexture
 var ceramic: Texture2D
 const DEPARTMENT_TINTS := [Color("#fbefdc"),Color("#d7ecd9"),Color("#f4dfc3"),Color("#d8e9ed"),Color("#e2dcf0")]
 const TRIMS := ["#32654c","#417858","#ac6335","#366e86","#635680"]
@@ -52,8 +53,22 @@ func _draw() -> void:
 		if finish == "luxury": tint *= Color("#fff2d0")
 		draw_texture_rect(ceramic,Rect2(Vector2.ZERO,DepartmentLayout.CELL),true,tint)
 		draw_texture_rect(ceramic,Rect2(0,712,DepartmentLayout.CELL.x,194),true,tint.lightened(0.24))
+		# The brass and ceramic inlay stops at every purchased connection.
+		if not edging: edging = MarketKit.piece(MarketKit.BORDER)
+		for side: Vector2i in [Vector2i.UP,Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT]:
+			if DepartmentLayout.adjacent(i,side,sections): continue
+			var normal := Vector2(side)
+			var tangent := Vector2(-normal.y,normal.x)
+			var middle := start+DepartmentLayout.CELL*0.5*(Vector2.ONE+normal)
+			var length := DepartmentLayout.CELL.x if side.y!=0 else DepartmentLayout.CELL.y
+			var repeats := 4 if side.y!=0 else 5
+			draw_set_transform_matrix(Transform2D(tangent,-normal,middle))
+			for j in repeats:
+				draw_texture_rect(edging,Rect2(length*(float(j)/repeats-0.5),1,length/repeats+0.25,17),false)
+		draw_set_transform(start)
 		if i == 0:
-			draw_texture_rect(boards,Rect2(122,DepartmentLayout.CELL.y-87,130,80),true)
+			if not welcome: welcome = MarketKit.piece(MarketKit.MAT)
+			draw_texture_rect(welcome,Rect2(112,DepartmentLayout.CELL.y-80,150,72),false)
 		if i == reveal_index and reveal_progress < 1.0:
 			var covered := Rect2(Vector2(0,DepartmentLayout.CELL.y*reveal_progress),DepartmentLayout.CELL*Vector2(1,1.0-reveal_progress))
 			draw_texture_rect(pavement,covered,true)
@@ -94,7 +109,7 @@ func furnish(actors: Node2D, wing := 0, restored_count := 1) -> void:
 	projected_area = DepartmentLayout.projected_bounds(sections,VIEW)
 	if wing == 0:
 		pavement = load("res://assets/premium/floors/surface_stone.png")
-		boards = load("res://assets/premium/floors/surface_wood.png")
+
 		district = MarketDistrict.new()
 		district.layout = layout
 		add_child(district)

@@ -156,6 +156,7 @@ func _update_guide() -> void:
 		room.set_finish(interior)
 	var event: String = ledger.book.event.get("id","")
 	room.district.blackout = event=="outage"
+	room.district.receiving = event=="delivery"
 	room.district.set_evening(event == "night",ledger.reduced_motion)
 	if decor_id != style.decor:
 		decor_id = style.decor

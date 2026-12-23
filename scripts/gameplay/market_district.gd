@@ -17,6 +17,12 @@ var placements: Array[Vector2] = []
 var bays: Array[MarketFacadeBay] = []
 var beds: Array[Rect2] = []
 var entry: MarketFacadeBay
+var loading_bay: MarketFacadeBay
+var receiving := false
+var trees: Array[Sprite2D] = []
+var tree_scale := PackedFloat32Array()
+var breeze := 0.0
+var wind_time := 0.0
 var dock: Vector2
 var sensor_time := 0.0
 var evening := false
@@ -63,6 +69,8 @@ func set_evening(enabled: bool, calm: bool) -> void:
 
 func advance(view: Viewport, play: float, delta: float, calm: bool, low: bool) -> void:
 	seconds = fposmod(play,DAY)
+	_sway(view,delta,calm,low)
+	if loading_bay: loading_bay.set_loading(receiving,calm,delta)
 	steady = calm
 	sky_age += delta
 	if sky_age>=0.10 or delta==0:
@@ -76,6 +84,23 @@ func advance(view: Viewport, play: float, delta: float, calm: bool, low: bool) -
 		return
 	traffic.show()
 	traffic.update_view(view,play,delta,low,night)
+
+func _sway(view: Viewport, delta: float, calm: bool, low: bool) -> void:
+	if calm and breeze==0: return
+	wind_time += delta
+	if not calm and wind_time<(0.10 if low else 0.05): return
+	breeze = 0.0 if calm else fposmod(breeze+wind_time,TAU*2)
+	wind_time = 0.0
+	var area := view.canvas_transform.affine_inverse()*view.get_visible_rect().grow(180)
+	for i in trees.size():
+		var tree := trees[i]
+		if not calm and not area.has_point(tree.position): continue
+		var phase := tree.position.x*0.011+tree.position.y*0.009
+		var angle := 0.0 if calm else 0.018*sin(breeze*1.5+phase)+0.006*sin(breeze*3-phase)
+		# Rotate in screen space about the trunk, keeping the contact shadow fixed.
+		var size := tree_scale[i]
+		var basis := PremiumRoom.VIEW.affine_inverse()*Transform2D(angle,Vector2.ZERO)
+		tree.transform = Transform2D(basis.x*size,basis.y*size,tree.position)
 
 func _light_at(time: float) -> void:
 	var i := 0
@@ -235,6 +260,8 @@ func rebuild(actors: Node2D, sections: int) -> void:
 			group.remove_child(child)
 			child.queue_free()
 	bays.clear()
+	trees.clear()
+	tree_scale.clear()
 	placements.clear()
 	beds.clear()
 	for index in range(count):
@@ -257,7 +284,9 @@ func rebuild(actors: Node2D, sections: int) -> void:
 				bay.build(start+along*cuts[i],start+along*cuts[i+1],kind,side==Vector2i.DOWN or side==Vector2i.LEFT,index if side==Vector2i.UP and i==2 else -1)
 				bays.append(bay)
 				if kind=="entry": entry=bay
-				if kind=="dock": dock=start+along*length*0.125
+				if kind=="dock":
+					dock=start+along*length*0.125
+					loading_bay = bay
 			if side == Vector2i.DOWN:
 				# Keep a clear path through the entrance and the crosswalk.
 				_prop("district/flowers",start+Vector2(37,56),55)
@@ -320,9 +349,10 @@ func rebuild(actors: Node2D, sections: int) -> void:
 		if x > 42 and x < 276: continue
 		_prop("decorations/tree_round",Vector2(x,front+690),124)
 		_prop("district/flowers",Vector2(x+86,front+676),73)
-	_prop("environment/delivery_truck",dock+Vector2(0,-107),162)
-	_prop("delivery/pallet_loaded",dock+Vector2(137,-44),55)
-	_prop("delivery/cartons_stacked",dock+Vector2(190,-42),46)
+	# Keep the truck and its freight on the far side of the wall silhouette.
+	_prop("environment/delivery_truck",dock+Vector2(10,-147),162)
+	_prop("delivery/pallet_loaded",dock+Vector2(144,-143),55)
+	_prop("delivery/cartons_stacked",dock+Vector2(205,-142),46)
 	# Lamps sit on the planted verge, separate from the dock walkway.
 	for i in count:
 		if DepartmentLayout.adjacent(i,Vector2i.UP,count): continue
@@ -355,6 +385,9 @@ func _prop(id: String, feet: Vector2, width: float) -> void:
 	sprite.offset = Vector2(-sprite.texture.get_width()*0.5,-sprite.texture.get_height())
 	var inverse := PremiumRoom.VIEW.affine_inverse().scaled_local(Vector2.ONE*width/sprite.texture.get_width())
 	sprite.transform = Transform2D(inverse.x,inverse.y,feet)
+	if id=="district/cherry" or id=="decorations/tree_round":
+		trees.append(sprite)
+		tree_scale.append(width/sprite.texture.get_width())
 	if width >= 40:
 		var shadow := Sprite2D.new()
 		shadow.texture = PremiumRoom.penumbra

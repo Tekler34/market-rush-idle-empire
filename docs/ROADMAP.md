@@ -12,7 +12,7 @@ The hourly run has stopped. Work on one requested version at a time. Keep save s
 | 0.4.25 | [Review the lighting cycle](VISUAL_QA.md). Exterior window beams, glass reflections, cabinet glow, pendant lights and soft shadows. Track [cold-start memory pressure](QA.md) separately. |
 | 0.4.26 | [Review the compact HUD](VISUAL_QA.md). Expand the goal, jump to the journal and tap an order during a notice. Check the gift count and fixed event timer. Awaiting visual review. |
 | 0.4.27 | [Review the Blender checkout reel](visual/blender-0427/checkout.mp4). Ten modeled expressions and timed leans, same AI and ticket rules. |
-| 0.4.28 | Street. Bring doors, foliage, pedestrians, decorative traffic and deliveries to life without adding active shoppers. |
+| 0.4.28 | [Review the Blender architecture](VISUAL_QA.md). Shopfront, interior, receiving carts, doors, wind and delivery shutter. Retain existing traffic, pedestrian routes and shopping population. |
 | 0.4.29 | Camera and celebrations. Emphasize a new department, first hire or large sale without stealing input. Respect reduced motion. |
 | 0.4.30 | Visual and memory review. Recheck animation transitions, contrast and low-memory behavior at each stage. Complete the series and stop. |
 

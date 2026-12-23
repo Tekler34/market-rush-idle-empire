@@ -1,5 +1,11 @@
 # Market Rush: Idle Empire
 
+## v0.4.28-beta · The corner market
+
+Look for the apple cart above the striped awning, walk to the sliding doors, and check the loading shutter during Surprise Delivery. The same wood and green trim continues around the inside windows and receiving stations. Each new department moves the border out to its exposed walls.
+
+[Before and after](docs/VISUAL_QA.md) · [Android threshold](docs/visual/architecture-0428/android-passage.png) · [Blender source](tools/blender_architecture.py) · [Test results](docs/metrics/architecture-0428/release-tests.csv)
+
 ## v0.4.27-beta · Faces at the checkout
 
 Watch the regular smile, the bargain hunter wink and the millionaire leave in sunglasses. Each shopper uses a different Blender-rendered expression and movement rhythm. The phone draws the existing 2D scene with one shared sheet.
